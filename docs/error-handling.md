@@ -171,7 +171,7 @@ flowchart TD
   B --> C["logError(appError)<br/>a logger error does not stop the filter"]
   C --> D{"Is the context HTTP?"}
   D -- "yes" --> E{"Has the response started?<br/>(headersSent)"}
-  D -- "no: WebSocket, gRPC, bot" --> X(["Stop. No reply for now."])
+  D -- "no: WebSocket, gRPC, bot" --> X(["Return undefined.<br/>NestJS runs its own handler (§9)"])
   E -- "yes" --> Y(["Stop, or close the connection (§4.1)"])
   E -- "no" --> G["body = toErrorResponse(appError)<br/>with metadata.debug"]
   G --> J{"NODE_ENV is development?"}
@@ -336,16 +336,16 @@ A success response:
 
 ## 9. Not built yet
 
-| Item                                                      | Rule                                                                                                                                                                                       | Built by                                           |
-| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
-| HTTP client handler (axios or fetch)                      | `EXTERNAL_API_ERROR` (502) or `TIMEOUT` (504), never the status of the other site. `cause` keeps the method, the URL with no query, the status and the first 2 KB of the body. No headers. | the first change that calls a job site or LinkedIn |
-| SSE, WebSocket                                            | Send one `error` message with the `ErrorResponse`, then close.                                                                                                                             | the change that adds it                            |
-| File download (`StreamableFile`)                          | `setErrorHandler()` with `toAppError()` and `logError()`.                                                                                                                                  | the first file endpoint                            |
-| GraphQL, gRPC, Telegram bot                               | The filter gives the error back in the form of that context.                                                                                                                               | the change that adds it                            |
-| A route that must not be wrapped (SSE, redirect, webhook) | A decorator `@RawResponse()` that the interceptor skips.                                                                                                                                   | the first such route                               |
-| Jobs with retries (`runJob()`)                            | Log with the source `job`. Try again when `appError.retryable` is true.                                                                                                                    | the first cron job or queue                        |
-| JSON log, Sentry, request ID                              | One more function of the type `ErrorLogger`.                                                                                                                                               | when the logs go to a service                      |
-| Front API client                                          | It turns a response or a network error into an `AppError`, and uses `HTTP_STATUS_MESSAGES` for a response with no error code.                                                              | a front change                                     |
+| Item                                                      | Rule                                                                                                                                                                                          | Built by                                           |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| HTTP client handler (axios or fetch)                      | `EXTERNAL_API_ERROR` (502) or `TIMEOUT` (504), never the status of the other site. `cause` keeps the method, the URL with no query, the status and the first 2 KB of the body. No headers.    | the first change that calls a job site or LinkedIn |
+| SSE, WebSocket                                            | Send one `error` message with the `ErrorResponse`, then close.                                                                                                                                | the change that adds it                            |
+| File download (`StreamableFile`)                          | `setErrorHandler()` with `toAppError()` and `logError()`.                                                                                                                                     | the first file endpoint                            |
+| GraphQL, gRPC, Telegram bot                               | The filter gives the error back in the form of that context. It returns this reply: NestJS reads the result `undefined` as "not handled", logs the error again and can send the real message. | the change that adds it                            |
+| A route that must not be wrapped (SSE, redirect, webhook) | A decorator `@RawResponse()` that the interceptor skips.                                                                                                                                      | the first such route                               |
+| Jobs with retries (`runJob()`)                            | Log with the source `job`. Try again when `appError.retryable` is true.                                                                                                                       | the first cron job or queue                        |
+| JSON log, Sentry, request ID                              | One more function of the type `ErrorLogger`.                                                                                                                                                  | when the logs go to a service                      |
+| Front API client                                          | It turns a response or a network error into an `AppError`, and uses `HTTP_STATUS_MESSAGES` for a response with no error code.                                                                 | a front change                                     |
 
 ## 10. Specs
 
