@@ -2,6 +2,8 @@
 
 This page explains how the back app handles errors: where an error goes, what the client gets and what the log shows. The specs (§10) hold the code shapes, the decisions and the test scenarios.
 
+The front app side (how the front app collects, logs and shows errors) is in [`frontend-error-research.md`](frontend-error-research.md).
+
 Status: done. The 4 error handling changes (`261124-0853`, `261126-1154`, `261126-1155` and `261126-1156`) are `Implemented`.
 
 **Client** is the program that sends a request (the front app). **Customer** is the person who uses the front app. The glossary is in `openspec/README.md` §10.
