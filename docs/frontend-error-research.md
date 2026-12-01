@@ -11,7 +11,7 @@ This page is research for the front app. It answers 5 questions:
 Status: research. The front app has no error handling code yet. Each part becomes an openspec change later (§9).
 
 - The back app side is in [`backend-error-handling.md`](backend-error-handling.md). This page does not repeat it.
-- The API layer (the `fetch` wrapper of the front app) has its own openspec change, which is in progress. This page agrees with its draft decisions (§10).
+- The API layer (the `fetch` wrapper of the front app) and React Query are specified in the changes `261201-1412` to `261201-1415` (`Draft`). Their overview is [`api-layer-client.md`](api-layer-client.md). This page agrees with them (§10).
 
 **Client** is the program that sends a request (the front app). **Customer** is the person who uses the front app. The glossary is in `openspec/README.md` §10.
 
@@ -83,7 +83,7 @@ No single place sees each error. The front app needs a net of 6 catch points:
 
 | #   | Catch point                                                               | File                                         | Catches                                                                                           | Does not catch                                                                                |
 | --- | ------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| 1   | API layer                                                                 | The `fetch` wrapper (its own change)         | Each failed call to the back app: an error response, no answer, a timeout                         | Errors outside a call                                                                         |
+| 1   | API layer                                                                 | `apps/front/src/lib/api/` (`261201-1412`)    | Each failed call to the back app: an error response, no answer, a timeout                         | Errors outside a call                                                                         |
 | 2   | `try/catch` at the call site                                              | An event handler, a hook, a Server Action    | Expected errors that the code shows to the customer                                               | Errors that the code forgets to catch                                                         |
 | 3   | `error.tsx` and `catchError()`                                            | A route folder, or around one part of a page | Errors during render, in Client Components and in Server Components below it                      | Errors in event handlers, timers and promises. Errors in the `layout.tsx` of the same folder. |
 | 4   | `global-error.tsx`                                                        | `src/app/global-error.tsx`                   | Errors in the root `layout.tsx`                                                                   | The same as row 3                                                                             |
@@ -154,24 +154,24 @@ interface ClientErrorReport {
   path: string; // the page path with no query string
   time: string; // ISO 8601
   digest?: string; // the ID of a Next server error
-  api?: { method: string; path: string; status?: number; errorCode?: string; attempts: number };
+  api?: { method: string; location: string; status: number; code: string; attempts: number };
 }
 ```
 
 - It is a type of the front app, not of `@repo/shared`. The rule of `openspec/project.md` §3: a type goes to `@repo/shared` only when both apps use it. It moves there when the back app receives it (§5).
-- `api` holds the fields that the API layer reads from the back `ErrorResponse` (`statusCode`, `metadata.errorCode`).
+- `api` holds fields of the `ApiError` of the API layer (`api-layer-client.md` §4). `status` is 0 when no response came.
 - The page path has no query string, as `metadata.path` in the back app. Then a token in the query does not go to the log.
 
 ### 3.4 Rules
 
-| Rule                                                                                                                                                                                                                                                       | Reason                                                                                                                             |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Log each error one time. `reportError()` keeps each reported error object in a `WeakSet` and skips an object that is already in it. The API layer logs through `reportError()` with the source `api`, or it adds its errors to this set after its own log. | One failed call can reach the API layer log and then an error boundary. Without the set, the console shows the same error 2 times. |
-| Do not log an `AbortError`.                                                                                                                                                                                                                                | A cancel is not an error: the customer left the page, or the code stopped an old request.                                          |
-| Ignore known noise: `ResizeObserver loop ...`, `Script error.` with no details, a stack from `chrome-extension://` or `moz-extension://`.                                                                                                                  | These are not bugs of the app. `Script error.` comes from a script of another origin, and the browser hides its details.           |
-| `reportError()` never throws. Its body is in a `try/catch`.                                                                                                                                                                                                | An error in the error code must not hide the first error or start a loop. The back app has the same rule for `toAppError()`.       |
-| Do not log secrets or personal data: no tokens, no cookies, no form values.                                                                                                                                                                                | The log can go to a service later (§5). The app keeps HR contacts, which are personal data.                                        |
-| A production build keeps `warn` and `error`, and removes `debug` and `info` (§4.1).                                                                                                                                                                        | The console of a customer stays clean.                                                                                             |
+| Rule                                                                                                                                                                                                                                         | Reason                                                                                                                             |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Log each error one time. `reportError()` keeps each reported error object in a `WeakSet` and skips an object that is already in it. `logApiError()` of the API layer calls `reportError()` with the source `api` (`api-layer-client.md` §9). | One failed call can reach the API layer log and then an error boundary. Without the set, the console shows the same error 2 times. |
+| Do not log an `AbortError`.                                                                                                                                                                                                                  | A cancel is not an error: the customer left the page, or the code stopped an old request.                                          |
+| Ignore known noise: `ResizeObserver loop ...`, `Script error.` with no details, a stack from `chrome-extension://` or `moz-extension://`.                                                                                                    | These are not bugs of the app. `Script error.` comes from a script of another origin, and the browser hides its details.           |
+| `reportError()` never throws. Its body is in a `try/catch`.                                                                                                                                                                                  | An error in the error code must not hide the first error or start a loop. The back app has the same rule for `toAppError()`.       |
+| Do not log secrets or personal data: no tokens, no cookies, no form values.                                                                                                                                                                  | The log can go to a service later (§5). The app keeps HR contacts, which are personal data.                                        |
+| A production build keeps `warn` and `error`, and removes `debug` and `info` (§4.1).                                                                                                                                                          | The console of a customer stays clean.                                                                                             |
 
 ### 3.5 What "all errors" cannot include
 
@@ -186,7 +186,7 @@ Some errors no front code can catch. Know the limits:
 
 ### 4.1 One logger
 
-Make one small module `logger` with 4 methods. All front code writes to the console through it. Do not call `console.log` directly.
+The `logger` comes with change `261201-1413` (`apps/front/src/lib/logger.ts`). It has 4 methods. All front code writes to the console through it. Do not call `console.log` directly.
 
 | Method           | Development | Production | Use                                         |
 | ---------------- | ----------- | ---------- | ------------------------------------------- |
@@ -200,7 +200,7 @@ Make one small module `logger` with 4 methods. All front code writes to the cons
 
 ### 4.2 Levels
 
-The levels agree with the back app (`backend-error-handling.md` §5) and with the draft of the API layer:
+The levels agree with the back app (`backend-error-handling.md` §5) and with the API layer (`api-layer-client.md` §6):
 
 | Error                                                                                    | Level   |
 | ---------------------------------------------------------------------------------------- | ------- |
@@ -221,7 +221,7 @@ One line to read fast, then the report object to open in the console:
 [boundary] Error: <the generic message of Next.js> digest=2853510237 on /vacancies
 ```
 
-The first line is the format of the API layer draft. The other lines use the same order: the source, the class name, the message, the page.
+The first line is the format of `logApiError()` (`api-layer-client.md` §6). The other lines use the same order: the source, the class name, the message, the page.
 
 ### 4.4 Where the log goes
 
@@ -309,25 +309,25 @@ The column "Catch point" gives the row of §3.1, or the file.
 
 **A. Errors of the back app.** The API layer gets an error response.
 
-| Error                                                                                 | How the code knows it                                                         | Catch point | Log     | The customer sees                                             |
-| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ----------- | ------- | ------------------------------------------------------------- |
-| Business error: `RESOURCE_NOT_FOUND`, `RESOURCE_ALREADY_EXISTS`, `BAD_REQUEST`        | `success: false`, a status of 400 to 499                                      | 1, then 2   | `warn`  | The message of the back app (§6.2)                            |
-| `VALIDATION_FAILED`                                                                   | `details.validation`                                                          | 1, then 2   | `warn`  | The messages next to the form (§6.3)                          |
-| `UNAUTHORIZED` (401), `FORBIDDEN` (403)                                               | The status                                                                    | 1, then 2   | `warn`  | Later, with sign-in: the sign-in page, or a "no access" block |
-| `TOO_MANY_REQUESTS` (429)                                                             | The status. The API layer tries again first.                                  | 1, then 2   | `warn`  | "Too many requests. Try again later."                         |
-| A server error: `INTERNAL_SERVER_ERROR`, `EXTERNAL_API_ERROR`, `TIMEOUT`              | A status of 500 or more. The API layer tries the retryable codes again first. | 1, then 2   | `error` | The default message and a "Try again" button                  |
-| A body that is not an error response, for example the HTML page of a proxy with `502` | The body is not JSON, or it has no `success` field                            | 1, then 2   | `error` | The text of `HTTP_STATUS_MESSAGES` for the status             |
+| Error                                                                                           | How the code knows it                                                         | Catch point | Log     | The customer sees                                             |
+| ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ----------- | ------- | ------------------------------------------------------------- |
+| Business error: `RESOURCE_NOT_FOUND`, `RESOURCE_ALREADY_EXISTS`, `BAD_REQUEST`                  | `success: false`, a status of 400 to 499                                      | 1, then 2   | `warn`  | The message of the back app (§6.2)                            |
+| `VALIDATION_FAILED`                                                                             | `details.validation`                                                          | 1, then 2   | `warn`  | The messages next to the form (§6.3)                          |
+| `UNAUTHORIZED` (401), `FORBIDDEN` (403)                                                         | The status                                                                    | 1, then 2   | `warn`  | Later, with sign-in: the sign-in page, or a "no access" block |
+| `TOO_MANY_REQUESTS` (429)                                                                       | The status. The API layer tries again first.                                  | 1, then 2   | `warn`  | "Too many requests. Try again later."                         |
+| A server error: `INTERNAL_SERVER_ERROR`, `EXTERNAL_API_ERROR`, `SERVICE_UNAVAILABLE`, `TIMEOUT` | A status of 500 or more. The API layer tries the retryable codes again first. | 1, then 2   | `error` | The default message and a "Try again" button                  |
+| A body that is not an error response, for example the HTML page of a proxy with `502`           | The body is not JSON, or it has no `success` field                            | 1, then 2   | `error` | The text of `HTTP_STATUS_MESSAGES` for the status             |
 
 **B. Network errors.** No response comes back.
 
-| Error                                                   | How the code knows it                                             | Catch point | Log     | The customer sees                           |
-| ------------------------------------------------------- | ----------------------------------------------------------------- | ----------- | ------- | ------------------------------------------- |
-| No internet                                             | `fetch()` throws a `TypeError`, and `navigator.onLine` is `false` | 1           | `error` | A banner: "You are offline." (§7)           |
-| The back app does not answer (stopped, wrong URL, CORS) | `fetch()` throws a `TypeError`, and the browser is online         | 1           | `error` | "Cannot reach the server. Try again later." |
-| Timeout                                                 | The `AbortSignal` of the timeout stops the call (`TimeoutError`)  | 1           | `error` | "The request took too long. Try again."     |
-| Cancel                                                  | `AbortError`                                                      | 1           | no log  | Nothing                                     |
+| Error                                                   | How the code knows it                                                           | Catch point | Log     | The customer sees                                                           |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------- | ------- | --------------------------------------------------------------------------- |
+| No internet                                             | `ApiError` with `NETWORK_ERROR` and status 0, and `navigator.onLine` is `false` | 1           | `error` | A banner: "You are offline." (§7)                                           |
+| The back app does not answer (stopped, wrong URL, CORS) | `ApiError` with `NETWORK_ERROR` and status 0, and the browser is online         | 1           | `error` | "Cannot reach the server. Try again later." (the message of the `ApiError`) |
+| Timeout: no answer in 30 seconds                        | `ApiError` with `TIMEOUT` and status 0                                          | 1           | `error` | "The request took too long. Try again later."                               |
+| Cancel                                                  | `AbortError`                                                                    | 1           | no log  | Nothing                                                                     |
 
-The browser gives the same `TypeError` for no internet, a stopped server and a CORS error. Only its text changes between browsers (Chrome: `Failed to fetch`). The code cannot tell the 3 cases apart. It can only read `navigator.onLine`. The browser console shows the real reason to the developer.
+`fetch()` throws the same `TypeError` for no internet, a stopped server and a CORS error. Only its text changes between browsers (Chrome: `Failed to fetch`). The API layer turns each of them into `NETWORK_ERROR`. The code cannot tell the 3 cases apart. It can only read `navigator.onLine`. The browser console shows the real reason to the developer.
 
 **C. Bugs in the front code.**
 
@@ -367,7 +367,7 @@ The browser gives the same `TypeError` for no internet, a stopped server and a C
 | A status of 400 to 499 with an error code  | The `message` of the error response. The back app writes 4xx messages for the customer (`backend-error-handling.md` §4). |
 | A status of 500 or more                    | The `message` of the error response. Outside development, the back app already sends the default message of the code.    |
 | A response with no error code (proxy, CDN) | `HTTP_STATUS_MESSAGES[status]` of `@repo/shared`, or a generic text when the status is not in it                         |
-| No response                                | A text of the front app (§7)                                                                                             |
+| No response                                | The message of the `ApiError` (`NETWORK_ERROR`, `TIMEOUT`), or a text of the front app (§7)                              |
 | A bug in the front code                    | A generic text. Never the `message` of a bug: it is for the developer.                                                   |
 
 - Do not show an error code as the main text. Show text that tells the customer what to do. An error code can be a small line for support, for example "Error code: TIMEOUT".
@@ -379,10 +379,10 @@ The browser gives the same `TypeError` for no internet, a stopped server and a C
 
 ### 6.4 Expected errors in Server Components
 
-The API layer draft runs in Server Components too. When a Server Component throws an API error in production:
+The API layer runs in Server Components too. When a Server Component throws an API error in production:
 
 - `error.tsx` gets a generic message and a `digest`, not the message of the back app.
-- The error loses its class on the way to the browser, so `error instanceof <API error class>` is `false`.
+- The error loses its class on the way to the browser, so `error instanceof ApiError` is `false`.
 
 So a Server Component handles expected errors itself. It calls `notFound()` for `RESOURCE_NOT_FOUND`, or it renders a message. It throws only bugs. A Server Action returns an expected error as a value, and the Client Component shows it with `useActionState`. This is the rule of the Next.js docs ("model expected errors as return values").
 
@@ -461,7 +461,7 @@ Recommendation: **Sonner**. shadcn/ui uses it as its toast component, it is smal
 ### 8.4 How toasts connect to errors
 
 ```text
-API layer: throws an error (no UI)
+API layer: throws an ApiError (no UI)
   → a component, a hook or React Query catches it
     → getErrorMessage(error) gives the text for the customer (§6.2)
       → toast, inline message or banner (§8.1)
@@ -470,7 +470,7 @@ API layer: throws an error (no UI)
 - The API layer never shows a toast. It only throws. Then Server Components and tests can use it too.
 - `getErrorMessage(error)` is the one function that gives the text of an error (the rules of §6.2). Each pattern uses it.
 - A Server Component cannot show a toast: toasts live in the browser. A Server Action returns the error as a value, and the Client Component shows it.
-- With React Query (a later change): `MutationCache({ onError })` shows a toast for each failed mutation (save, delete). A call can turn it off with `meta`. `QueryCache({ onError })` shows a toast only when the query already has data (a refresh in the background failed). A first load that fails shows an error block, not a toast.
+- React Query comes with change `261201-1415`. Its own retry is off, because the API layer retries. The toast change adds: `MutationCache({ onError })` shows a toast for each failed mutation (save, delete). A call can turn it off with `meta`. `QueryCache({ onError })` shows a toast only when the query already has data (a refresh in the background failed). A first load that fails shows an error block, not a toast.
 
 ### 8.5 Notifications are a different feature
 
@@ -478,29 +478,32 @@ The product tells the customer about new vacancies. That is a notification list 
 
 ## 9. Plan
 
-| Order | Change                            | Contents                                                                                                                                  | Size             | When                                |
-| ----- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ----------------------------------- |
-| 1     | API layer                         | `fetch` wrapper, unwrap of the success and the error response, console log, retry                                                         | M                | In progress                         |
-| 2     | Error catch points                | `logger`, `reportError()`, listeners in `instrumentation-client.ts`, `error.tsx`, `global-error.tsx`, `not-found.tsx`, `onRequestError()` | S                | After 1                             |
-| 3     | Messages for the customer         | `getErrorMessage()`, the offline banner, the "server does not answer" block, the new version banner                                       | S                | With the first page that loads data |
-| 4     | Toasts                            | Sonner and `<Toaster />`. The React Query caches when React Query comes.                                                                  | S                | With the first save action          |
-| 5     | Field validation (back and front) | `details.fields` in the back app, messages under the fields in the front app                                                              | S                | With the first form                 |
-| 6     | Error tracking service            | Sentry (option B), or your own endpoint (option C)                                                                                        | S for B, M for C | When §5.4 is true                   |
+| Order | Change                                                     | Contents                                                                                                                                                                | Size             | When                                |
+| ----- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ----------------------------------- |
+| 1     | API layer and React Query (`261201-1412` to `261201-1415`) | Client and unwrap, `logger` and `logApiError()`, retry, React Query                                                                                                     | M                | Specified (`Draft`)                 |
+| 2     | Error catch points                                         | `reportError()`, listeners in `instrumentation-client.ts`, `error.tsx`, `global-error.tsx`, `not-found.tsx`, `onRequestError()`. It uses the `logger` of `261201-1413`. | S                | After 1                             |
+| 3     | Messages for the customer                                  | `getErrorMessage()`, the offline banner, the "server does not answer" block, the new version banner                                                                     | S                | With the first page that loads data |
+| 4     | Toasts                                                     | Sonner and `<Toaster />`, `MutationCache({ onError })` and `QueryCache({ onError })` (§8.4)                                                                             | S                | With the first save action          |
+| 5     | Field validation (back and front)                          | `details.fields` in the back app, messages under the fields in the front app                                                                                            | S                | With the first form                 |
+| 6     | Error tracking service                                     | Sentry (option B), or your own endpoint (option C)                                                                                                                      | S for B, M for C | When §5.4 is true                   |
 
-Change 2 connects to the API layer: the API layer then logs through `reportError()`, so that each error is logged one time (§3.4).
+Change 2 connects to the API layer: `logApiError()` then calls `reportError()`, so that each error is logged one time (§3.4).
 
-## 10. Agreement with the API layer draft
+## 10. Agreement with the API layer
 
-This page uses these draft decisions of the API layer change. When that change decides differently, update this page.
+This page uses these decisions of the changes `261201-1412` to `261201-1415` (`api-layer-client.md`). When they change, update this page.
 
-| Topic         | Draft decision                                                                                                     | Used in    |
-| ------------- | ------------------------------------------------------------------------------------------------------------------ | ---------- |
-| HTTP library  | Native `fetch` with a small wrapper                                                                                | §3.1, §6.1 |
-| Where it runs | The browser and Server Components                                                                                  | §2, §6.4   |
-| Retry         | The `retryable` flag of `ERROR_TABLE` decides. The draft adds the codes `NETWORK_ERROR` and `SERVICE_UNAVAILABLE`. | §6.1       |
-| Log           | One entry for each failed call, after the last attempt. 4xx uses `warn`; 5xx and network errors use `error`.       | §4.2, §4.3 |
-| Cancel        | An `AbortError` is not logged                                                                                      | §3.4       |
-| UI            | The layer only throws. A later change shows the messages.                                                          | §8.4       |
+| Topic           | Decision                                                                                                                                               | Change        | Used in          |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------- | ---------------- |
+| HTTP library    | Native `fetch` with a small wrapper                                                                                                                    | `261201-1412` | §3.1, §6.1       |
+| Where it runs   | The browser and Server Components                                                                                                                      | `261201-1412` | §2, §6.4         |
+| Error type      | `ApiError` is an `Error` and an `AppError`. `status` is 0 when no response came.                                                                       | `261201-1412` | §3.3, §6.1       |
+| New error codes | `NETWORK_ERROR` (status 0, "Cannot reach the server. Try again later.") and `SERVICE_UNAVAILABLE` (503)                                                | `261201-1412` | §6.1             |
+| Log             | `logApiError()` writes one entry for each failed call, after the last attempt. 4xx uses `warn`; status 0 and 5xx use `error`. A cancel writes nothing. | `261201-1413` | §3.4, §4.2, §4.3 |
+| Logger          | `logger`: `debug` and `info` only outside production, `warn` and `error` always                                                                        | `261201-1413` | §4.1, §9         |
+| Retry           | The `retryable` flag of `ERROR_TABLE` decides. `GET`, `PUT` and `DELETE` retry by default; `POST` and `PATCH` only with `retry: true`.                 | `261201-1414` | §6.1             |
+| React Query     | Its retry is off, `staleTime` is 60 s. The cache stays in memory, not in `localStorage`, because the app keeps HR contacts.                            | `261201-1415` | §8.4             |
+| UI              | The API layer only throws. A later change shows the messages.                                                                                          | `261201-1412` | §8.4             |
 
 ## 11. Sources
 
