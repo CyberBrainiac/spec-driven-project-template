@@ -82,16 +82,14 @@ flowchart TD
   Q2 -- "yes" --> R2(["return body.data"])
   Q2 -- "no" --> Q3{"success: false?"}
   Q3 -- "yes" --> R3["code from metadata.errorCode,<br/>message = body.message"]
-  Q3 -- "no" --> Q4{"status is 2xx?"}
-  Q4 -- "yes" --> R4["code = INTERNAL_SERVER_ERROR"]
-  Q4 -- "no" --> R5["code from CODE_BY_STATUS,<br/>message from HTTP_STATUS_MESSAGES"]
+  Q3 -- "no" --> R5["code from CODE_BY_STATUS,<br/>message from HTTP_STATUS_MESSAGES"]
   R3 --> E(["throw ApiError<br/>retryable from ERROR_TABLE"])
-  R4 --> E
   R5 --> E
 ```
 
 - `success: false` is the error response of the back app (`backend-error-handling.md` §4). An unknown `metadata.errorCode` falls back to `CODE_BY_STATUS`, as in the back app.
-- A body that is not JSON, or has no `success` field, is not an API response. It comes from a wrong URL or from a proxy.
+- "no" at `success: false?` means that the body is not an API response: it is not JSON, or it has no `success` field. It comes from a wrong URL or from a proxy.
+- Such a response gets the code of its status from `CODE_BY_STATUS`. A status that is not in it gets `BAD_REQUEST` for 400–499, and `INTERNAL_SERVER_ERROR` for each other status. So a `200` with an HTML page gets `INTERNAL_SERVER_ERROR`, with no special rule.
 - When `fetch` itself throws, there is no response:
 
 | `fetch` throws because                               | The call rejects with                                    |

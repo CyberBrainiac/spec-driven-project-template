@@ -103,8 +103,8 @@ For a response with a body with `success: false`, the call SHALL reject with an 
 
 ### Requirement: Response that is not an API response
 
-A response is an API response when its body is JSON and has the field `success`. For an error status with a body that is not an API response, the call SHALL reject with an `ApiError`. Its code SHALL come from `CODE_BY_STATUS`, else `BAD_REQUEST` for 400–499, else `INTERNAL_SERVER_ERROR`. Its message SHALL be the text of `HTTP_STATUS_MESSAGES` for the status, else the default message of the code.
-For a 2xx status with a body that is not an API response, the call SHALL reject with an `ApiError`. Its code SHALL be `INTERNAL_SERVER_ERROR`, its status the HTTP status, and its message the default message of `INTERNAL_SERVER_ERROR`.
+A response is an API response when its body is JSON and has the field `success`. For a response that is not an API response, the call SHALL reject with an `ApiError` with the HTTP status.
+Its code SHALL come from `CODE_BY_STATUS`, else `BAD_REQUEST` for 400–499, else `INTERNAL_SERVER_ERROR`. Its message SHALL be the text of `HTTP_STATUS_MESSAGES` for the status, else the default message of the code. A 2xx status is not in `CODE_BY_STATUS`, so it gets `INTERNAL_SERVER_ERROR`.
 
 #### Scenario: Error page of a proxy
 
