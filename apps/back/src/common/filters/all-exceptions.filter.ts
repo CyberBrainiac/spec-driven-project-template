@@ -36,7 +36,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     if (type !== 'http') {
       // Logs only. NestJS reads `undefined` as "not handled" and runs its own handler of the
-      // context, which can log again and send the real message (EF10, docs/error-handling.md §9).
+      // context, which can log again and send the real message (EF10, docs/backend-error-handling.md §9).
       this.safeLog(
         toAppError(exception, { source: sourceOf(type) }, this.handlers),
       );

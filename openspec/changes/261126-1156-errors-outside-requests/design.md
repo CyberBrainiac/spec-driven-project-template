@@ -1,6 +1,6 @@
 # Design — 261126-1156 Errors outside requests
 
-The overview and the diagram are in [`docs/error-handling.md`](../../../docs/error-handling.md) §7. This file gives the decisions (§1) and the shapes of the code (§2).
+The overview and the diagram are in [`docs/backend-error-handling.md`](../../../docs/backend-error-handling.md) §7. This file gives the decisions (§1) and the shapes of the code (§2).
 
 ## 1. Decisions
 
@@ -37,7 +37,7 @@ await bootstrap().catch((error: unknown) => handleStartupError(error));
 
 ## 3. Not in this change
 
-| Item                         | Where it goes                                             |
-| ---------------------------- | --------------------------------------------------------- |
-| `runJob()` with retries      | The first change with a job (`docs/error-handling.md` §9) |
-| A graceful stop on `SIGTERM` | The change that adds a deployment                         |
+| Item                         | Where it goes                                                     |
+| ---------------------------- | ----------------------------------------------------------------- |
+| `runJob()` with retries      | The first change with a job (`docs/backend-error-handling.md` §9) |
+| A graceful stop on `SIGTERM` | The change that adds a deployment                                 |

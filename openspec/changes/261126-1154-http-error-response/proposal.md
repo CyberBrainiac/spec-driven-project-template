@@ -28,7 +28,7 @@ Today the back app sends the NestJS default body `{ statusCode, message, error }
 | Files (back app) | NEW `apps/back/src/common/filters/all-exceptions.filter.ts`, NEW `apps/back/src/common/errors/error.tokens.ts`, NEW `apps/back/src/common/errors/to-error-response.ts`, `apps/back/src/app.module.ts`, `apps/back/package.json` (`dev`) |
 | Files (root)     | `pnpm-workspace.yaml` (`shellEmulator`)                                                                                                                                                                                                 |
 | Tests            | NEW `apps/back/src/common/filters/all-exceptions.filter.spec.ts`, NEW `apps/back/test/error-handling.e2e-spec.ts`                                                                                                                       |
-| Docs             | `openspec/project.md` (§4, §8), `openspec/README.md` §10 (glossary), `docs/error-handling.md`                                                                                                                                           |
+| Docs             | `openspec/project.md` (§4, §8), `openspec/README.md` §10 (glossary), `docs/backend-error-handling.md`                                                                                                                                   |
 | Database         | No change                                                                                                                                                                                                                               |
 | Front app        | No code change. The front app can import `ErrorResponse` from `@repo/shared`.                                                                                                                                                           |
 
@@ -43,4 +43,4 @@ Today the back app sends the NestJS default body `{ statusCode, message, error }
 - [x] 7. Writing rules — no banned word (script check). Sentences have 25 words or fewer, except lists of names. Active voice, present tense. 3 new glossary terms in `README.md` §10.
 - [x] 8. Description — a feature explanation, then the limit of today. No history of the work.
 - [x] 9. Change ID — `261126-1154` is the only folder with this ID. The 52 scenario names of `error-handling` in the changes `261124-0853`, `261126-1154` and `261126-1156` are unique (script check).
-- [x] 10. Diagrams — this change has no diagram. The diagrams of `docs/error-handling.md` §4 and §4.1 follow `diagrams.md` (rendered with Mermaid 11).
+- [x] 10. Diagrams — this change has no diagram. The diagrams of `docs/backend-error-handling.md` §4 and §4.1 follow `diagrams.md` (rendered with Mermaid 11).

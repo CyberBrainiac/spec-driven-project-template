@@ -24,7 +24,7 @@ Result (step 4): 2026-11-26. `pnpm --filter back test` fails as expected: `all-e
 - [x] `pnpm-workspace.yaml` — add `shellEmulator: true` (EF9).
 - [x] `openspec/project.md` §4 — add the registration row "Global exception filter: `apps/back/src/app.module.ts` (`providers`: `APP_FILTER`, `ERROR_HANDLERS`, `ERROR_LOGGER`)" (EF2).
 - [x] `openspec/project.md` §8 — add a line: `pnpm dev` runs the back app with `NODE_ENV=development`, so an error response has the debug fields (EF9).
-- [x] `docs/error-handling.md` — make §2–§5 agree with the code. Set the status line to "done" when the 4 error handling changes are implemented.
+- [x] `docs/backend-error-handling.md` — make §2–§5 agree with the code. Set the status line to "done" when the 4 error handling changes are implemented.
 
 ## 3. Checks
 

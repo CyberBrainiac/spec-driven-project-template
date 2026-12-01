@@ -1,6 +1,6 @@
 # Design — 261124-0853 Error model and error log in the back app
 
-The overview, the diagrams and the examples are in [`docs/error-handling.md`](../../../docs/error-handling.md). This file gives the decisions (§1) and the shapes of the code (§2).
+The overview, the diagrams and the examples are in [`docs/backend-error-handling.md`](../../../docs/backend-error-handling.md). This file gives the decisions (§1) and the shapes of the code (§2).
 
 ## 1. Decisions
 
@@ -249,9 +249,9 @@ The fields of a line are `<status> <code> <source> <location> "<message>"`. A li
 
 ## 3. Not in this change
 
-| Item                                                                           | Where it goes                               |
-| ------------------------------------------------------------------------------ | ------------------------------------------- |
-| The error response and the global exception filter                             | Change `261126-1154`                        |
-| The log of errors outside a request                                            | Change `261126-1156`                        |
-| The HTTP client handler (axios or fetch) and the handlers of other contexts    | Later changes (`docs/error-handling.md` §9) |
-| A global `ValidationPipe`. The `HttpException` handler already reads its list. | The first change with a DTO                 |
+| Item                                                                           | Where it goes                                       |
+| ------------------------------------------------------------------------------ | --------------------------------------------------- |
+| The error response and the global exception filter                             | Change `261126-1154`                                |
+| The log of errors outside a request                                            | Change `261126-1156`                                |
+| The HTTP client handler (axios or fetch) and the handlers of other contexts    | Later changes (`docs/backend-error-handling.md` §9) |
+| A global `ValidationPipe`. The `HttpException` handler already reads its list. | The first change with a DTO                         |
