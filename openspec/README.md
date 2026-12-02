@@ -280,11 +280,11 @@ Mark a scenario that only a journey test can check with `(journey)` after its na
 
 Test locations:
 
-| Code                          | Test runner                                                | Test location                                                           |
-| ----------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Back module (`apps/back/src`) | Vitest                                                     | Next to the code: `<name>.service.spec.ts`, `<name>.controller.spec.ts` |
-| Back end-to-end (HTTP)        | Vitest + supertest (`vitest.config.e2e.ts`)                | `apps/back/test/<name>.e2e-spec.ts`                                     |
-| Front code (`apps/front/src`) | Vitest, environment `node` (`apps/front/vitest.config.ts`) | Next to the code: `<name>.spec.ts`                                      |
+| Code                          | Test runner                                                                                         | Test location                                                           |
+| ----------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Back module (`apps/back/src`) | Vitest                                                                                              | Next to the code: `<name>.service.spec.ts`, `<name>.controller.spec.ts` |
+| Back end-to-end (HTTP)        | Vitest + supertest (`vitest.config.e2e.ts`)                                                         | `apps/back/test/<name>.e2e-spec.ts`                                     |
+| Front code (`apps/front/src`) | Vitest, environment `node` (`apps/front/vitest.config.ts`). React code: `jsdom` and Testing Library | Next to the code: `<name>.spec.ts`, `<name>.spec.tsx`                   |
 
 ## 8. Validation checklist
 

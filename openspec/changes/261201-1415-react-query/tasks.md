@@ -14,11 +14,11 @@ Run the tests. They must fail for the expected reason: `query-client.ts` and `pr
 
 ## 2. Code (step 5)
 
-- [ ] `apps/front/src/lib/query-client.ts` (NEW) — `makeQueryClient()`, `getQueryClient()` (RQ2, RQ3, `design.md` §2). Add no persister: the cache stays in memory (RQ7).
-- [ ] `apps/front/src/app/providers.tsx` (NEW) — `Providers` (RQ4).
-- [ ] `apps/front/src/app/layout.tsx` — wrap `children` in `<Providers>` inside `<body>` (RQ4).
-- [ ] `openspec/project.md` — §2: add React Query 5. §3: add `apps/front/src/lib/query-client.ts` and `src/app/providers.tsx`. §5: add the row "Provider for all pages: `src/app/providers.tsx`". §6: add the rows of RQ5–RQ9.
-- [ ] `openspec/README.md` §7 — the row of the front app: `jsdom` and Testing Library for React code (RQ10).
+- [x] `apps/front/src/lib/query-client.ts` (NEW) — `makeQueryClient()`, `getQueryClient()` (RQ2, RQ3, `design.md` §2). Add no persister: the cache stays in memory (RQ7).
+- [x] `apps/front/src/app/providers.tsx` (NEW) — `Providers` (RQ4).
+- [x] `apps/front/src/app/layout.tsx` — wrap `children` in `<Providers>` inside `<body>` (RQ4).
+- [x] `openspec/project.md` — §2: add React Query 5. §3: add `apps/front/src/lib/query-client.ts` and `src/app/providers.tsx`. §5: add the row "Provider for all pages: `src/app/providers.tsx`". §6: add the rows of RQ5–RQ9.
+- [x] `openspec/README.md` §7 — the row of the front app: `jsdom` and Testing Library for React code (RQ10).
 - [ ] At the archive (README §9): make `openspec/specs/query-cache/spec.md`. Purpose: Client Components share one cache of the data of the back app. A page shows the data at once and refreshes it in the background.
 
 ## 3. Checks

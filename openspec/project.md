@@ -12,35 +12,38 @@ The code is a starting skeleton: no feature of the product exists yet.
 
 ## 2. Stack
 
-| Part                  | Technology                                                                |
-| --------------------- | ------------------------------------------------------------------------- |
-| Monorepo              | pnpm 10 workspaces + Turborepo 2                                          |
-| Back app              | NestJS 12 on Express, ES modules (`"type": "module"`), port 3000 (`PORT`) |
-| Front app             | Next.js 16 (App Router) + React 19 + Tailwind CSS 4, port 3001            |
-| Language              | TypeScript, `strict` (`tsconfig.base.json`)                               |
-| Back unit tests       | Vitest 4 (`vitest.config.ts`)                                             |
-| Back end-to-end tests | Vitest 4 + supertest (`vitest.config.e2e.ts`)                             |
-| Front unit tests      | Vitest 4 (`apps/front/vitest.config.ts`, environment `node`)              |
-| Lint                  | oxlint (back), ESLint 9 with `eslint-config-next` (front)                 |
-| Format                | Prettier (back: single quotes, trailing commas)                           |
-| Shared types          | `@repo/shared` in `packages/shared`, built with `tsc` to `dist/`          |
-| Database              | None yet                                                                  |
+| Part                  | Technology                                                                                               |
+| --------------------- | -------------------------------------------------------------------------------------------------------- |
+| Monorepo              | pnpm 10 workspaces + Turborepo 2                                                                         |
+| Back app              | NestJS 12 on Express, ES modules (`"type": "module"`), port 3000 (`PORT`)                                |
+| Front app             | Next.js 16 (App Router) + React 19 + Tailwind CSS 4, port 3001                                           |
+| Language              | TypeScript, `strict` (`tsconfig.base.json`)                                                              |
+| Back unit tests       | Vitest 4 (`vitest.config.ts`)                                                                            |
+| Back end-to-end tests | Vitest 4 + supertest (`vitest.config.e2e.ts`)                                                            |
+| Front data cache      | React Query 5 (`@tanstack/react-query`), devtools in development                                         |
+| Front unit tests      | Vitest 4 (`apps/front/vitest.config.ts`, environment `node`), `jsdom` and Testing Library for React code |
+| Lint                  | oxlint (back), ESLint 9 with `eslint-config-next` (front)                                                |
+| Format                | Prettier (back: single quotes, trailing commas)                                                          |
+| Shared types          | `@repo/shared` in `packages/shared`, built with `tsc` to `dist/`                                         |
+| Database              | None yet                                                                                                 |
 
 ## 3. Repository map
 
-| Path                          | Content                                                                                    |
-| ----------------------------- | ------------------------------------------------------------------------------------------ |
-| `apps/back/src/main.ts`       | Bootstrap. Reads `PORT` and logs the URL.                                                  |
-| `apps/back/src/app.module.ts` | Root module. Imports all feature modules.                                                  |
-| `apps/back/src/<name>/`       | Feature modules (NEW when the first module comes): controller, service, module, spec files |
-| `apps/back/src/common/`       | Code that all back modules use: errors, filters, interceptors                              |
-| `apps/back/test/`             | End-to-end tests (`*.e2e-spec.ts`)                                                         |
-| `apps/front/src/app/`         | App Router: `layout.tsx`, `page.tsx`, `globals.css`, one folder for each route             |
-| `apps/front/src/lib/api/`     | The API layer: `api`, `ApiError` ([`docs/api-layer-client.md`](/docs/api-layer-client.md)) |
-| `apps/front/public/`          | Static files                                                                               |
-| `packages/shared/src/`        | Interfaces and types that the back app and the front app both use (`@repo/shared`)         |
-| `openspec/`                   | Specifications (`README.md` gives the process)                                             |
-| `docs/`                       | Docs for developers                                                                        |
+| Path                                 | Content                                                                                    |
+| ------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `apps/back/src/main.ts`              | Bootstrap. Reads `PORT` and logs the URL.                                                  |
+| `apps/back/src/app.module.ts`        | Root module. Imports all feature modules.                                                  |
+| `apps/back/src/<name>/`              | Feature modules (NEW when the first module comes): controller, service, module, spec files |
+| `apps/back/src/common/`              | Code that all back modules use: errors, filters, interceptors                              |
+| `apps/back/test/`                    | End-to-end tests (`*.e2e-spec.ts`)                                                         |
+| `apps/front/src/app/`                | App Router: `layout.tsx`, `page.tsx`, `globals.css`, one folder for each route             |
+| `apps/front/src/lib/api/`            | The API layer: `api`, `ApiError` ([`docs/api-layer-client.md`](/docs/api-layer-client.md)) |
+| `apps/front/src/lib/query-client.ts` | The React Query client and its defaults: `makeQueryClient()`, `getQueryClient()`           |
+| `apps/front/src/app/providers.tsx`   | `Providers`: the providers of all pages (React Query)                                      |
+| `apps/front/public/`                 | Static files                                                                               |
+| `packages/shared/src/`               | Interfaces and types that the back app and the front app both use (`@repo/shared`)         |
+| `openspec/`                          | Specifications (`README.md` gives the process)                                             |
+| `docs/`                              | Docs for developers                                                                        |
 
 ### Shared package (`packages/shared`)
 
@@ -78,16 +81,21 @@ The back app has no feature module yet. The first change that adds one follows t
 
 ## 5. Front registration steps
 
-| New item                   | Register it in                                                                           |
-| -------------------------- | ---------------------------------------------------------------------------------------- |
-| Page (route)               | A folder `apps/front/src/app/<route>/` with `page.tsx`. The folder name is the URL path. |
-| Layout of a group of pages | `layout.tsx` in the folder of the group                                                  |
+| New item                   | Register it in                                                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Page (route)               | A folder `apps/front/src/app/<route>/` with `page.tsx`. The folder name is the URL path.                                 |
+| Layout of a group of pages | `layout.tsx` in the folder of the group                                                                                  |
+| Provider for all pages     | `apps/front/src/app/providers.tsx` (`Providers`, a Client Component). `src/app/layout.tsx` renders it around `children`. |
 
 ## 6. Conventions
 
 | Topic                       | Convention                                                                                                                                                                                                                                                                                                                                                            |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Imports in the back app     | ES modules with `nodenext` resolution: write the `.js` extension in relative imports, for example `import { AppService } from './app.service.js'`.                                                                                                                                                                                                                    |
+| Data in Client Components   | `useQuery()` and `useMutation()` of React Query. A `queryFn` gives its `signal` to `api`: `queryFn: ({ signal }) => api.get(path, { signal })`. Server Components do not use React Query: they call `api` directly.                                                                                                                                                   |
+| Query keys                  | An array: the feature name, then the parameters, for example `['vacancies', { page: 2 }]`.                                                                                                                                                                                                                                                                            |
+| Query errors                | The `error` of a query has the type `Error`. Check `error instanceof ApiError` before you read `code` or `details`.                                                                                                                                                                                                                                                   |
+| Saved cache                 | None: the React Query cache stays in memory, because the app keeps the contacts of employers and HR.                                                                                                                                                                                                                                                                  |
 | Front log                   | Use `logger` of `@/lib/logger`. Do not call `console.*` directly. `logger.debug()` and `logger.info()` write nothing in production.                                                                                                                                                                                                                                   |
 | Calls to the back app       | Use `api` of `@/lib/api`. Do not call `fetch` directly.                                                                                                                                                                                                                                                                                                               |
 | Path alias in the front app | `@/*` is `apps/front/src/*`.                                                                                                                                                                                                                                                                                                                                          |
@@ -104,7 +112,8 @@ The back app has no feature module yet. The first change that adds one follows t
 - Build a Nest testing module with `Test.createTestingModule({ ... }).compile()` from `@nestjs/testing`. Mock a dependency with `vi.fn()`.
 - End-to-end tests start the full `AppModule` and send HTTP requests with supertest.
 - Front spec files are next to the code: `<name>.spec.ts`. They run in the environment `node`, and read `@repo/shared` from `src/` (`apps/front/vitest.config.ts`).
-- A front test replaces `fetch` with `vi.stubGlobal('fetch', vi.fn())` and the env variables with `vi.stubEnv()`.
+- A front test replaces `fetch` with `vi.stubGlobal('fetch', vi.fn())` and the env variables with `vi.stubEnv()`. The helpers are in `apps/front/src/lib/api/test-utils.ts`.
+- A test of React code (`<name>.spec.tsx`) has `// @vitest-environment jsdom` on line 1 and renders with `@testing-library/react`.
 
 ## 8. Commands
 

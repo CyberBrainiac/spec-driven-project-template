@@ -1,6 +1,6 @@
 # 261201-1415 — React Query for data in Client Components
 
-Status: Tested
+Status: Implemented
 Type: Feature
 Depends on: 261201-1412 (`api`, `ApiError`, the cancel with a signal), 261201-1414 (the API layer retries, so React Query does not)
 Decisions: RQ1–RQ10 (`design.md` §1)

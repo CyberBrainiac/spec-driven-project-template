@@ -88,13 +88,13 @@ Status flow: `Draft` → `Reviewed` → `Tested` → `Implemented` → `Archived
 
 ## 📚 Docs
 
-| File                                                                 | Content                                                                                                                                            |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`docs/backend-error-handling.md`](docs/backend-error-handling.md)   | How the back app handles errors. Done (changes `261124-0853`, `261126-1154` to `261126-1156`).                                                     |
-| [`docs/api-layer-client.md`](docs/api-layer-client.md)               | The API layer of the front app: fetch client, log, retry, React Query. Changes `261201-1412` to `261201-1414` implemented, `261201-1415` reviewed. |
-| [`docs/frontend-error-research.md`](docs/frontend-error-research.md) | Research: how the front app collects, logs and shows errors.                                                                                       |
-| [`docs/security/guide.md`](docs/security/guide.md)                   | Security rules for code in this repository. The research is in [`docs/security/research.md`](docs/security/research.md).                           |
-| [`docs/claude-code-tools-setup.md`](docs/claude-code-tools-setup.md) | The Claude Code tools of this repository.                                                                                                          |
+| File                                                                 | Content                                                                                                                      |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| [`docs/backend-error-handling.md`](docs/backend-error-handling.md)   | How the back app handles errors. Done (changes `261124-0853`, `261126-1154` to `261126-1156`).                               |
+| [`docs/api-layer-client.md`](docs/api-layer-client.md)               | The API layer of the front app: fetch client, log, retry, React Query. Implemented (changes `261201-1412` to `261201-1415`). |
+| [`docs/frontend-error-research.md`](docs/frontend-error-research.md) | Research: how the front app collects, logs and shows errors.                                                                 |
+| [`docs/security/guide.md`](docs/security/guide.md)                   | Security rules for code in this repository. The research is in [`docs/security/research.md`](docs/security/research.md).     |
+| [`docs/claude-code-tools-setup.md`](docs/claude-code-tools-setup.md) | The Claude Code tools of this repository.                                                                                    |
 
 ---
 
