@@ -5,6 +5,7 @@ import {
   HttpException,
   NotFoundException,
   PayloadTooLargeException,
+  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ErrorCodes } from '@repo/shared';
@@ -138,6 +139,20 @@ describe('Code of an HTTP exception', () => {
     expect(result).toMatchObject({
       code: 'INTERNAL_SERVER_ERROR',
       status: 500,
+    });
+  });
+});
+
+// Unit test of change 261201-1412. The name comes from
+// openspec/changes/261201-1412-api-client/specs/error-handling/spec.md.
+describe('Service unavailable exception', () => {
+  it('Service unavailable exception', () => {
+    const result = toAppError(new ServiceUnavailableException(), context);
+
+    expect(result).toMatchObject({
+      code: 'SERVICE_UNAVAILABLE',
+      status: 503,
+      retryable: true,
     });
   });
 });

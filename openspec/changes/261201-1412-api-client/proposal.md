@@ -1,6 +1,6 @@
 # 261201-1412 — API client: request and response unwrap
 
-Status: Reviewed
+Status: Tested
 Type: Feature
 Depends on: 261126-1154 (`ErrorResponse`), 261126-1155 (`SuccessResponse`)
 Decisions: AC1–AC12 (`design.md` §1)
@@ -22,16 +22,16 @@ Today the front app has no code that calls the back app. The browser also blocks
 
 ## Impact
 
-| Area              | Items                                                                                                                                                                                                                                           |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Endpoints         | Each route: the back app adds the CORS headers for the front origin, and answers the CORS preflight (`OPTIONS`). No new endpoint.                                                                                                               |
-| Files (shared)    | `packages/shared/src/error-codes.ts`, `packages/shared/src/app-error.ts` (comment of `status`)                                                                                                                                                  |
-| Files (front app) | NEW `apps/front/src/lib/api/client.ts`, NEW `apps/front/src/lib/api/api-error.ts`, NEW `apps/front/src/lib/api/index.ts`, NEW `apps/front/.env.example`, NEW `apps/front/vitest.config.ts`, `apps/front/package.json` (`test` script, `vitest`) |
-| Files (back app)  | NEW `apps/back/src/configure-app.ts`, `apps/back/src/main.ts`                                                                                                                                                                                   |
-| Tests             | NEW `apps/front/src/lib/api/client.spec.ts`, NEW `apps/back/test/cors.e2e-spec.ts`, `apps/back/src/common/errors/to-app-error.spec.ts` (one new test)                                                                                           |
-| Docs              | `openspec/project.md` (§2, §3, §6, §7, §8), `openspec/README.md` (§7, §10), `CLAUDE.md` (front test command), `docs/api-layer-client.md`, `docs/backend-error-handling.md` §9                                                                   |
-| Database          | No change                                                                                                                                                                                                                                       |
-| Front app         | No screen changes. The API layer is ready for the first feature.                                                                                                                                                                                |
+| Area              | Items                                                                                                                                                                                                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Endpoints         | Each route: the back app adds the CORS headers for the front origin, and answers the CORS preflight (`OPTIONS`). No new endpoint.                                                                                                                                                          |
+| Files (shared)    | `packages/shared/src/error-codes.ts`, `packages/shared/src/app-error.ts` (comment of `status`)                                                                                                                                                                                             |
+| Files (front app) | NEW `apps/front/src/lib/api/client.ts`, NEW `apps/front/src/lib/api/api-error.ts`, NEW `apps/front/src/lib/api/index.ts`, NEW `apps/front/.env.example`, NEW `apps/front/vitest.config.ts`, `apps/front/package.json` (`test` script, `vitest`), `apps/front/tsconfig.json` (Vitest types) |
+| Files (back app)  | NEW `apps/back/src/configure-app.ts`, `apps/back/src/main.ts`                                                                                                                                                                                                                              |
+| Tests             | NEW `apps/front/src/lib/api/client.spec.ts`, NEW `apps/back/test/cors.e2e-spec.ts`, `apps/back/src/common/errors/to-app-error.spec.ts` (one new test)                                                                                                                                      |
+| Docs              | `openspec/project.md` (§2, §3, §6, §7, §8), `openspec/README.md` (§7, §10), `CLAUDE.md` (front test command), `docs/api-layer-client.md`, `docs/backend-error-handling.md` §9                                                                                                              |
+| Database          | No change                                                                                                                                                                                                                                                                                  |
+| Front app         | No screen changes. The API layer is ready for the first feature.                                                                                                                                                                                                                           |
 
 ## Validation
 

@@ -4,10 +4,10 @@
 
 Use the data of the deltas. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] `apps/front/package.json`, `apps/front/vitest.config.ts` (NEW) — add `vitest` 4 to `devDependencies` and the script `"test": "vitest run"`. The config of AC11. The tests need it to run.
-- [ ] `apps/front/src/lib/api/client.spec.ts` (NEW) — replace `fetch` with `vi.stubGlobal('fetch', vi.fn())`. Make each response with `new Response(body, { status, headers })`. Use `vi.useFakeTimers()` and `vi.setSystemTime()` for the clock and the timeout. Set `process.env.NEXT_PUBLIC_API_URL` in `beforeEach`, and restore it after each test. Requirements: "Request URL and headers", "Data of a success response", "Error response", "Response that is not an API response", "Network error", "Timeout of an attempt", "Cancel by the caller".
-- [ ] `apps/back/src/common/errors/to-app-error.spec.ts` — add `describe('Service unavailable exception')` with `it('Service unavailable exception')`.
-- [ ] `apps/back/test/cors.e2e-spec.ts` (NEW) — start `AppModule`, call `configureApp(app)`, then `app.init()`. Set `process.env.CORS_ORIGIN` before `configureApp()` in the scenario "Origin from the environment", and delete it after the test. Requirement: "Requests from the front app".
+- [x] `apps/front/package.json`, `apps/front/vitest.config.ts` (NEW), `apps/front/tsconfig.json` — add `vitest` 4 to `devDependencies` and the script `"test": "vitest run"`. The config of AC11. Add `vitest/globals` and `node` to `types` in `tsconfig.json`, as in the back app. The tests need it to run.
+- [x] `apps/front/src/lib/api/client.spec.ts` (NEW) — replace `fetch` with `vi.stubGlobal('fetch', vi.fn())`. Make each response with `new Response(body, { status, headers })`. Use `vi.useFakeTimers()` and `vi.setSystemTime()` for the clock and the timeout. Set `process.env.NEXT_PUBLIC_API_URL` in `beforeEach`, and restore it after each test. Requirements: "Request URL and headers", "Data of a success response", "Error response", "Response that is not an API response", "Network error", "Timeout of an attempt", "Cancel by the caller".
+- [x] `apps/back/src/common/errors/to-app-error.spec.ts` — add `describe('Service unavailable exception')` with `it('Service unavailable exception')`.
+- [x] `apps/back/test/cors.e2e-spec.ts` (NEW) — start `AppModule`, call `configureApp(app)`, then `app.init()`. Set `process.env.CORS_ORIGIN` before `configureApp()` in the scenario "Origin from the environment", and delete it after the test. Requirement: "Requests from the front app".
 
 Run the tests. They must fail for the expected reason: `client.ts` and `configure-app.ts` do not exist, and `toAppError()` gives `INTERNAL_SERVER_ERROR` for the status 503.
 
