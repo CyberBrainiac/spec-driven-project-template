@@ -1,6 +1,6 @@
 # 261201-1415 — React Query for data in Client Components
 
-Status: Reviewed
+Status: Tested
 Type: Feature
 Depends on: 261201-1412 (`api`, `ApiError`, the cancel with a signal), 261201-1414 (the API layer retries, so React Query does not)
 Decisions: RQ1–RQ10 (`design.md` §1)
@@ -22,14 +22,14 @@ Without it, each Client Component loads its data in `useEffect` and keeps its ow
 
 ## Impact
 
-| Area              | Items                                                                                                                                                                                                   |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Endpoints         | No change                                                                                                                                                                                               |
-| Files (front app) | NEW `apps/front/src/lib/query-client.ts`, NEW `apps/front/src/app/providers.tsx`, `apps/front/src/app/layout.tsx`, `apps/front/package.json` (React Query, devtools, `jsdom`, `@testing-library/react`) |
-| Tests             | NEW `apps/front/src/lib/query-client.spec.ts`, NEW `apps/front/src/lib/query-client.server.spec.ts`, NEW `apps/front/src/app/providers.spec.tsx`                                                        |
-| Docs              | `openspec/project.md` (§2, §3, §5, §6), `openspec/README.md` §7, `docs/api-layer-client.md` §7                                                                                                          |
-| Database          | No change                                                                                                                                                                                               |
-| Front app         | Each page is inside `Providers`. In development, the React Query Devtools button shows in a corner of the page.                                                                                         |
+| Area              | Items                                                                                                                                                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Endpoints         | No change                                                                                                                                                                                                                       |
+| Files (front app) | NEW `apps/front/src/lib/query-client.ts`, NEW `apps/front/src/app/providers.tsx`, `apps/front/src/app/layout.tsx`, `apps/front/package.json` (React Query, devtools, `jsdom`, `@testing-library/react`, `@testing-library/dom`) |
+| Tests             | NEW `apps/front/src/lib/query-client.spec.tsx`, NEW `apps/front/src/lib/query-test-utils.tsx` (test component), NEW `apps/front/src/lib/query-client.server.spec.ts`, NEW `apps/front/src/app/providers.spec.tsx`               |
+| Docs              | `openspec/project.md` (§2, §3, §5, §6), `openspec/README.md` §7, `docs/api-layer-client.md` §7                                                                                                                                  |
+| Database          | No change                                                                                                                                                                                                                       |
+| Front app         | Each page is inside `Providers`. In development, the React Query Devtools button shows in a corner of the page.                                                                                                                 |
 
 ## Validation
 

@@ -4,10 +4,11 @@
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] `apps/front/package.json` — add `@tanstack/react-query` and `@tanstack/react-query-devtools` to `dependencies`, and `jsdom` and `@testing-library/react` to `devDependencies` (RQ1, RQ10). The tests need them to run.
-- [ ] `apps/front/src/lib/query-client.spec.ts` (NEW) — line 1: `// @vitest-environment jsdom`. Render with `render()` and `renderHook()` of Testing Library. Requirements: "Query client defaults", "Query client of each side" ("Same client in the browser").
-- [ ] `apps/front/src/lib/query-client.server.spec.ts` (NEW) — the environment `node`. Requirement: "Query client of each side" ("New client on the server").
-- [ ] `apps/front/src/app/providers.spec.tsx` (NEW) — line 1: `// @vitest-environment jsdom`. Use the mock `fetch` of `client.spec.ts` and `unmount()` of Testing Library. Requirements: "Query provider", "Cancel of an unused query".
+- [x] `apps/front/package.json` — add `@tanstack/react-query` and `@tanstack/react-query-devtools` to `dependencies`, and `jsdom`, `@testing-library/react` and its peer `@testing-library/dom` to `devDependencies` (RQ1, RQ10). The tests need them to run.
+- [x] `apps/front/src/lib/query-test-utils.tsx` (NEW) — the test component of the delta, for both React test files.
+- [x] `apps/front/src/lib/query-client.spec.tsx` (NEW, `.tsx` for the JSX of the test component) — line 1: `// @vitest-environment jsdom`. Render with `render()` and `renderHook()` of Testing Library. Requirements: "Query client defaults", "Query client of each side" ("Same client in the browser").
+- [x] `apps/front/src/lib/query-client.server.spec.ts` (NEW) — the environment `node`. Requirement: "Query client of each side" ("New client on the server").
+- [x] `apps/front/src/app/providers.spec.tsx` (NEW) — line 1: `// @vitest-environment jsdom`. Use the mock `fetch` of `client.spec.ts` and `unmount()` of Testing Library. Requirements: "Query provider", "Cancel of an unused query".
 
 Run the tests. They must fail for the expected reason: `query-client.ts` and `providers.tsx` do not exist.
 
