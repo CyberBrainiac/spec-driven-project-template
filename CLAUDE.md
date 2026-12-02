@@ -52,14 +52,13 @@ pnpm format:md                        # Prettier on all .md files (root .prettie
 pnpm --filter back test               # Vitest unit tests (*.spec.ts)
 pnpm --filter back test app.controller    # one spec file (Vitest name filter)
 pnpm --filter back test:e2e           # Vitest + supertest (test/*.e2e-spec.ts)
+pnpm --filter front test              # Vitest unit tests of the front app (*.spec.ts)
 ```
-
-The front app has no test runner yet. The first change with a front scenario adds one (`openspec/README.md` §7).
 
 ## Architecture
 
 - `apps/back`: NestJS with ES modules (`"type": "module"`, `nodenext`). Relative imports need the `.js` extension (`./app.service.js`). `main.ts` reads `PORT` (default 3000). New feature modules are imported in `app.module.ts`; the module anatomy and registration steps are in `openspec/project.md` §4. `src/common/` holds the global error handling: `AllExceptionsFilter` and `ResponseInterceptor` (registered in `app.module.ts`) and the process error handlers (registered in `main.ts`); overview in `docs/backend-error-handling.md`. Unit specs sit next to the code; Vitest runs with `globals: true`.
-- `apps/front`: Next.js App Router in `src/app/`. The `@/*` alias points to `src/*`. Tailwind CSS 4 loads through `@tailwindcss/turbopack` (`next.config.ts`).
+- `apps/front`: Next.js App Router in `src/app/`. The `@/*` alias points to `src/*`. Calls to the back app go through the API layer `src/lib/api/` (`docs/api-layer-client.md`). Unit specs sit next to the code (Vitest, environment `node`). Tailwind CSS 4 loads through `@tailwindcss/turbopack` (`next.config.ts`).
 - `packages/shared` (`@repo/shared`): interfaces shared by back and front, plus the error codes (`ERROR_TABLE`, `ErrorCodes`) and `HTTP_STATUS_MESSAGES`. Add a file in `src/`, export it from `src/index.ts` (with `.js`), import it with `import type { X } from '@repo/shared'`. It compiles with `tsc` to `dist/`, which the builds and Node read; turbo builds it before `build` and `dev`. The IDE type check reads `src/` through the export condition `@repo/source` (`customConditions` in the app tsconfigs), so it needs no build. Rules: `openspec/project.md` §3 "Shared package".
 - `turbo.json` defines `build` (depends on `^build`), `dev` (no cache, persistent, depends on `^build`) and `lint`.
 

@@ -20,7 +20,7 @@ The code is a starting skeleton: no feature of the product exists yet.
 | Language              | TypeScript, `strict` (`tsconfig.base.json`)                               |
 | Back unit tests       | Vitest 4 (`vitest.config.ts`)                                             |
 | Back end-to-end tests | Vitest 4 + supertest (`vitest.config.e2e.ts`)                             |
-| Front tests           | None yet                                                                  |
+| Front unit tests      | Vitest 4 (`apps/front/vitest.config.ts`, environment `node`)              |
 | Lint                  | oxlint (back), ESLint 9 with `eslint-config-next` (front)                 |
 | Format                | Prettier (back: single quotes, trailing commas)                           |
 | Shared types          | `@repo/shared` in `packages/shared`, built with `tsc` to `dist/`          |
@@ -36,6 +36,7 @@ The code is a starting skeleton: no feature of the product exists yet.
 | `apps/back/src/common/`       | Code that all back modules use: errors, filters, interceptors                              |
 | `apps/back/test/`             | End-to-end tests (`*.e2e-spec.ts`)                                                         |
 | `apps/front/src/app/`         | App Router: `layout.tsx`, `page.tsx`, `globals.css`, one folder for each route             |
+| `apps/front/src/lib/api/`     | The API layer: `api`, `ApiError` ([`docs/api-layer-client.md`](/docs/api-layer-client.md)) |
 | `apps/front/public/`          | Static files                                                                               |
 | `packages/shared/src/`        | Interfaces and types that the back app and the front app both use (`@repo/shared`)         |
 | `openspec/`                   | Specifications (`README.md` gives the process)                                             |
@@ -87,6 +88,7 @@ The back app has no feature module yet. The first change that adds one follows t
 | Topic                       | Convention                                                                                                                                                                                                                                                                                                                                                            |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Imports in the back app     | ES modules with `nodenext` resolution: write the `.js` extension in relative imports, for example `import { AppService } from './app.service.js'`.                                                                                                                                                                                                                    |
+| Calls to the back app       | Use `api` of `@/lib/api`. Do not call `fetch` directly.                                                                                                                                                                                                                                                                                                               |
 | Path alias in the front app | `@/*` is `apps/front/src/*`.                                                                                                                                                                                                                                                                                                                                          |
 | Shared interfaces           | `import type { ... } from '@repo/shared'` in both apps (§3 "Shared package").                                                                                                                                                                                                                                                                                         |
 | Commits                     | Conventional Commits `type(scope): description` (`README.md` "Commit Standards"). Types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `ci`. Scopes: `front`, `back`, `openspec`, `root`. Add `(openspec <id>)` at the end of the subject when the commit belongs to a change.                                                                         |
@@ -100,7 +102,8 @@ The back app has no feature module yet. The first change that adds one follows t
 - Vitest runs with `globals: true`: `describe`, `it`, `expect` and `vi` need no import.
 - Build a Nest testing module with `Test.createTestingModule({ ... }).compile()` from `@nestjs/testing`. Mock a dependency with `vi.fn()`.
 - End-to-end tests start the full `AppModule` and send HTTP requests with supertest.
-- The front app has no test runner yet. The first change with a front scenario adds one (`README.md` §7).
+- Front spec files are next to the code: `<name>.spec.ts`. They run in the environment `node`, and read `@repo/shared` from `src/` (`apps/front/vitest.config.ts`).
+- A front test replaces `fetch` with `vi.stubGlobal('fetch', vi.fn())` and the env variables with `vi.stubEnv()`.
 
 ## 8. Commands
 
@@ -143,6 +146,20 @@ pnpm --filter back test app.controller
 ```bash
 pnpm --filter back test:e2e
 ```
+
+```bash
+pnpm --filter front test
+```
+
+### Environment variables
+
+| Variable              | App   | Default                 | Use                            |
+| --------------------- | ----- | ----------------------- | ------------------------------ |
+| `PORT`                | back  | `3000`                  | The port of the back app.      |
+| `CORS_ORIGIN`         | back  | `http://localhost:3001` | The origin that CORS allows.   |
+| `NEXT_PUBLIC_API_URL` | front | `http://localhost:3000` | The base URL of the API layer. |
+
+The front app reads `apps/front/.env.local`. `apps/front/.env.example` shows the names.
 
 ## 9. Known issues
 

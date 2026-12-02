@@ -280,11 +280,11 @@ Mark a scenario that only a journey test can check with `(journey)` after its na
 
 Test locations:
 
-| Code                                           | Test runner                                 | Test location                                                                                                             |
-| ---------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Back module (`apps/back/src`)                  | Vitest                                      | Next to the code: `<name>.service.spec.ts`, `<name>.controller.spec.ts`                                                   |
-| Back end-to-end (HTTP)                         | Vitest + supertest (`vitest.config.e2e.ts`) | `apps/back/test/<name>.e2e-spec.ts`                                                                                       |
-| Front component, page, hook (`apps/front/src`) | None yet                                    | The front app has no test runner. The first change with a front scenario adds one, and updates this row and `project.md`. |
+| Code                          | Test runner                                                | Test location                                                           |
+| ----------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Back module (`apps/back/src`) | Vitest                                                     | Next to the code: `<name>.service.spec.ts`, `<name>.controller.spec.ts` |
+| Back end-to-end (HTTP)        | Vitest + supertest (`vitest.config.e2e.ts`)                | `apps/back/test/<name>.e2e-spec.ts`                                     |
+| Front code (`apps/front/src`) | Vitest, environment `node` (`apps/front/vitest.config.ts`) | Next to the code: `<name>.spec.ts`                                      |
 
 ## 8. Validation checklist
 

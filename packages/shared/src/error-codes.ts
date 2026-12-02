@@ -14,6 +14,9 @@ export const ErrorCodes = {
   INTERNAL_SERVER_ERROR: 'INTERNAL_SERVER_ERROR',
   EXTERNAL_API_ERROR: 'EXTERNAL_API_ERROR',
   TIMEOUT: 'TIMEOUT',
+  SERVICE_UNAVAILABLE: 'SERVICE_UNAVAILABLE',
+  // Only the front app makes it: no response came (openspec change 261201-1412, AC6).
+  NETWORK_ERROR: 'NETWORK_ERROR',
 } as const;
 
 export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];
@@ -65,6 +68,16 @@ export const ERROR_TABLE: Readonly<Record<ErrorCode, ErrorDefinition>> = {
     retryable: true,
   },
   TIMEOUT: { status: 504, message: statusText(504), retryable: true },
+  SERVICE_UNAVAILABLE: {
+    status: 503,
+    message: statusText(503),
+    retryable: true,
+  },
+  NETWORK_ERROR: {
+    status: 503,
+    message: 'Cannot reach the server. Try again later.',
+    retryable: true,
+  },
 };
 
 /** The default code of a status. */
@@ -77,6 +90,7 @@ export const CODE_BY_STATUS: Readonly<Partial<Record<number, ErrorCode>>> = {
   429: 'TOO_MANY_REQUESTS',
   500: 'INTERNAL_SERVER_ERROR',
   502: 'EXTERNAL_API_ERROR',
+  503: 'SERVICE_UNAVAILABLE',
   504: 'TIMEOUT',
 };
 

@@ -21,7 +21,10 @@ export interface ErrorCause {
 
 export interface AppError {
   code: ErrorCode;
-  /** From ERROR_TABLE. A NestJS exception keeps its own status. */
+  /**
+   * From ERROR_TABLE. A NestJS exception keeps its own status.
+   * In the front app: the status of the response, or 0 when no response came.
+   */
   status: number;
   /** The real message. Without one, the default message of the code. */
   message: string;
