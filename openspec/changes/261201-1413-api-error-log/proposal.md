@@ -1,6 +1,6 @@
 # 261201-1413 — Console log of a failed API call
 
-Status: Reviewed
+Status: Tested
 Type: Feature
 Depends on: 261201-1412 (`request()`, `ApiError`)
 Decisions: AL1–AL6 (`design.md` §1)
@@ -20,14 +20,14 @@ Without the log, a developer sees a failed call only when the UI code catches th
 
 ## Impact
 
-| Area              | Items                                                                                                           |
-| ----------------- | --------------------------------------------------------------------------------------------------------------- |
-| Endpoints         | No change                                                                                                       |
-| Files (front app) | NEW `apps/front/src/lib/logger.ts`, NEW `apps/front/src/lib/api/api-log.ts`, `apps/front/src/lib/api/client.ts` |
-| Tests             | NEW `apps/front/src/lib/logger.spec.ts`, NEW `apps/front/src/lib/api/api-log.spec.ts`                           |
-| Docs              | `openspec/project.md` §6 (use `logger`), `docs/api-layer-client.md` §6                                          |
-| Database          | No change                                                                                                       |
-| Front app         | No screen changes. The browser console shows the failed calls.                                                  |
+| Area              | Items                                                                                                                                                                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Endpoints         | No change                                                                                                                                                                                               |
+| Files (front app) | NEW `apps/front/src/lib/logger.ts`, NEW `apps/front/src/lib/api/api-log.ts`, `apps/front/src/lib/api/client.ts`                                                                                         |
+| Tests             | NEW `apps/front/src/lib/logger.spec.ts`, NEW `apps/front/src/lib/api/api-log.spec.ts`, NEW `apps/front/src/lib/api/test-utils.ts` (helpers), `apps/front/src/lib/api/client.spec.ts` (uses the helpers) |
+| Docs              | `openspec/project.md` §6 (use `logger`), `docs/api-layer-client.md` §6                                                                                                                                  |
+| Database          | No change                                                                                                                                                                                               |
+| Front app         | No screen changes. The browser console shows the failed calls.                                                                                                                                          |
 
 ## Validation
 

@@ -4,8 +4,9 @@
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] `apps/front/src/lib/logger.spec.ts` (NEW) — set `process.env.NODE_ENV` in each test with `vi.stubEnv()`, and restore it with `vi.unstubAllEnvs()`. Requirement: "Logger levels".
-- [ ] `apps/front/src/lib/api/api-log.spec.ts` (NEW) — call `api` with the mock `fetch` of `client.spec.ts`. For the time of 120 ms, the mock resolves after `vi.advanceTimersByTimeAsync(120)`. Requirements: "Log of a failed call", "Log without secrets", "Safe log".
+- [x] `apps/front/src/lib/logger.spec.ts` (NEW) — set `process.env.NODE_ENV` in each test with `vi.stubEnv()`, and restore it with `vi.unstubAllEnvs()`. Requirement: "Logger levels".
+- [x] `apps/front/src/lib/api/test-utils.ts` (NEW) — move the helpers of `client.spec.ts` (`jsonResponse()`, `textResponse()`, `errorBody()`, `waitingFetch()`, `rejection()`) here, so that each test file of the API layer uses them. `client.spec.ts` mutes `console.warn` and `console.error`.
+- [x] `apps/front/src/lib/api/api-log.spec.ts` (NEW) — call `api` with the mock `fetch` of `client.spec.ts`. For the time of 120 ms, the mock resolves after `vi.advanceTimersByTimeAsync(120)`. Requirements: "Log of a failed call", "Log without secrets", "Safe log".
 
 Run the tests. They must fail for the expected reason: `logger.ts` does not exist, and a failed call writes nothing to the console.
 
