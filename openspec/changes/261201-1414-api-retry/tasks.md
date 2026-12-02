@@ -11,9 +11,10 @@ Run the tests. They must fail for the expected reason: the API layer sends each 
 
 ## 2. Code (step 5)
 
-- [ ] `apps/front/src/lib/api/retry.ts` (NEW) — `maxRetries()`, `shouldRetry()`, `retryDelay()`, `parseRetryAfter()`, `wait()` (AR1–AR7, `design.md` §2).
-- [ ] `apps/front/src/lib/api/api-error.ts` — add `retryAfterMs`. `apiErrorFromResponse()` reads the header `Retry-After` with `parseRetryAfter()` (AR9).
-- [ ] `apps/front/src/lib/api/client.ts` — add the option `retry` and the retry loop. Move the call of `logApiError()` after the last attempt (AR2, AR7, AR8, `design.md` §2).
+- [x] `apps/front/src/lib/api/retry.ts` (NEW) — `maxRetries()`, `shouldRetry()`, `retryDelay()`, `parseRetryAfter()`, `wait()` (AR1–AR7, `design.md` §2).
+- [x] `apps/front/src/lib/api/api-error.ts` — add `retryAfterMs`. `apiErrorFromResponse()` reads the header `Retry-After` with `parseRetryAfter()` (AR9).
+- [x] `apps/front/src/lib/api/client.ts` — add the option `retry` and the retry loop. Move the call of `logApiError()` after the last attempt. One attempt is `sendAttempt()` (AR2, AR7, AR8, `design.md` §2).
+- [x] `apps/front/src/lib/api/api-log.ts` — `logApiRetry()` writes the debug line before a retry, with the same summary as `logApiError()` (AR8).
 
 ## 3. Checks
 

@@ -1,6 +1,6 @@
 # 261201-1414 — Retry of a failed API call
 
-Status: Tested
+Status: Implemented
 Type: Feature
 Depends on: 261201-1412 (`request()`, `ApiError`, the codes `NETWORK_ERROR` and `SERVICE_UNAVAILABLE`, the CORS header `Retry-After`), 261201-1413 (`logApiError()`, `logger`)
 Decisions: AR1–AR9 (`design.md` §1)
@@ -22,14 +22,14 @@ Without a retry, one failed attempt ends the call. A short network break or a re
 
 ## Impact
 
-| Area              | Items                                                                                                                                                          |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Endpoints         | No change                                                                                                                                                      |
-| Files (front app) | NEW `apps/front/src/lib/api/retry.ts`, `apps/front/src/lib/api/client.ts` (retry loop, option `retry`), `apps/front/src/lib/api/api-error.ts` (`retryAfterMs`) |
-| Tests             | NEW `apps/front/src/lib/api/retry.spec.ts`                                                                                                                     |
-| Docs              | `docs/api-layer-client.md` §5                                                                                                                                  |
-| Database          | No change                                                                                                                                                      |
-| Front app         | No screen changes. A short break of the back app no longer shows an error.                                                                                     |
+| Area              | Items                                                                                                                                                                                                                 |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Endpoints         | No change                                                                                                                                                                                                             |
+| Files (front app) | NEW `apps/front/src/lib/api/retry.ts`, `apps/front/src/lib/api/client.ts` (retry loop, option `retry`), `apps/front/src/lib/api/api-error.ts` (`retryAfterMs`), `apps/front/src/lib/api/api-log.ts` (`logApiRetry()`) |
+| Tests             | NEW `apps/front/src/lib/api/retry.spec.ts`                                                                                                                                                                            |
+| Docs              | `docs/api-layer-client.md` §5                                                                                                                                                                                         |
+| Database          | No change                                                                                                                                                                                                             |
+| Front app         | No screen changes. A short break of the back app no longer shows an error.                                                                                                                                            |
 
 ## Validation
 

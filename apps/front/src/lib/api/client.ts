@@ -3,10 +3,13 @@ import {
   ApiError,
   apiErrorFromFetchError,
   apiErrorFromResponse,
+  type FailedRequest,
 } from "./api-error";
-import { logApiError } from "./api-log";
+import { logApiError, logApiRetry } from "./api-log";
+import { maxRetries, retryDelay, shouldRetry, wait } from "./retry";
 
 // The API layer: one call to the back app (openspec change 261201-1412, AC1–AC5, AC9).
+// The retry: openspec change 261201-1414.
 // Overview: docs/api-layer-client.md.
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -21,6 +24,8 @@ export interface RequestOptions {
   signal?: AbortSignal;
   /** The time limit of one attempt. Default 30 000. */
   timeoutMs?: number;
+  /** false: no retry. true: 3 retries. A number: the maximum count. Default: 3 for GET, PUT, DELETE; 0 for POST, PATCH. */
+  retry?: boolean | number;
 }
 
 const DEFAULT_BASE_URL = "http://localhost:3000";
@@ -69,6 +74,52 @@ function isSuccessResponse<T>(body: unknown): body is SuccessResponse<T> {
   );
 }
 
+interface Attempt {
+  method: HttpMethod;
+  url: string;
+  headers: Headers;
+  body: string | undefined;
+  signal: AbortSignal | undefined;
+  timeoutMs: number;
+  failedRequest: FailedRequest;
+}
+
+/** Sends one attempt with its own time limit. Throws an `ApiError`, or the reason of a cancel. */
+async function sendAttempt<T>(attempt: Attempt): Promise<T> {
+  const { signal, failedRequest } = attempt;
+  const timeout = new AbortController();
+  const timer = setTimeout(
+    () =>
+      timeout.abort(
+        new DOMException("The request took too long.", "TimeoutError"),
+      ),
+    attempt.timeoutMs,
+  );
+
+  try {
+    const response = await fetch(attempt.url, {
+      method: attempt.method,
+      headers: attempt.headers,
+      body: attempt.body,
+      signal: signal
+        ? AbortSignal.any([signal, timeout.signal])
+        : timeout.signal,
+    });
+    const json = parseJson(await response.text());
+
+    if (response.status === 204) return null as T;
+    if (response.ok && isSuccessResponse<T>(json)) return json.data;
+    throw apiErrorFromResponse(response, json, failedRequest);
+  } catch (error) {
+    // A cancel is not an error of the app: give the reason of the caller.
+    if (signal?.aborted) throw signal.reason;
+    if (error instanceof ApiError) throw error;
+    throw apiErrorFromFetchError(error, timeout.signal.aborted, failedRequest);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Sends one call and gives the `data` of the success response, or throws an `ApiError`. */
 export async function request<T>(
   method: HttpMethod,
@@ -78,44 +129,39 @@ export async function request<T>(
 ): Promise<T> {
   const { signal } = options;
   signal?.throwIfAborted();
+
+  const attempt: Attempt = {
+    method,
+    url: buildUrl(path, options.query),
+    headers: buildHeaders(body !== undefined, options.headers),
+    body: body === undefined ? undefined : JSON.stringify(body),
+    signal,
+    timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+    failedRequest: { method, location: path.split("?")[0] },
+  };
+  const max = maxRetries(method, options.retry);
   const startedAt = Date.now();
 
-  const failedRequest = { method, location: path.split("?")[0] };
-  const timeout = new AbortController();
-  const timer = setTimeout(
-    () =>
-      timeout.abort(
-        new DOMException("The request took too long.", "TimeoutError"),
-      ),
-    options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
-  );
+  for (let attemptNumber = 1; ; attemptNumber++) {
+    try {
+      return await sendAttempt<T>(attempt);
+    } catch (error) {
+      // A cancel: no retry and no log.
+      if (signal?.aborted || !(error instanceof ApiError)) throw error;
 
-  try {
-    const response = await fetch(buildUrl(path, options.query), {
-      method,
-      headers: buildHeaders(body !== undefined, options.headers),
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal: signal
-        ? AbortSignal.any([signal, timeout.signal])
-        : timeout.signal,
-    });
-    const json = parseJson(await response.text());
+      if (attemptNumber > max || !shouldRetry(error)) {
+        // One entry for each failed call, after the last attempt (AR8).
+        logApiError(error, {
+          attempts: attemptNumber,
+          durationMs: Date.now() - startedAt,
+        });
+        throw error;
+      }
 
-    if (response.status === 204) return null as T;
-    if (response.ok && isSuccessResponse<T>(json)) return json.data;
-    throw apiErrorFromResponse(response.status, json, failedRequest);
-  } catch (error) {
-    // A cancel is not an error of the app: give the reason of the caller.
-    if (signal?.aborted) throw signal.reason;
-    const apiError =
-      error instanceof ApiError
-        ? error
-        : apiErrorFromFetchError(error, timeout.signal.aborted, failedRequest);
-    // One entry for each failed call, and none for a cancel (openspec change 261201-1413, AL2).
-    logApiError(apiError, { attempts: 1, durationMs: Date.now() - startedAt });
-    throw apiError;
-  } finally {
-    clearTimeout(timer);
+      const delay = retryDelay(attemptNumber, error);
+      logApiRetry(error, { retry: attemptNumber, max, delayMs: delay });
+      await wait(delay, signal); // A cancel rejects here (AR7).
+    }
   }
 }
 

@@ -10,6 +10,7 @@ import {
   type ErrorResponse,
 } from "@repo/shared";
 import type { HttpMethod } from "./client";
+import { parseRetryAfter } from "./retry";
 
 /** The request that failed. */
 export interface FailedRequest {
@@ -25,6 +26,7 @@ interface ApiErrorFields extends FailedRequest {
   details?: ErrorDetails;
   timestamp: string;
   cause?: ErrorCause;
+  retryAfterMs?: number;
 }
 
 /** The error of each failed call of the API layer (openspec change 261201-1412, AC5). */
@@ -42,6 +44,8 @@ export class ApiError extends Error implements AppError {
   readonly location: string;
   readonly method: HttpMethod;
   declare readonly cause?: ErrorCause;
+  /** The wait of a valid `Retry-After` of the response, in ms (openspec change 261201-1414, AR9). */
+  declare readonly retryAfterMs?: number;
 
   constructor(fields: ApiErrorFields) {
     super(fields.message, fields.cause ? { cause: fields.cause } : undefined);
@@ -53,6 +57,8 @@ export class ApiError extends Error implements AppError {
     this.method = fields.method;
     // `declare` adds no key, so an error with no details has no `details` key.
     if (fields.details) this.details = fields.details;
+    if (fields.retryAfterMs !== undefined)
+      this.retryAfterMs = fields.retryAfterMs;
   }
 }
 
@@ -74,10 +80,15 @@ function isErrorResponse(body: unknown): body is Partial<ErrorResponse> {
 
 /** Turns a response that is not a success into an `ApiError` (AC6–AC8). */
 export function apiErrorFromResponse(
-  status: number,
+  response: Response,
   body: unknown,
   request: FailedRequest,
 ): ApiError {
+  const { status } = response;
+  const retryAfterMs = parseRetryAfter(
+    response.headers.get("Retry-After"),
+    Date.now(),
+  );
   if (!isErrorResponse(body)) {
     // Not an API response: a wrong URL or the page of a proxy (AC8).
     const code = codeOfStatus(status);
@@ -87,6 +98,7 @@ export function apiErrorFromResponse(
       status,
       message: HTTP_STATUS_MESSAGES[status] ?? ERROR_TABLE[code].message,
       timestamp: new Date().toISOString(),
+      retryAfterMs,
     });
   }
 
@@ -103,6 +115,7 @@ export function apiErrorFromResponse(
     message,
     details: body.details,
     timestamp: metadata?.timestamp ?? new Date().toISOString(),
+    retryAfterMs,
     cause: debug && {
       type: debug.exceptionType,
       message,
