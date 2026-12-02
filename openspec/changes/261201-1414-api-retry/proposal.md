@@ -1,6 +1,6 @@
 # 261201-1414 — Retry of a failed API call
 
-Status: Draft
+Status: Reviewed
 Type: Feature
 Depends on: 261201-1412 (`request()`, `ApiError`, the codes `NETWORK_ERROR` and `SERVICE_UNAVAILABLE`, the CORS header `Retry-After`), 261201-1413 (`logApiError()`, `logger`)
 Decisions: AR1–AR9 (`design.md` §1)

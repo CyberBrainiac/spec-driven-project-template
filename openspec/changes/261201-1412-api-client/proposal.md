@@ -1,6 +1,6 @@
 # 261201-1412 — API client: request and response unwrap
 
-Status: Draft
+Status: Reviewed
 Type: Feature
 Depends on: 261126-1154 (`ErrorResponse`), 261126-1155 (`SuccessResponse`)
 Decisions: AC1–AC12 (`design.md` §1)

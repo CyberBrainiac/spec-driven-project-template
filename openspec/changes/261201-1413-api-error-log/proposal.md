@@ -1,6 +1,6 @@
 # 261201-1413 — Console log of a failed API call
 
-Status: Draft
+Status: Reviewed
 Type: Feature
 Depends on: 261201-1412 (`request()`, `ApiError`)
 Decisions: AL1–AL6 (`design.md` §1)
