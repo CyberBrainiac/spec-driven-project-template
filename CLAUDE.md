@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Job Search Automation Tool keeps people informed about the latest vacancies on job aggregator platforms, saves company information and HR contacts, and helps to find people on LinkedIn. It is a pnpm + Turborepo monorepo with two apps: `apps/back` (NestJS 12, port 3000) and `apps/front` (Next.js 16 App Router + Tailwind CSS 4, port 3001). Types used by both apps live in `packages/shared` (`@repo/shared`). There is no database yet.
+Job Search Automation Tool keeps people informed about the latest vacancies on job aggregator platforms, saves company information and HR contacts, and helps to find people on LinkedIn. It is a pnpm + Turborepo monorepo with two apps: `apps/back` (NestJS 12, port 3000) and `apps/front` (Next.js 16 App Router + Tailwind CSS 4, port 3001). Types and error codes used by both apps live in `packages/shared` (`@repo/shared`). There is no database yet.
 
 ## Read these first
 
@@ -15,6 +15,9 @@ Job Search Automation Tool keeps people informed about the latest vacancies on j
 | `openspec/diagrams.md`            | Before you draw a diagram (Mermaid) in a spec, a design or a doc.                                                                                                                                          |
 | `docs/claude-code-tools-setup.md` | For the Claude tools of this repository (TypeScript LSP, ast-grep, jq).                                                                                                                                    |
 | `docs/security/guide.md`          | Before you write or review code that touches input, auth, database access, outbound requests, dependencies, config or logs. It holds the security rules (`SEC-xx.y`), test ideas and the review checklist. |
+| `docs/backend-error-handling.md`  | Before you work on errors or responses in the back app. It explains the implemented error handling (changes `261124-0853`, `261126-1154` to `261126-1156`).                                                |
+| `docs/api-layer-client.md`        | Before you work on how the front app calls the back app. It explains the front API layer (changes `261201-1412` to `261201-1415`).                                                                         |
+| `docs/frontend-error-research.md` | Before you specify error handling in the front app.                                                                                                                                                        |
 
 Do not duplicate their content in code comments or new docs. Update them when the facts change.
 
@@ -55,9 +58,9 @@ The front app has no test runner yet. The first change with a front scenario add
 
 ## Architecture
 
-- `apps/back`: NestJS with ES modules (`"type": "module"`, `nodenext`). Relative imports need the `.js` extension (`./app.service.js`). `main.ts` reads `PORT` (default 3000). New feature modules are imported in `app.module.ts`; the module anatomy and registration steps are in `openspec/project.md` §4. Unit specs sit next to the code; Vitest runs with `globals: true`.
+- `apps/back`: NestJS with ES modules (`"type": "module"`, `nodenext`). Relative imports need the `.js` extension (`./app.service.js`). `main.ts` reads `PORT` (default 3000). New feature modules are imported in `app.module.ts`; the module anatomy and registration steps are in `openspec/project.md` §4. `src/common/` holds the global error handling: `AllExceptionsFilter` and `ResponseInterceptor` (registered in `app.module.ts`) and the process error handlers (registered in `main.ts`); overview in `docs/backend-error-handling.md`. Unit specs sit next to the code; Vitest runs with `globals: true`.
 - `apps/front`: Next.js App Router in `src/app/`. The `@/*` alias points to `src/*`. Tailwind CSS 4 loads through `@tailwindcss/turbopack` (`next.config.ts`).
-- `packages/shared` (`@repo/shared`): interfaces shared by back and front. Add a file in `src/`, export it from `src/index.ts` (with `.js`), import it with `import type { X } from '@repo/shared'`. It compiles with `tsc` to `dist/`, which the builds and Node read; turbo builds it before `build` and `dev`. The IDE type check reads `src/` through the export condition `@repo/source` (`customConditions` in the app tsconfigs), so it needs no build. Rules: `openspec/project.md` §3 "Shared package".
+- `packages/shared` (`@repo/shared`): interfaces shared by back and front, plus the error codes (`ERROR_TABLE`, `ErrorCodes`) and `HTTP_STATUS_MESSAGES`. Add a file in `src/`, export it from `src/index.ts` (with `.js`), import it with `import type { X } from '@repo/shared'`. It compiles with `tsc` to `dist/`, which the builds and Node read; turbo builds it before `build` and `dev`. The IDE type check reads `src/` through the export condition `@repo/source` (`customConditions` in the app tsconfigs), so it needs no build. Rules: `openspec/project.md` §3 "Shared package".
 - `turbo.json` defines `build` (depends on `^build`), `dev` (no cache, persistent, depends on `^build`) and `lint`.
 
 ## Conventions

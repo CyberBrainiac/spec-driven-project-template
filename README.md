@@ -17,32 +17,32 @@ It saves information about companies and HR contacts, and it helps to find peopl
 
 ## 📂 Project Structure
 
-| App    | Path              | Stack                                  | Dev URL               |
-| ------ | ----------------- | -------------------------------------- | --------------------- |
-| front  | `apps/front`      | Next.js + TypeScript + Tailwind CSS    | http://localhost:3001 |
-| back   | `apps/back`       | NestJS + TypeScript                    | http://localhost:3000 |
-| shared | `packages/shared` | TypeScript interfaces (`@repo/shared`) | –                     |
+| App    | Path              | Stack                                             | Dev URL               |
+| ------ | ----------------- | ------------------------------------------------- | --------------------- |
+| front  | `apps/front`      | Next.js + TypeScript + Tailwind CSS               | http://localhost:3001 |
+| back   | `apps/back`       | NestJS + TypeScript                               | http://localhost:3000 |
+| shared | `packages/shared` | TypeScript types and error codes (`@repo/shared`) | –                     |
 
 ```text
-job-search-automation-tool/
+spec-driven-project-template/
 ├── apps/
 │   ├── back/             # NestJS application (API)
 │   └── front/            # Next.js application (UI)
 ├── packages/
-│   └── shared/           # @repo/shared: interfaces used by back and front
+│   └── shared/           # @repo/shared: types and error codes used by back and front
 ├── openspec/             # Specifications (spec-driven development)
 │   ├── README.md         # The workflow: statuses, file templates, rules
 │   ├── project.md        # Project context for specs and code
 │   ├── specs/            # Current requirements of each capability
 │   └── changes/          # Open changes; finished ones go to changes/archive/
-├── docs/                 # Developer docs
+├── docs/                 # Developer docs (see "Docs" below)
 ├── CLAUDE.md             # Guide for Claude Code
 └── turbo.json            # Turborepo tasks
 ```
 
 ### Shared interfaces
 
-`packages/shared` (`@repo/shared`) holds the TypeScript interfaces that both apps use, for example the shape of an API response.
+`packages/shared` (`@repo/shared`) holds the TypeScript interfaces that both apps use, for example the shape of an API response. It also holds the error codes (`ERROR_TABLE`, `ErrorCodes`) and `HTTP_STATUS_MESSAGES`.
 
 1. Add a file, for example `packages/shared/src/vacancy.ts`:
 
@@ -66,7 +66,7 @@ export type { Vacancy } from './vacancy.js';
 import type { Vacancy } from '@repo/shared';
 ```
 
-`pnpm dev` and `pnpm build` compile the package first, so the apps see the new type. The rules are in [`openspec/project.md`](openspec/project.md) §3.
+`pnpm dev` and `pnpm build` compile the package to `dist/` first, so the apps see the new type. The IDE reads `src/` through the export condition `@repo/source`, so a new type shows in the IDE with no build. The rules are in [`openspec/project.md`](openspec/project.md) §3.
 
 ---
 
@@ -83,6 +83,18 @@ Each feature starts as a specification, not as code. The workflow is in [`opensp
 5. The finished change is archived: its requirements go into `openspec/specs/`, the current truth of the system.
 
 Status flow: `Draft` → `Reviewed` → `Tested` → `Implemented` → `Archived`.
+
+---
+
+## 📚 Docs
+
+| File                                                                 | Content                                                                                                                             |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| [`docs/backend-error-handling.md`](docs/backend-error-handling.md)   | How the back app handles errors. Done (changes `261124-0853`, `261126-1154` to `261126-1156`).                                      |
+| [`docs/api-layer-client.md`](docs/api-layer-client.md)               | The API layer of the front app: fetch client, log, retry, React Query. Specified (changes `261201-1412` to `261201-1415`, `Draft`). |
+| [`docs/frontend-error-research.md`](docs/frontend-error-research.md) | Research: how the front app collects, logs and shows errors.                                                                        |
+| [`docs/security/guide.md`](docs/security/guide.md)                   | Security rules for code in this repository. The research is in [`docs/security/research.md`](docs/security/research.md).            |
+| [`docs/claude-code-tools-setup.md`](docs/claude-code-tools-setup.md) | The Claude Code tools of this repository.                                                                                           |
 
 ---
 
