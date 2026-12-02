@@ -59,42 +59,51 @@ flowchart LR
 ```mermaid
 classDiagram
   class BaseResponse~T~ {
+    <<interface>>
     success: boolean
     data: T
     statusCode: number
   }
   class SuccessResponse~T~ {
+    <<interface>>
     success: true
   }
   class ErrorResponse {
+    <<interface>>
     success: false
-    data: null
     message: string
-    details: ErrorDetails
+    details?: ErrorDetails
     metadata: ErrorMetadata
   }
   class ErrorMetadata {
+    <<interface>>
     timestamp: string
     path: string
     errorCode: ErrorCode
-    debug: ErrorDebug
+    debug?: ErrorDebug
   }
   class ErrorDebug {
+    <<interface>>
     exceptionType: string
-    stackTrace: string
-    cause: ErrorCause
+    stackTrace?: string
+    cause?: ErrorCause
   }
   class AppError {
+    <<interface>>
     code: ErrorCode
     status: number
     message: string
-    details: ErrorDetails
+    details?: ErrorDetails
     retryable: boolean
-    stack: string
-    cause: ErrorCause
-    inner: AppError[]
+    source: ErrorSource
+    type: string
+    timestamp: string
+    location?: string
+    stack?: string
+    cause?: ErrorCause
+    inner?: AppError[]
   }
-  BaseResponse <|-- ErrorResponse
+  BaseResponse <|-- ErrorResponse : T = null
   BaseResponse <|-- SuccessResponse
   AppError ..> ErrorResponse : toErrorResponse()
   ErrorResponse *-- ErrorMetadata

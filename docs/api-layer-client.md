@@ -108,6 +108,7 @@ classDiagram
     name: string
     message: string
     stack?: string
+    cause?: unknown
   }
   class AppError {
     <<interface>>
@@ -142,15 +143,7 @@ classDiagram
   AppError <|.. ApiError
 ```
 
-How to read the diagram:
-
-- Each box is one type: the name, then the fields as `name: type`. `?` marks a field that can be absent. `<<interface>>` marks a TypeScript `interface`: a shape with no code.
-- The hollow triangle points to the parent type.
-- Solid line: `ApiError extends Error`. `ApiError` gets `message` and `stack` from `Error`, and it sets `name` to `'ApiError'`.
-- Dashed line: `ApiError implements AppError`. `ApiError` declares each field of `AppError`, except `message` and `stack`, which already come from `Error`. It does not use the optional `inner`.
-- The last 2 fields of `ApiError`, `method` and `retryAfterMs`, are not in `AppError`. `retryAfterMs` comes with change `261201-1414`.
-
-`ApiError` is an `Error` (it has a stack, and `instanceof ApiError` works) and an `AppError` of `@repo/shared`. `status` is the HTTP status of the response, or 0 when no response came. `location` is the path with no query string.
+`ApiError` is an `Error` (it has a stack, and `instanceof ApiError` works) and an `AppError` of `@repo/shared`. `status` is the HTTP status of the response, or 0 when no response came. `location` is the path with no query string. `retryAfterMs` comes with change `261201-1414`.
 
 What the API layer gives:
 

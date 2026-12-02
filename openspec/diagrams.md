@@ -76,7 +76,24 @@ flowchart TD
 4. Write the outgoing edges of a node right after the edge that makes the node. When a branch node is on the wrong side, this usually fixes it.
 5. A subgraph title is short (a folder or one or two words). The nodes cut off a long title.
 
-## 7. Check
+## 7. Class diagrams
+
+1. One box is one type: the name, then one field on each line as `name: type`. Add `<<interface>>` to a TypeScript `interface`.
+2. A box lists each field that the type declares itself. This includes each field that the type declares to implement an interface.
+3. A box does not repeat a field that the type gets from its parent (`extends`). A field that the type declares again with a narrower type or a fixed value is in the box, for example `name: 'ApiError'`.
+4. Write `?` after the name of an optional field: `details?: ErrorDetails`. The names, the types and the `?` marks are the same as in the code or the design.
+5. Use these arrows. The triangle points to the parent.
+
+| Relation                                        | Line                    | Mermaid                 |
+| ----------------------------------------------- | ----------------------- | ----------------------- |
+| `extends` (a class or an interface)             | Solid, hollow triangle  | `Parent <\|-- Child`    |
+| `implements`                                    | Dashed, hollow triangle | `Interface <\|.. Class` |
+| Has a part (a field of this type)               | Solid, filled diamond   | `Whole *-- Part`        |
+| Uses (a function turns one type into the other) | Dashed, open arrow      | `A ..> B : function()`  |
+
+6. A generic parent with a fixed type argument gets a label on the arrow: `BaseResponse <|-- ErrorResponse : T = null`.
+
+## 8. Check
 
 Before you commit a diagram:
 
@@ -84,6 +101,7 @@ Before you commit a diagram:
 2. Walk each path from the start to an end. Each decision has `yes` and `no`, on the same sides as the other decisions.
 3. No edge crosses another edge. No node is cut off.
 4. The prose and the code next to the diagram tell the same order and the same names.
+5. Class diagram: compare each box with the code or the design, field by field (§7).
 
 ## Sources
 
