@@ -4,8 +4,8 @@
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] `apps/front/src/lib/api/retry.spec.ts` (NEW) — call `api` with the mock `fetch` of `client.spec.ts`. Use `vi.useFakeTimers()`, `vi.advanceTimersByTimeAsync()` and `vi.spyOn(Math, 'random')`. Record the fake time of each `fetch` call with `Date.now()` to check when an attempt starts. Requirements: "Retry of a retryable error", "Retry count of a method", "Wait before a retry", "Wait of Retry-After", "Cancel during a wait", "Log of a retried call".
-- [ ] Run the tests of the changes `261201-1412` and `261201-1413` again. They must still pass, because their scenarios with a retryable error use `POST`.
+- [x] `apps/front/src/lib/api/retry.spec.ts` (NEW) — call `api` with the mock `fetch` and the helpers of `test-utils.ts`. Stub `window` with `vi.stubGlobal('window', {})`, as in the browser. Use `vi.useFakeTimers()`, `vi.advanceTimersByTimeAsync()` and `vi.spyOn(Math, 'random')`. Record the fake time of each `fetch` call with `Date.now()` to check when an attempt starts. Requirements: "Retry of a retryable error", "Retry count of a method", "Wait before a retry", "Wait of Retry-After", "Cancel during a wait", "Log of a retried call".
+- [x] Run the tests of the changes `261201-1412` and `261201-1413` again. They must still pass, because their scenarios with a retryable error use `POST`.
 
 Run the tests. They must fail for the expected reason: the API layer sends each request one time, and `ApiError` has no `retryAfterMs`.
 
