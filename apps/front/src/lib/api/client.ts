@@ -4,6 +4,7 @@ import {
   apiErrorFromFetchError,
   apiErrorFromResponse,
 } from "./api-error";
+import { logApiError } from "./api-log";
 
 // The API layer: one call to the back app (openspec change 261201-1412, AC1–AC5, AC9).
 // Overview: docs/api-layer-client.md.
@@ -77,6 +78,7 @@ export async function request<T>(
 ): Promise<T> {
   const { signal } = options;
   signal?.throwIfAborted();
+  const startedAt = Date.now();
 
   const failedRequest = { method, location: path.split("?")[0] };
   const timeout = new AbortController();
@@ -105,8 +107,13 @@ export async function request<T>(
   } catch (error) {
     // A cancel is not an error of the app: give the reason of the caller.
     if (signal?.aborted) throw signal.reason;
-    if (error instanceof ApiError) throw error;
-    throw apiErrorFromFetchError(error, timeout.signal.aborted, failedRequest);
+    const apiError =
+      error instanceof ApiError
+        ? error
+        : apiErrorFromFetchError(error, timeout.signal.aborted, failedRequest);
+    // One entry for each failed call, and none for a cancel (openspec change 261201-1413, AL2).
+    logApiError(apiError, { attempts: 1, durationMs: Date.now() - startedAt });
+    throw apiError;
   } finally {
     clearTimeout(timer);
   }

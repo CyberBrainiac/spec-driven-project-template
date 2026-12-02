@@ -2,7 +2,7 @@
 
 This page shows how the front app calls the back app: a call, its result, the retry, the log and React Query. The specs (§10) hold the decisions, the code shapes and the test scenarios.
 
-Status: change `261201-1412` is implemented: `api`, `ApiError` and CORS. The changes `261201-1413` to `261201-1415` are `Reviewed`, so the log, the retry and React Query are not in the code yet.
+Status: the changes `261201-1412` (`api`, `ApiError`, CORS) and `261201-1413` (the log) are implemented. The changes `261201-1414` and `261201-1415` are `Reviewed`, so the retry and React Query are not in the code yet.
 
 **API layer** is the code in `apps/front/src/lib/api/`. A **call** is one use of `api.get()`, `api.post()`, `api.put()`, `api.patch()` or `api.delete()`. An **attempt** is one send of the request with `fetch`. The glossary is in `openspec/README.md` §10. The error side of the back app is in [`backend-error-handling.md`](backend-error-handling.md).
 

@@ -11,7 +11,7 @@ This page is research for the front app. It answers 5 questions:
 Status: research. The front app has no error handling code yet. Each part becomes an openspec change later (§9).
 
 - The back app side is in [`backend-error-handling.md`](backend-error-handling.md). This page does not repeat it.
-- The API layer (the `fetch` wrapper of the front app) and React Query are specified in the changes `261201-1412` to `261201-1415`. Change `261201-1412` (the client) is implemented, the others are `Reviewed`. Their overview is [`api-layer-client.md`](api-layer-client.md). This page agrees with them (§10).
+- The API layer (the `fetch` wrapper of the front app) and React Query are specified in the changes `261201-1412` to `261201-1415`. The changes `261201-1412` (the client) and `261201-1413` (the log) are implemented, the others are `Reviewed`. Their overview is [`api-layer-client.md`](api-layer-client.md). This page agrees with them (§10).
 
 **Client** is the program that sends a request (the front app). **Customer** is the person who uses the front app. The glossary is in `openspec/README.md` §10.
 
@@ -478,14 +478,14 @@ The product tells the customer about new vacancies. That is a notification list 
 
 ## 9. Plan
 
-| Order | Change                                                     | Contents                                                                                                                                                                | Size             | When                                |
-| ----- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ----------------------------------- |
-| 1     | API layer and React Query (`261201-1412` to `261201-1415`) | Client and unwrap, `logger` and `logApiError()`, retry, React Query                                                                                                     | M                | `261201-1412` implemented           |
-| 2     | Error catch points                                         | `reportError()`, listeners in `instrumentation-client.ts`, `error.tsx`, `global-error.tsx`, `not-found.tsx`, `onRequestError()`. It uses the `logger` of `261201-1413`. | S                | After 1                             |
-| 3     | Messages for the customer                                  | `getErrorMessage()`, the offline banner, the "server does not answer" block, the new version banner                                                                     | S                | With the first page that loads data |
-| 4     | Toasts                                                     | Sonner and `<Toaster />`, `MutationCache({ onError })` and `QueryCache({ onError })` (§8.4)                                                                             | S                | With the first save action          |
-| 5     | Field validation (back and front)                          | `details.fields` in the back app, messages under the fields in the front app                                                                                            | S                | With the first form                 |
-| 6     | Error tracking service                                     | Sentry (option B), or your own endpoint (option C)                                                                                                                      | S for B, M for C | When §5.4 is true                   |
+| Order | Change                                                     | Contents                                                                                                                                                                | Size             | When                                     |
+| ----- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------- |
+| 1     | API layer and React Query (`261201-1412` to `261201-1415`) | Client and unwrap, `logger` and `logApiError()`, retry, React Query                                                                                                     | M                | `261201-1412`, `261201-1413` implemented |
+| 2     | Error catch points                                         | `reportError()`, listeners in `instrumentation-client.ts`, `error.tsx`, `global-error.tsx`, `not-found.tsx`, `onRequestError()`. It uses the `logger` of `261201-1413`. | S                | After 1                                  |
+| 3     | Messages for the customer                                  | `getErrorMessage()`, the offline banner, the "server does not answer" block, the new version banner                                                                     | S                | With the first page that loads data      |
+| 4     | Toasts                                                     | Sonner and `<Toaster />`, `MutationCache({ onError })` and `QueryCache({ onError })` (§8.4)                                                                             | S                | With the first save action               |
+| 5     | Field validation (back and front)                          | `details.fields` in the back app, messages under the fields in the front app                                                                                            | S                | With the first form                      |
+| 6     | Error tracking service                                     | Sentry (option B), or your own endpoint (option C)                                                                                                                      | S for B, M for C | When §5.4 is true                        |
 
 Change 2 connects to the API layer: `logApiError()` then calls `reportError()`, so that each error is logged one time (§3.4).
 

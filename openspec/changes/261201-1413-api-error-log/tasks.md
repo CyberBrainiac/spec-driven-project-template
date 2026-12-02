@@ -12,10 +12,10 @@ Run the tests. They must fail for the expected reason: `logger.ts` does not exis
 
 ## 2. Code (step 5)
 
-- [ ] `apps/front/src/lib/logger.ts` (NEW) — `logger` (AL1).
-- [ ] `apps/front/src/lib/api/api-log.ts` (NEW) — `logApiError()`, `ApiLogContext` (AL2–AL6, `design.md` §2).
-- [ ] `apps/front/src/lib/api/client.ts` — keep `Date.now()` at the start of `request()`. Call `logApiError(error, { attempts: 1, durationMs })` before the call rejects with an `ApiError`. Do not call it for a cancel (AL2, AL3).
-- [ ] `openspec/project.md` §6 — add the row "Front log: use `logger` of `@/lib/logger`. Do not call `console.*` directly." (AL1).
+- [x] `apps/front/src/lib/logger.ts` (NEW) — `logger` (AL1).
+- [x] `apps/front/src/lib/api/api-log.ts` (NEW) — `logApiError()`, `ApiLogContext` (AL2–AL6, `design.md` §2).
+- [x] `apps/front/src/lib/api/client.ts` — keep `Date.now()` at the start of `request()`. Call `logApiError(error, { attempts: 1, durationMs })` before the call rejects with an `ApiError`. Do not call it for a cancel (AL2, AL3).
+- [x] `openspec/project.md` §6 — add the row "Front log: use `logger` of `@/lib/logger`. Do not call `console.*` directly." (AL1).
 - [ ] At the archive (README §9): make `openspec/specs/front-logging/spec.md`. Purpose: all front code writes to the console through one logger, and the production console of the customer has no debug lines.
 
 ## 3. Checks
