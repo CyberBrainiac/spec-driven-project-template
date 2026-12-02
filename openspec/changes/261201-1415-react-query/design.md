@@ -1,6 +1,6 @@
 # Design — 261201-1415 React Query for data in Client Components
 
-The overview, how React Query works, and the examples are in [`docs/api-layer-client.md`](../../../docs/api-layer-client.md) §7. This file gives the decisions (§1) and the shapes of the code (§2).
+The overview and the examples are in [`docs/api-layer-client.md`](../../../docs/api-layer-client.md) §7 and §8. This file gives the decisions (§1) and the shapes of the code (§2).
 
 ## 1. Decisions
 

@@ -42,4 +42,4 @@ Without it, each Client Component loads its data in `useEffect` and keeps its ow
 - [x] 7. Writing rules — no banned word (script check). Sentences have 25 words or fewer, except lists of names (script check). Active voice, present tense. 3 new glossary terms in `README.md` §10.
 - [x] 8. Description — a feature explanation, then the limit of today. No history of the work.
 - [x] 9. Change ID — `261201-1415` is the only folder with this ID. The scenario names are unique (script check).
-- [x] 10. Diagrams — this change has no diagram. The React Query diagram of `docs/api-layer-client.md` §7.1 follows `diagrams.md` (rendered with Mermaid 11).
+- [x] 10. Diagrams — this change has no diagram. The diagram of `docs/api-layer-client.md` §1 shows React Query and follows `diagrams.md` (rendered with Mermaid 11).
