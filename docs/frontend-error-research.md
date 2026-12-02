@@ -19,7 +19,7 @@ Status: research. The front app has no error handling code yet. Each part become
 
 | Question                     | Short answer                                                                                                                                                                                    |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Collect all errors           | 6 catch points send each error to one function, `reportError()` (§3).                                                                                                                           |
+| Collect all errors           | 6 catch points. 5 of them send each error to one function, `reportError()`. Next.js logs the errors of the Next server by itself (§3).                                                          |
 | Log                          | The browser console and the terminal of the Next server, through one small `logger`. The levels are the same as in the back app (§4).                                                           |
 | Send errors to the back app  | Not now. Build `reportError()` now, so that a sender is one more line later. When other people use the app, start with a free error tracking service (Sentry), not with your own endpoint (§5). |
 | Notification popups (toasts) | Later, with Sonner. A toast is short feedback after an action of the customer. A form error stays next to its field. A state of the whole app (no internet) uses a banner (§8).                 |
@@ -81,14 +81,14 @@ Two terms of this page (Next.js uses the same split):
 
 No single place sees each error. The front app needs a net of 6 catch points:
 
-| #   | Catch point                                                               | File                                         | Catches                                                                                           | Does not catch                                                                                |
-| --- | ------------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| 1   | API layer                                                                 | `apps/front/src/lib/api/` (`261201-1412`)    | Each failed call to the back app: an error response, no answer, a timeout                         | Errors outside a call                                                                         |
-| 2   | `try/catch` at the call site                                              | An event handler, a hook, a Server Action    | Expected errors that the code shows to the customer                                               | Errors that the code forgets to catch                                                         |
-| 3   | `error.tsx` and `catchError()`                                            | A route folder, or around one part of a page | Errors during render, in Client Components and in Server Components below it                      | Errors in event handlers, timers and promises. Errors in the `layout.tsx` of the same folder. |
-| 4   | `global-error.tsx`                                                        | `src/app/global-error.tsx`                   | Errors in the root `layout.tsx`                                                                   | The same as row 3                                                                             |
-| 5   | Global listeners for the `window` events `error` and `unhandledrejection` | `src/instrumentation-client.ts`              | All other errors in the browser: a throw in a click handler or a timer, a promise with no `catch` | Errors on the Next server                                                                     |
-| 6   | `onRequestError()`                                                        | `src/instrumentation.ts`                     | Errors on the Next server: Server Components, Server Actions, Route Handlers, proxy               | Errors in the browser                                                                         |
+| #   | Catch point                                                               | File                                         | Catches                                                                                                                                                                                 | Does not catch                                                                                |
+| --- | ------------------------------------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| 1   | API layer                                                                 | `apps/front/src/lib/api/` (`261201-1412`)    | Each failed call to the back app: an error response, no answer, a timeout                                                                                                               | Errors outside a call                                                                         |
+| 2   | `try/catch` at the call site                                              | An event handler, a hook, a Server Action    | Expected errors that the code shows to the customer                                                                                                                                     | Errors that the code forgets to catch                                                         |
+| 3   | `error.tsx` and `catchError()`                                            | A route folder, or around one part of a page | Errors during render, in Client Components and in Server Components below it                                                                                                            | Errors in event handlers, timers and promises. Errors in the `layout.tsx` of the same folder. |
+| 4   | `global-error.tsx`                                                        | `src/app/global-error.tsx`                   | Errors in the root `layout.tsx`                                                                                                                                                         | The same as row 3                                                                             |
+| 5   | Global listeners for the `window` events `error` and `unhandledrejection` | `src/instrumentation-client.ts`              | All other errors in the browser: a throw in a click handler or a timer, a promise with no `catch`                                                                                       | Errors on the Next server                                                                     |
+| 6   | `onRequestError()`                                                        | `src/instrumentation.ts`                     | Errors on the Next server: Server Components, Server Actions, Route Handlers, proxy. Next.js already prints them in the terminal, so this hook only sends them to a service later (§5). | Errors in the browser                                                                         |
 
 Notes:
 
@@ -96,7 +96,7 @@ Notes:
 - `catchError()` from `next/error` (stable since Next.js 16.3) makes an error boundary for one part of a page, for example one card. Then one broken card does not replace the full page.
 - React error boundaries do not catch errors in event handlers and in async code (`setTimeout`, a promise). That is why row 5 exists.
 - `instrumentation-client.ts` runs after the HTML loads and before React hydration. So its listeners also catch the first errors of the page. A listener in a `useEffect` starts later and misses them. Keep the file small: Next.js shows a warning in development when it takes more than 16 ms.
-- A Server Component error goes to 2 catch points. Row 6 logs it on the Next server, and row 3 shows the fallback in the browser. The `digest` connects the 2 log lines.
+- A Server Component error goes to 2 catch points: row 6 on the Next server and row 3 in the browser. Next.js itself prints each server error with its `digest` in the terminal. So `onRequestError()` writes nothing to the console: a second line would show each server error 2 times. Later it sends the error to an error tracking service, for example `Sentry.captureRequestError` (§5). The `digest` connects the terminal line and the browser log line.
 - Code that catches an expected error (row 2) shows the message. It calls `reportError()` only when the developer must know about the error.
 
 ### 3.2 Big picture
@@ -125,12 +125,14 @@ flowchart LR
   P1 --> R
   P2 --> R
   P3 --> R
-  P4 --> R
   R --> C
   R -. "later" .-> L
+  P4 -. "later" .-> L
 ```
 
 It is the same idea as in the back app: each error goes to one function, and one function writes the log. In the back app, they are `toAppError()` and `logError()`. In the front app, `reportError()` turns the error into one shape (§3.3) and writes the log (§4).
+
+Row 6 is the exception. Next.js already logs the errors of the Next server, so `onRequestError()` does not call `reportError()`. It only gets a sender later (the dotted line).
 
 ### 3.3 One shape for each error
 
@@ -143,7 +145,6 @@ type ClientErrorSource =
   | 'boundary' // error.tsx, catchError() or global-error.tsx
   | 'window.error' // a throw that no code caught
   | 'unhandledrejection' // a promise with no catch
-  | 'next-server' // onRequestError() on the Next server
   | 'handled'; // the code caught it and showed a message
 
 interface ClientErrorReport {
@@ -202,14 +203,14 @@ The `logger` comes with change `261201-1413` (`apps/front/src/lib/logger.ts`). I
 
 The levels agree with the back app (`backend-error-handling.md` §5) and with the API layer (`api-layer-client.md` §6):
 
-| Error                                                                                    | Level   |
-| ---------------------------------------------------------------------------------------- | ------- |
-| An error response with a status of 400 to 499                                            | `warn`  |
-| An error response with a status of 500 or more, no answer, a timeout                     | `error` |
-| An uncaught error (error boundary, `window.error`, `unhandledrejection`)                 | `error` |
-| An error on the Next server (`onRequestError()`)                                         | `error` |
-| An expected error that the code caught and showed (`handled`), for example "copy failed" | `warn`  |
-| A cancelled request (`AbortError`)                                                       | no log  |
+| Error                                                                                    | Level                                                                |
+| ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| An error response with a status of 400 to 499                                            | `warn`                                                               |
+| An error response with a status of 500 or more, no answer, a timeout                     | `error`                                                              |
+| An uncaught error (error boundary, `window.error`, `unhandledrejection`)                 | `error`                                                              |
+| An error on the Next server                                                              | `error`, written by Next.js itself. `onRequestError()` adds no line. |
+| An expected error that the code caught and showed (`handled`), for example "copy failed" | `warn`                                                               |
+| A cancelled request (`AbortError`)                                                       | no log                                                               |
 
 ### 4.3 Format
 
@@ -228,7 +229,7 @@ The first line is the format of `logApiError()` (`api-layer-client.md` §6). The
 | Runtime     | Development                                                                    | Production                                                                                |
 | ----------- | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
 | Browser     | The browser console. Next.js also shows its error overlay for uncaught errors. | The browser console of the customer. Nobody reads it (§5).                                |
-| Next server | The terminal of `pnpm dev`                                                     | The log of the host: the terminal of `next start`, or the log page of the hosting service |
+| Next server | The terminal of `pnpm dev`. Next.js prints each server error there by itself.  | The log of the host: the terminal of `next start`, or the log page of the hosting service |
 
 ## 5. Send client errors to the back app
 
@@ -341,11 +342,11 @@ The column "Catch point" gives the row of §3.1, or the file.
 
 **D. Next.js errors.**
 
-| Error                                                              | How the code knows it                                                                                                             | Catch point     | Log     | The customer sees                                                      |
-| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | --------------- | ------- | ---------------------------------------------------------------------- |
-| An error in a Server Component or a Server Action                  | It throws on the Next server                                                                                                      | 6 and 3         | `error` | The fallback. In production the browser gets only the `digest` (§6.4). |
-| `notFound()`                                                       | The code calls it                                                                                                                 | `not-found.tsx` | no log  | The "not found" page                                                   |
-| Old code after a deploy (version skew): a code chunk does not load | A `window.error` with the name `ChunkLoadError` or a text like `Failed to load chunk`. Check the real text when it first happens. | 5               | `warn`  | "A new version is available." and a "Reload" button                    |
+| Error                                                              | How the code knows it                                                                                                             | Catch point     | Log                         | The customer sees                                                      |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- | --------------- | --------------------------- | ---------------------------------------------------------------------- |
+| An error in a Server Component or a Server Action                  | It throws on the Next server                                                                                                      | 6 and 3         | `error` (Next.js writes it) | The fallback. In production the browser gets only the `digest` (§6.4). |
+| `notFound()`                                                       | The code calls it                                                                                                                 | `not-found.tsx` | no log                      | The "not found" page                                                   |
+| Old code after a deploy (version skew): a code chunk does not load | A `window.error` with the name `ChunkLoadError` or a text like `Failed to load chunk`. Check the real text when it first happens. | 5               | `warn`                      | "A new version is available." and a "Reload" button                    |
 
 - `notFound()` and `redirect()` work because they throw a special error. A `try/catch` around them catches this error and stops them. Call them outside the `try` block, or use `unstable_rethrow()` in the `catch` block.
 - For version skew, set `deploymentId` in `next.config.ts` when the app is deployed (for example to the git commit). Then a navigation that sees a new deployment reloads the page by itself.
@@ -478,14 +479,14 @@ The product tells the customer about new vacancies. That is a notification list 
 
 ## 9. Plan
 
-| Order | Change                                                     | Contents                                                                                                                                                                | Size             | When                                |
-| ----- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ----------------------------------- |
-| 1     | API layer and React Query (`261201-1412` to `261201-1415`) | Client and unwrap, `logger` and `logApiError()`, retry, React Query                                                                                                     | M                | Implemented                         |
-| 2     | Error catch points                                         | `reportError()`, listeners in `instrumentation-client.ts`, `error.tsx`, `global-error.tsx`, `not-found.tsx`, `onRequestError()`. It uses the `logger` of `261201-1413`. | S                | After 1                             |
-| 3     | Messages for the customer                                  | `getErrorMessage()`, the offline banner, the "server does not answer" block, the new version banner                                                                     | S                | With the first page that loads data |
-| 4     | Toasts                                                     | Sonner and `<Toaster />`, `MutationCache({ onError })` and `QueryCache({ onError })` (§8.4)                                                                             | S                | With the first save action          |
-| 5     | Field validation (back and front)                          | `details.fields` in the back app, messages under the fields in the front app                                                                                            | S                | With the first form                 |
-| 6     | Error tracking service                                     | Sentry (option B), or your own endpoint (option C)                                                                                                                      | S for B, M for C | When §5.4 is true                   |
+| Order | Change                                                     | Contents                                                                                                                                            | Size             | When                                |
+| ----- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ----------------------------------- |
+| 1     | API layer and React Query (`261201-1412` to `261201-1415`) | Client and unwrap, `logger` and `logApiError()`, retry, React Query                                                                                 | M                | Implemented                         |
+| 2     | Error catch points                                         | `reportError()`, listeners in `instrumentation-client.ts`, `error.tsx`, `global-error.tsx`, `not-found.tsx`. It uses the `logger` of `261201-1413`. | S                | After 1                             |
+| 3     | Messages for the customer                                  | `getErrorMessage()`, the offline banner, the "server does not answer" block, the new version banner                                                 | S                | With the first page that loads data |
+| 4     | Toasts                                                     | Sonner and `<Toaster />`, `MutationCache({ onError })` and `QueryCache({ onError })` (§8.4)                                                         | S                | With the first save action          |
+| 5     | Field validation (back and front)                          | `details.fields` in the back app, messages under the fields in the front app                                                                        | S                | With the first form                 |
+| 6     | Error tracking service                                     | Sentry (option B), or your own endpoint (option C). `onRequestError()` sends the errors of the Next server.                                         | S for B, M for C | When §5.4 is true                   |
 
 Change 2 connects to the API layer: `logApiError()` then calls `reportError()`, so that each error is logged one time (§3.4).
 
