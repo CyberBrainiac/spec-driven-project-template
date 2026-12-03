@@ -1,6 +1,6 @@
 # 261203-1043 — Error messages for the customer
 
-Status: Tested
+Status: Implemented
 Type: Feature
 Depends on: 261201-1412 (`ApiError`), 261203-1041 (the entry `@/lib/errors`)
 Decisions: EM1–EM3 (`design.md` §1)
