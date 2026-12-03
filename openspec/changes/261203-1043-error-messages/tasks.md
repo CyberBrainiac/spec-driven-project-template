@@ -4,8 +4,8 @@
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] `apps/front/src/lib/errors/error-message.spec.ts` (NEW) — environment `node`. Requirement: "Error message for the customer". Make each `ApiError` with its constructor.
-- [ ] `apps/front/src/components/error-block.spec.tsx` (NEW) — `// @vitest-environment jsdom`. Requirement: "Error block".
+- [x] `apps/front/src/lib/errors/error-message.spec.ts` (NEW) — environment `node`. Requirement: "Error message for the customer". Make each `ApiError` with its constructor.
+- [x] `apps/front/src/components/error-block.spec.tsx` (NEW) — `// @vitest-environment jsdom`. Requirement: "Error block".
 
 Run the tests. They must fail for the expected reason: `error-message.ts` and `error-block.tsx` do not exist.
 
@@ -30,3 +30,7 @@ pnpm build
 ```bash
 pnpm lint
 ```
+
+## 4. Results
+
+Before the code: the 2 test files did not load, because `error-message.ts` and `error-block.tsx` did not exist.
