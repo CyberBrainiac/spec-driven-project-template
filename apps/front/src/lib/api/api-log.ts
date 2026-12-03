@@ -1,3 +1,4 @@
+import { markErrorReported } from "../errors/report-error";
 import { logger } from "../logger";
 import type { ApiError } from "./api-error";
 
@@ -43,6 +44,9 @@ export function logApiError(error: ApiError, context: ApiLogContext): void {
 
     if (error.status >= 400 && error.status < 500) logger.warn(line, entry);
     else logger.error(line, entry);
+
+    // React Query and error.tsx write no second entry (openspec change 261203-1041, ER5).
+    markErrorReported(error);
   } catch {
     // The caller must get the ApiError, not an error of the console (AL6).
   }

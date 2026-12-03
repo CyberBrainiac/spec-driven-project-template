@@ -29,21 +29,23 @@ The code is a starting skeleton: no feature of the product exists yet.
 
 ## 3. Repository map
 
-| Path                                 | Content                                                                                    |
-| ------------------------------------ | ------------------------------------------------------------------------------------------ |
-| `apps/back/src/main.ts`              | Bootstrap. Reads `PORT` and logs the URL.                                                  |
-| `apps/back/src/app.module.ts`        | Root module. Imports all feature modules.                                                  |
-| `apps/back/src/<name>/`              | Feature modules (NEW when the first module comes): controller, service, module, spec files |
-| `apps/back/src/common/`              | Code that all back modules use: errors, filters, interceptors                              |
-| `apps/back/test/`                    | End-to-end tests (`*.e2e-spec.ts`)                                                         |
-| `apps/front/src/app/`                | App Router: `layout.tsx`, `page.tsx`, `globals.css`, one folder for each route             |
-| `apps/front/src/lib/api/`            | The API layer: `api`, `ApiError` ([`docs/api-layer-client.md`](/docs/api-layer-client.md)) |
-| `apps/front/src/lib/query-client.ts` | The React Query client and its defaults: `makeQueryClient()`, `getQueryClient()`           |
-| `apps/front/src/app/providers.tsx`   | `Providers`: the providers of all pages (React Query)                                      |
-| `apps/front/public/`                 | Static files                                                                               |
-| `packages/shared/src/`               | Interfaces and types that the back app and the front app both use (`@repo/shared`)         |
-| `openspec/`                          | Specifications (`README.md` gives the process)                                             |
-| `docs/`                              | Docs for developers                                                                        |
+| Path                                       | Content                                                                                                                                                |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `apps/back/src/main.ts`                    | Bootstrap. Reads `PORT` and logs the URL.                                                                                                              |
+| `apps/back/src/app.module.ts`              | Root module. Imports all feature modules.                                                                                                              |
+| `apps/back/src/<name>/`                    | Feature modules (NEW when the first module comes): controller, service, module, spec files                                                             |
+| `apps/back/src/common/`                    | Code that all back modules use: errors, filters, interceptors                                                                                          |
+| `apps/back/test/`                          | End-to-end tests (`*.e2e-spec.ts`)                                                                                                                     |
+| `apps/front/src/app/`                      | App Router: `layout.tsx`, `page.tsx`, `globals.css`, one folder for each route                                                                         |
+| `apps/front/src/lib/api/`                  | The API layer: `api`, `ApiError` ([`docs/api-layer-client.md`](/docs/api-layer-client.md))                                                             |
+| `apps/front/src/lib/errors/`               | The error report of the front app: `reportClientError()`, the global listeners ([`docs/frontend-error-handling.md`](/docs/frontend-error-handling.md)) |
+| `apps/front/src/instrumentation-client.ts` | Runs in the browser before React starts: installs the global error listeners                                                                           |
+| `apps/front/src/lib/query-client.ts`       | The React Query client and its defaults: `makeQueryClient()`, `getQueryClient()`                                                                       |
+| `apps/front/src/app/providers.tsx`         | `Providers`: the providers of all pages (React Query)                                                                                                  |
+| `apps/front/public/`                       | Static files                                                                                                                                           |
+| `packages/shared/src/`                     | Interfaces and types that the back app and the front app both use (`@repo/shared`)                                                                     |
+| `openspec/`                                | Specifications (`README.md` gives the process)                                                                                                         |
+| `docs/`                                    | Docs for developers                                                                                                                                    |
 
 ### Shared package (`packages/shared`)
 
@@ -97,6 +99,7 @@ The back app has no feature module yet. The first change that adds one follows t
 | Query errors                | The `error` of a query has the type `Error`. Check `error instanceof ApiError` before you read `code` or `details`.                                                                                                                                                                                                                                                   |
 | Saved cache                 | None: the React Query cache stays in memory, because the app keeps the contacts of employers and HR.                                                                                                                                                                                                                                                                  |
 | Front log                   | Use `logger` of `@/lib/logger`. Do not call `console.*` directly. `logger.debug()` and `logger.info()` write nothing in production.                                                                                                                                                                                                                                   |
+| Front errors                | An uncaught error needs no code: the global listeners, React Query and `error.tsx` report it. Report a caught error with `reportClientError(error, 'handled')` of `@/lib/errors` only when the developer must know. The rules are in `docs/frontend-error-handling.md` §6.                                                                                            |
 | Calls to the back app       | Use `api` of `@/lib/api`. Do not call `fetch` directly.                                                                                                                                                                                                                                                                                                               |
 | Path alias in the front app | `@/*` is `apps/front/src/*`.                                                                                                                                                                                                                                                                                                                                          |
 | Shared interfaces           | `import type { ... } from '@repo/shared'` in both apps (§3 "Shared package").                                                                                                                                                                                                                                                                                         |
