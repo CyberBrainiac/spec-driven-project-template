@@ -1,6 +1,6 @@
 # 261203-1044 — Connection banner
 
-Status: Tested
+Status: Implemented
 Type: Feature
 Depends on: 261201-1414 (the attempts and retries of `request()`)
 Decisions: CB1–CB5 (`design.md` §1)

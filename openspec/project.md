@@ -41,6 +41,7 @@ The code is a starting skeleton: no feature of the product exists yet.
 | `apps/front/src/lib/errors/`               | The error report of the front app: `reportClientError()`, the global listeners ([`docs/frontend-error-handling.md`](/docs/frontend-error-handling.md)) |
 | `apps/front/src/instrumentation-client.ts` | Runs in the browser before React starts: installs the global error listeners                                                                           |
 | `apps/front/src/lib/query-client.ts`       | The React Query client and its defaults: `makeQueryClient()`, `getQueryClient()`                                                                       |
+| `apps/front/src/lib/connection-status.ts`  | The connection status of the browser: online, offline, server unreachable                                                                              |
 | `apps/front/src/app/providers.tsx`         | `Providers`: the providers of all pages (React Query)                                                                                                  |
 | `apps/front/src/components/`               | UI components that more than one page uses: `ErrorScreen`, `ErrorBlock`                                                                                |
 | `apps/front/public/`                       | Static files                                                                                                                                           |

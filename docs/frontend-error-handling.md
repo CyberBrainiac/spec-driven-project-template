@@ -2,7 +2,7 @@
 
 This page shows how the front app catches, logs and shows errors. Use it as the plan for the errors of each new feature (§6). The specs (§8) hold the code shapes and the test scenarios.
 
-Status: the changes `261203-1041` (the report and the catch points), `261203-1042` (the error screens) and `261203-1043` (the error messages) are `Implemented`. The change `261203-1044` (the connection banner) is `Reviewed`. The items of §7 have a decision and no change yet.
+Status: implemented. The 4 changes `261203-1041` to `261203-1044` are `Implemented` and wait for the archive. The items of §7 have a decision and no change yet.
 
 - The back side is in [`backend-error-handling.md`](backend-error-handling.md). The API layer (`ApiError`, `logApiError()`, the retry, React Query) is in [`api-layer-client.md`](api-layer-client.md). This page does not repeat them. When their decisions change, update §4 and §5.
 - **Expected error**: an error that can happen when the code is correct, for example no internet, a validation error or `404`. The code catches it and shows a message.

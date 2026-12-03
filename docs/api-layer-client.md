@@ -69,6 +69,7 @@ flowchart TD
 - Each request has `Accept: application/json`. A request with a body also has `Content-Type: application/json`.
 - Each attempt has a time limit of 30 seconds (option `timeoutMs`).
 - A cancel during a wait also rejects with `AbortError` and no log. The retry rules are in §5.
+- In the browser, the end of a call sets the server status of the connection banner: a success or a response sets it reachable, a final `NETWORK_ERROR` sets it unreachable (change `261203-1044`, `frontend-error-handling.md` §5.3).
 
 ### 3.2 From a response to data or an `ApiError`
 

@@ -5,6 +5,7 @@ import {
   apiErrorFromResponse,
   type FailedRequest,
 } from "./api-error";
+import { setServerReachable } from "../connection-status";
 import { logApiError, logApiRetry } from "./api-log";
 import { maxRetries, retryDelay, shouldRetry, wait } from "./retry";
 
@@ -120,6 +121,13 @@ async function sendAttempt<T>(attempt: Attempt): Promise<T> {
   }
 }
 
+/** The end of a failed call tells the connection status (openspec change 261203-1044, CB3). */
+function setServerStatus(error: ApiError): void {
+  if (error.code === "NETWORK_ERROR") setServerReachable(false);
+  // Each response shows that the server answers. A timeout (status 0) can be a slow server.
+  else if (error.status !== 0) setServerReachable(true);
+}
+
 /** Sends one call and gives the `data` of the success response, or throws an `ApiError`. */
 export async function request<T>(
   method: HttpMethod,
@@ -144,7 +152,9 @@ export async function request<T>(
 
   for (let attemptNumber = 1; ; attemptNumber++) {
     try {
-      return await sendAttempt<T>(attempt);
+      const data = await sendAttempt<T>(attempt);
+      setServerReachable(true);
+      return data;
     } catch (error) {
       // A cancel: no retry and no log.
       if (signal?.aborted || !(error instanceof ApiError)) throw error;
@@ -155,6 +165,7 @@ export async function request<T>(
           attempts: attemptNumber,
           durationMs: Date.now() - startedAt,
         });
+        setServerStatus(error);
         throw error;
       }
 
