@@ -3,7 +3,7 @@ import type { ErrorCode } from "@repo/shared";
 import { getErrorMessage } from "./error-message";
 
 // Unit tests of change 261203-1043. Names come from
-// openspec/changes/261203-1043-error-messages/specs/front-error-ui/spec.md.
+// openspec/specs/front-error-ui/spec.md.
 
 function apiError(status: number, code: ErrorCode, message: string): ApiError {
   return new ApiError({

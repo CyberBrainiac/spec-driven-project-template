@@ -5,7 +5,7 @@ import { api } from "./client";
 import { errorBody, jsonResponse, rejection, waitingFetch } from "./test-utils";
 
 // Unit tests of change 261203-1044. Names come from
-// openspec/changes/261203-1044-connection-banner/specs/api-client/spec.md.
+// openspec/specs/api-client/spec.md.
 
 const fetchMock = vi.fn<typeof fetch>();
 

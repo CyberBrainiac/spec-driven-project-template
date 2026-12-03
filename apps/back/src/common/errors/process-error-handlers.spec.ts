@@ -6,7 +6,7 @@ import {
 } from './process-error-handlers.js';
 
 // Unit tests of change 261126-1156. Names come from
-// openspec/changes/261126-1156-errors-outside-requests/specs/error-handling/spec.md.
+// openspec/specs/error-handling/spec.md.
 
 let target: EventEmitter;
 let log: ReturnType<typeof vi.fn<(error: AppError) => void>>;

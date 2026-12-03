@@ -8,7 +8,7 @@ import { TestComponent } from "@/lib/query-test-utils";
 import { Providers } from "./providers";
 
 // Unit tests of change 261201-1415. Names come from
-// openspec/changes/261201-1415-react-query/specs/query-cache/spec.md.
+// openspec/specs/query-cache/spec.md.
 
 const fetchMock = vi.fn<typeof fetch>();
 

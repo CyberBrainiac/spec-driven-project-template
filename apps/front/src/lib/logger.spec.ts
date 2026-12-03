@@ -1,7 +1,7 @@
 import { logger } from "./logger";
 
 // Unit tests of change 261201-1413. Names come from
-// openspec/changes/261201-1413-api-error-log/specs/front-logging/spec.md.
+// openspec/specs/front-logging/spec.md.
 
 beforeEach(() => {
   vi.spyOn(console, "debug").mockImplementation(() => {});

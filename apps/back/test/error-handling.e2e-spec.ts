@@ -5,7 +5,7 @@ import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
 
 // E2E test of change 261126-1154. Names come from
-// openspec/changes/261126-1154-http-error-response/specs/error-handling/spec.md.
+// openspec/specs/error-handling/spec.md.
 
 describe('Global exception filter', () => {
   let app: INestApplication<App>;

@@ -4,7 +4,7 @@ import { ApiError } from "@/lib/api";
 import { ErrorBlock } from "./error-block";
 
 // Unit tests of change 261203-1043. Names come from
-// openspec/changes/261203-1043-error-messages/specs/front-error-ui/spec.md.
+// openspec/specs/front-error-ui/spec.md.
 
 /** "The not found error" of the shared data. */
 function notFoundError(): ApiError {

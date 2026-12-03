@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import GlobalError from "./global-error";
 
 // Unit test of change 261203-1042 (environment `node`). The names come from
-// openspec/changes/261203-1042-error-screens/specs/front-error-ui/spec.md.
+// openspec/specs/front-error-ui/spec.md.
 
 describe("Root error file", () => {
   it("Error of the root layout", () => {

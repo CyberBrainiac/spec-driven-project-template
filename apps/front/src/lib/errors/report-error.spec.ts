@@ -8,7 +8,7 @@ import {
 } from "@/lib/errors";
 
 // Unit tests of change 261203-1041. Names come from
-// openspec/changes/261203-1041-error-report/specs/front-logging/spec.md.
+// openspec/specs/front-logging/spec.md.
 
 /** "The test bug": a new error in each test. */
 function testBug(): TypeError {

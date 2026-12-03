@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import ErrorPage from "./error";
 
 // Unit test of change 261203-1042. The names come from
-// openspec/changes/261203-1042-error-screens/specs/front-error-ui/spec.md.
+// openspec/specs/front-error-ui/spec.md.
 
 beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});

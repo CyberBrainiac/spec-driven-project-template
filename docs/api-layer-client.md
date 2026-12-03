@@ -2,7 +2,7 @@
 
 This page shows how the front app calls the back app: a call, its result, the retry, the log and React Query. The specs (§10) hold the decisions, the code shapes and the test scenarios.
 
-Status: implemented. The 4 changes `261201-1412` to `261201-1415` are `Implemented` and wait for the archive.
+Status: implemented. The 4 changes `261201-1412` to `261201-1415` are archived. Their requirements are in the specs [`api-client`](../openspec/specs/api-client/spec.md), [`cors`](../openspec/specs/cors/spec.md), [`front-logging`](../openspec/specs/front-logging/spec.md) and [`query-cache`](../openspec/specs/query-cache/spec.md).
 
 **API layer** is the code in `apps/front/src/lib/api/`. A **call** is one use of `api.get()`, `api.post()`, `api.put()`, `api.patch()` or `api.delete()`. An **attempt** is one send of the request with `fetch`. The glossary is in `openspec/README.md` §10. The error side of the back app is in [`backend-error-handling.md`](backend-error-handling.md).
 
@@ -202,6 +202,7 @@ The levels are the same as in the back app (`backend-error-handling.md` §5). Ea
 
 - The object has `code`, `status`, `message`, `details`, `method`, `location`, `attempts`, `durationMs`, `timestamp` and `cause`.
 - The entry has no query string, no headers and no request body. A token or an HR contact must not go to the log.
+- After the entry, `logApiError()` marks the error as reported. A query or an error boundary that gets the same error writes no second entry (`frontend-error-handling.md` §4).
 - In development, each retry also writes a debug line: `[api] GET /vacancies → 503 SERVICE_UNAVAILABLE, retry 1 of 3 in 1000 ms`.
 - All front code writes to the console through `logger`. `logger.debug()` and `logger.info()` write nothing in production.
 
@@ -263,21 +264,20 @@ A `POST` that is safe to repeat turns the retry on: `api.post('/vacancies/search
 
 ## 9. Not built yet
 
-| Item                     | Rule                                                                                                             | Built by                          |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------- | --------------------------------- |
-| File upload and download | `FormData` body and `Blob` result, with the same errors and the same log.                                        | The first feature that needs it   |
-| Sign-in token            | A header or a hook list in `request()`. `queryClient.clear()` on log out.                                        | The sign-in change                |
-| Saved cache              | Only queries with `meta: { persist: true }`, a version key, clear on log out and `401`.                          | A change after the sign-in change |
-| Server prefetch          | `prefetchQuery()` and `HydrationBoundary`.                                                                       | The first page that needs it      |
-| `reportClientError()`    | `logApiError()` marks its error as reported, so that each error has one entry (`frontend-error-handling.md` §4). | Change `261203-1041`              |
-| Toasts                   | `MutationCache({ onError })` shows a toast for a failed save (`frontend-error-handling.md` §7).                  | The toast change                  |
-| Feature files            | `src/lib/api/<feature>.ts` with typed functions and a `queryKeys` object.                                        | The first feature change          |
+| Item                     | Rule                                                                                            | Built by                          |
+| ------------------------ | ----------------------------------------------------------------------------------------------- | --------------------------------- |
+| File upload and download | `FormData` body and `Blob` result, with the same errors and the same log.                       | The first feature that needs it   |
+| Sign-in token            | A header or a hook list in `request()`. `queryClient.clear()` on log out.                       | The sign-in change                |
+| Saved cache              | Only queries with `meta: { persist: true }`, a version key, clear on log out and `401`.         | A change after the sign-in change |
+| Server prefetch          | `prefetchQuery()` and `HydrationBoundary`.                                                      | The first page that needs it      |
+| Toasts                   | `MutationCache({ onError })` shows a toast for a failed save (`frontend-error-handling.md` §7). | The toast change                  |
+| Feature files            | `src/lib/api/<feature>.ts` with typed functions and a `queryKeys` object.                       | The first feature change          |
 
 ## 10. Specs
 
-| Order | Change                                                                                                  | Contents                                                                                           |
-| ----- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| 1     | [`261201-1412`](../openspec/changes/261201-1412-api-client/proposal.md) API client                      | `api`, `ApiError`, the unwrap of the success and the error response, timeout, cancel, CORS, Vitest |
-| 2     | [`261201-1413`](../openspec/changes/261201-1413-api-error-log/proposal.md) Console log of a failed call | `logger`, `logApiError()`                                                                          |
-| 3     | [`261201-1414`](../openspec/changes/261201-1414-api-retry/proposal.md) Retry of a failed call           | The retry rules, `Retry-After`                                                                     |
-| 4     | [`261201-1415`](../openspec/changes/261201-1415-react-query/proposal.md) React Query                    | `getQueryClient()`, `Providers`, the defaults                                                      |
+| Order | Change                                                                                                          | Contents                                                                                           |
+| ----- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| 1     | [`261201-1412`](../openspec/changes/archive/261201-1412-api-client/proposal.md) API client                      | `api`, `ApiError`, the unwrap of the success and the error response, timeout, cancel, CORS, Vitest |
+| 2     | [`261201-1413`](../openspec/changes/archive/261201-1413-api-error-log/proposal.md) Console log of a failed call | `logger`, `logApiError()`                                                                          |
+| 3     | [`261201-1414`](../openspec/changes/archive/261201-1414-api-retry/proposal.md) Retry of a failed call           | The retry rules, `Retry-After`                                                                     |
+| 4     | [`261201-1415`](../openspec/changes/archive/261201-1415-react-query/proposal.md) React Query                    | `getQueryClient()`, `Providers`, the defaults                                                      |

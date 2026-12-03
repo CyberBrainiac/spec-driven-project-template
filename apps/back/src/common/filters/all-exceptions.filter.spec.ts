@@ -8,7 +8,7 @@ import { backErrorHandlers } from '../errors/error-handlers.js';
 import { AllExceptionsFilter } from './all-exceptions.filter.js';
 
 // Unit tests of change 261126-1154. Names come from
-// openspec/changes/261126-1154-http-error-response/specs/error-handling/spec.md.
+// openspec/specs/error-handling/spec.md.
 
 interface MockResponse {
   headersSent: boolean;

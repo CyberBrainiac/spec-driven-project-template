@@ -5,7 +5,7 @@ import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
 
 // E2E test of change 261126-1155. Names come from
-// openspec/changes/261126-1155-success-response/specs/api-response/spec.md.
+// openspec/specs/api-response/spec.md.
 
 describe('Success response body', () => {
   let app: INestApplication<App>;

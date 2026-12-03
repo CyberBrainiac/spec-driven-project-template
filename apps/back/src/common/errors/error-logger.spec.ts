@@ -3,7 +3,7 @@ import type { AppError } from '@repo/shared';
 import { logError } from './error-logger.js';
 
 // Unit tests of change 261124-0853. Names come from
-// openspec/changes/261124-0853-global-error-handler/specs/error-handling/spec.md.
+// openspec/specs/error-handling/spec.md.
 
 const STACK_3_LINES =
   'TypeError: Example failure\n    at first (a.ts:1:1)\n    at second (b.ts:2:2)';

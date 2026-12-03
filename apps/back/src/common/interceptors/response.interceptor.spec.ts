@@ -4,7 +4,7 @@ import { lastValueFrom, of, throwError } from 'rxjs';
 import { ResponseInterceptor } from './response.interceptor.js';
 
 // Unit tests of change 261126-1155. Names come from
-// openspec/changes/261126-1155-success-response/specs/api-response/spec.md.
+// openspec/specs/api-response/spec.md.
 
 const interceptor = new ResponseInterceptor();
 

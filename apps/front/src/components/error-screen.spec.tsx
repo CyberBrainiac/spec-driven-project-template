@@ -3,7 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { ErrorScreen } from "./error-screen";
 
 // Unit tests of change 261203-1042. Names come from
-// openspec/changes/261203-1042-error-screens/specs/front-error-ui/spec.md.
+// openspec/specs/front-error-ui/spec.md.
 
 /** "The test bug": a new error in each test. */
 function testBug(): TypeError {

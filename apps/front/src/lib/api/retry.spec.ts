@@ -3,7 +3,7 @@ import { api } from "./client";
 import { errorBody, jsonResponse, rejection, waitingFetch } from "./test-utils";
 
 // Unit tests of change 261201-1414. Names come from
-// openspec/changes/261201-1414-api-retry/specs/api-client/spec.md.
+// openspec/specs/api-client/spec.md.
 
 const START = new Date("2026-12-01T08:00:00.000Z").getTime();
 const fetchMock = vi.fn<typeof fetch>();

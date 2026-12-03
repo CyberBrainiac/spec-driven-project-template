@@ -4,7 +4,7 @@ This page explains how the back app handles errors: where an error goes, what th
 
 The front app side (how the front app collects, logs and shows errors) is in [`frontend-error-handling.md`](frontend-error-handling.md).
 
-Status: done. The 4 error handling changes (`261124-0853`, `261126-1154`, `261126-1155` and `261126-1156`) are `Implemented`.
+Status: done. The 4 error handling changes (`261124-0853`, `261126-1154`, `261126-1155` and `261126-1156`) are archived. Their requirements are in the specs [`error-handling`](../openspec/specs/error-handling/spec.md) and [`api-response`](../openspec/specs/api-response/spec.md).
 
 **Client** is the program that sends a request (the front app). **Customer** is the person who uses the front app. The glossary is in `openspec/README.md` §10.
 
@@ -347,22 +347,22 @@ A success response:
 
 ## 9. Not built yet
 
-| Item                                                      | Rule                                                                                                                                                                                          | Built by                                                 |
-| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| HTTP client handler (axios or fetch)                      | `EXTERNAL_API_ERROR` (502) or `TIMEOUT` (504), never the status of the other site. `cause` keeps the method, the URL with no query, the status and the first 2 KB of the body. No headers.    | the first change that calls a job site or LinkedIn       |
-| SSE, WebSocket                                            | Send one `error` message with the `ErrorResponse`, then close.                                                                                                                                | the change that adds it                                  |
-| File download (`StreamableFile`)                          | `setErrorHandler()` with `toAppError()` and `logError()`.                                                                                                                                     | the first file endpoint                                  |
-| GraphQL, gRPC, Telegram bot                               | The filter gives the error back in the form of that context. It returns this reply: NestJS reads the result `undefined` as "not handled", logs the error again and can send the real message. | the change that adds it                                  |
-| A route that must not be wrapped (SSE, redirect, webhook) | A decorator `@RawResponse()` that the interceptor skips.                                                                                                                                      | the first such route                                     |
-| Jobs with retries (`runJob()`)                            | Log with the source `job`. Try again when `appError.retryable` is true.                                                                                                                       | the first cron job or queue                              |
-| JSON log, Sentry, request ID                              | One more function of the type `ErrorLogger`.                                                                                                                                                  | when the logs go to a service                            |
-| Front API client                                          | It turns a response or a network error into an `AppError`, and uses `HTTP_STATUS_MESSAGES` for a response with no error code. The overview is [`api-layer-client.md`](api-layer-client.md).   | the changes `261201-1412` to `261201-1415` (implemented) |
+| Item                                                      | Rule                                                                                                                                                                                          | Built by                                              |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| HTTP client handler (axios or fetch)                      | `EXTERNAL_API_ERROR` (502) or `TIMEOUT` (504), never the status of the other site. `cause` keeps the method, the URL with no query, the status and the first 2 KB of the body. No headers.    | the first change that calls a job site or LinkedIn    |
+| SSE, WebSocket                                            | Send one `error` message with the `ErrorResponse`, then close.                                                                                                                                | the change that adds it                               |
+| File download (`StreamableFile`)                          | `setErrorHandler()` with `toAppError()` and `logError()`.                                                                                                                                     | the first file endpoint                               |
+| GraphQL, gRPC, Telegram bot                               | The filter gives the error back in the form of that context. It returns this reply: NestJS reads the result `undefined` as "not handled", logs the error again and can send the real message. | the change that adds it                               |
+| A route that must not be wrapped (SSE, redirect, webhook) | A decorator `@RawResponse()` that the interceptor skips.                                                                                                                                      | the first such route                                  |
+| Jobs with retries (`runJob()`)                            | Log with the source `job`. Try again when `appError.retryable` is true.                                                                                                                       | the first cron job or queue                           |
+| JSON log, Sentry, request ID                              | One more function of the type `ErrorLogger`.                                                                                                                                                  | when the logs go to a service                         |
+| Front API client                                          | It turns a response or a network error into an `AppError`, and uses `HTTP_STATUS_MESSAGES` for a response with no error code. The overview is [`api-layer-client.md`](api-layer-client.md).   | the changes `261201-1412` to `261201-1415` (archived) |
 
 ## 10. Specs
 
-| Order | Change                                                                                                       | Contents                                                               |
-| ----- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| 1     | [`261124-0853`](../openspec/changes/261124-0853-global-error-handler/proposal.md) Error model and error log  | Error codes, `AppError`, `CustomException`, the handlers, `logError()` |
-| 2     | [`261126-1154`](../openspec/changes/261126-1154-http-error-response/proposal.md) HTTP error response         | `AllExceptionsFilter`, `ErrorResponse`, the rules for each environment |
-| 3     | [`261126-1155`](../openspec/changes/261126-1155-success-response/proposal.md) Success response               | `ResponseInterceptor`, `SuccessResponse`                               |
-| 4     | [`261126-1156`](../openspec/changes/261126-1156-errors-outside-requests/proposal.md) Errors outside requests | The process error handlers                                             |
+| Order | Change                                                                                                               | Contents                                                               |
+| ----- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| 1     | [`261124-0853`](../openspec/changes/archive/261124-0853-global-error-handler/proposal.md) Error model and error log  | Error codes, `AppError`, `CustomException`, the handlers, `logError()` |
+| 2     | [`261126-1154`](../openspec/changes/archive/261126-1154-http-error-response/proposal.md) HTTP error response         | `AllExceptionsFilter`, `ErrorResponse`, the rules for each environment |
+| 3     | [`261126-1155`](../openspec/changes/archive/261126-1155-success-response/proposal.md) Success response               | `ResponseInterceptor`, `SuccessResponse`                               |
+| 4     | [`261126-1156`](../openspec/changes/archive/261126-1156-errors-outside-requests/proposal.md) Errors outside requests | The process error handlers                                             |

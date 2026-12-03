@@ -9,7 +9,7 @@ import {
 } from "./test-utils";
 
 // Unit tests of change 261201-1412. Names come from
-// openspec/changes/261201-1412-api-client/specs/api-client/spec.md.
+// openspec/specs/api-client/spec.md.
 
 const fetchMock = vi.fn<typeof fetch>();
 

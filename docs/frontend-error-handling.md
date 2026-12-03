@@ -2,7 +2,7 @@
 
 This page shows how the front app catches, logs and shows errors. Use it as the plan for the errors of each new feature (§6). The specs (§8) hold the code shapes and the test scenarios.
 
-Status: implemented. The 4 changes `261203-1041` to `261203-1044` are `Implemented` and wait for the archive. The items of §7 have a decision and no change yet.
+Status: implemented. The 4 changes `261203-1041` to `261203-1044` are archived. Their requirements are in the specs [`front-logging`](../openspec/specs/front-logging/spec.md), [`front-error-ui`](../openspec/specs/front-error-ui/spec.md), [`query-cache`](../openspec/specs/query-cache/spec.md) and [`api-client`](../openspec/specs/api-client/spec.md). The items of §7 have a decision and no change yet.
 
 - The back side is in [`backend-error-handling.md`](backend-error-handling.md). The API layer (`ApiError`, `logApiError()`, the retry, React Query) is in [`api-layer-client.md`](api-layer-client.md). This page does not repeat them. When their decisions change, update §4 and §5.
 - **Expected error**: an error that can happen when the code is correct, for example no internet, a validation error or `404`. The code catches it and shows a message.
@@ -339,9 +339,9 @@ async function copyContact(text: string) {
 
 ## 8. Specs
 
-| Order | Change                                                                                                      | Contents                                                                                        |
-| ----- | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| 1     | [`261203-1041`](../openspec/changes/261203-1041-error-report/proposal.md) Report of each front error        | `reportClientError()`, the window listeners, `instrumentation-client.ts`, React Query `onError` |
-| 2     | [`261203-1042`](../openspec/changes/261203-1042-error-screens/proposal.md) Error screens                    | `ErrorScreen`, `error.tsx`, `global-error.tsx`, `not-found.tsx`                                 |
-| 3     | [`261203-1043`](../openspec/changes/261203-1043-error-messages/proposal.md) Error messages for the customer | `getErrorMessage()`, `ErrorBlock`                                                               |
-| 4     | [`261203-1044`](../openspec/changes/261203-1044-connection-banner/proposal.md) Connection banner            | The connection status, the API layer signal, `ConnectionBanner`                                 |
+| Order | Change                                                                                                              | Contents                                                                                        |
+| ----- | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| 1     | [`261203-1041`](../openspec/changes/archive/261203-1041-error-report/proposal.md) Report of each front error        | `reportClientError()`, the window listeners, `instrumentation-client.ts`, React Query `onError` |
+| 2     | [`261203-1042`](../openspec/changes/archive/261203-1042-error-screens/proposal.md) Error screens                    | `ErrorScreen`, `error.tsx`, `global-error.tsx`, `not-found.tsx`                                 |
+| 3     | [`261203-1043`](../openspec/changes/archive/261203-1043-error-messages/proposal.md) Error messages for the customer | `getErrorMessage()`, `ErrorBlock`                                                               |
+| 4     | [`261203-1044`](../openspec/changes/archive/261203-1044-connection-banner/proposal.md) Connection banner            | The connection status, the API layer signal, `ConnectionBanner`                                 |

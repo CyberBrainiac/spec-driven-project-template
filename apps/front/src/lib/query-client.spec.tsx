@@ -19,8 +19,7 @@ import { getQueryClient, makeQueryClient } from "./query-client";
 import { TestComponent } from "./query-test-utils";
 
 // Unit tests of the changes 261201-1415 and 261203-1041. Names come from
-// openspec/changes/261201-1415-react-query/specs/query-cache/spec.md and
-// openspec/changes/261203-1041-error-report/specs/query-cache/spec.md.
+// openspec/specs/query-cache/spec.md.
 
 const START = new Date("2026-12-01T08:00:00.000Z").getTime();
 let client: QueryClient;

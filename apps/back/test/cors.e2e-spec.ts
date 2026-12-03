@@ -6,7 +6,7 @@ import { AppModule } from './../src/app.module.js';
 import { configureApp } from './../src/configure-app.js';
 
 // E2E test of change 261201-1412. Names come from
-// openspec/changes/261201-1412-api-client/specs/cors/spec.md.
+// openspec/specs/cors/spec.md.
 
 describe('Requests from the front app', () => {
   let app: INestApplication<App>;

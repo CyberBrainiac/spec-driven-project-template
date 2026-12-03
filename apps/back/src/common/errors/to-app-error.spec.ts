@@ -15,7 +15,7 @@ import { backErrorHandlers } from './error-handlers.js';
 import { toAppError } from './to-app-error.js';
 
 // Unit tests of change 261124-0853. Names come from
-// openspec/changes/261124-0853-global-error-handler/specs/error-handling/spec.md.
+// openspec/specs/error-handling/spec.md.
 
 const context: ErrorContext = { source: 'http', location: '/example' };
 
@@ -144,7 +144,7 @@ describe('Code of an HTTP exception', () => {
 });
 
 // Unit test of change 261201-1412. The name comes from
-// openspec/changes/261201-1412-api-client/specs/error-handling/spec.md.
+// openspec/specs/error-handling/spec.md.
 describe('Service unavailable exception', () => {
   it('Service unavailable exception', () => {
     const result = toAppError(new ServiceUnavailableException(), context);

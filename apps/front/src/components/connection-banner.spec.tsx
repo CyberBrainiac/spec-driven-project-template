@@ -4,7 +4,7 @@ import { setServerReachable } from "@/lib/connection-status";
 import { ConnectionBanner } from "./connection-banner";
 
 // Unit tests of change 261203-1044. Names come from
-// openspec/changes/261203-1044-connection-banner/specs/front-error-ui/spec.md.
+// openspec/specs/front-error-ui/spec.md.
 
 let online = true;
 
