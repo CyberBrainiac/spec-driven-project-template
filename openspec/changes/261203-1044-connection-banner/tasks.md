@@ -4,10 +4,10 @@
 
 Use the data of the deltas. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] `apps/front/src/lib/connection-status.spec.ts` (NEW) — `// @vitest-environment jsdom`. Requirement: "Connection status" (except "Status on the Next server").
-- [ ] `apps/front/src/lib/connection-status.server.spec.ts` (NEW) — environment `node`. Scenario: "Status on the Next server".
-- [ ] `apps/front/src/components/connection-banner.spec.tsx` (NEW) — `// @vitest-environment jsdom`. Requirement: "Connection banner". Wrap each change of the status in `act()`.
-- [ ] `apps/front/src/lib/api/server-status.spec.ts` (NEW) — `// @vitest-environment jsdom`. Requirement: "Server status of a call". Use the helpers of `apps/front/src/lib/api/test-utils.ts` and the fake timers of Vitest for the timeout. Mute `console.warn` and `console.error`.
+- [x] `apps/front/src/lib/connection-status.spec.ts` (NEW) — `// @vitest-environment jsdom`. Requirement: "Connection status" (except "Status on the Next server").
+- [x] `apps/front/src/lib/connection-status.server.spec.ts` (NEW) — environment `node`. Scenario: "Status on the Next server".
+- [x] `apps/front/src/components/connection-banner.spec.tsx` (NEW) — `// @vitest-environment jsdom`. Requirement: "Connection banner". Wrap each change of the status in `act()`.
+- [x] `apps/front/src/lib/api/server-status.spec.ts` (NEW) — `// @vitest-environment jsdom`. Requirement: "Server status of a call". Use the helpers of `apps/front/src/lib/api/test-utils.ts` and the fake timers of Vitest for the timeout. Mute `console.warn` and `console.error`.
 
 Run the tests. They must fail for the expected reason: `connection-status.ts` and `connection-banner.tsx` do not exist.
 
@@ -34,3 +34,7 @@ pnpm build
 ```bash
 pnpm lint
 ```
+
+## 4. Results
+
+Before the code: the 4 test files did not load, because `connection-status.ts` and `connection-banner.tsx` did not exist.
