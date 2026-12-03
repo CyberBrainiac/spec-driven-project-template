@@ -42,6 +42,7 @@ The code is a starting skeleton: no feature of the product exists yet.
 | `apps/front/src/instrumentation-client.ts` | Runs in the browser before React starts: installs the global error listeners                                                                           |
 | `apps/front/src/lib/query-client.ts`       | The React Query client and its defaults: `makeQueryClient()`, `getQueryClient()`                                                                       |
 | `apps/front/src/app/providers.tsx`         | `Providers`: the providers of all pages (React Query)                                                                                                  |
+| `apps/front/src/components/`               | UI components that more than one page uses: `ErrorScreen`                                                                                              |
 | `apps/front/public/`                       | Static files                                                                                                                                           |
 | `packages/shared/src/`                     | Interfaces and types that the back app and the front app both use (`@repo/shared`)                                                                     |
 | `openspec/`                                | Specifications (`README.md` gives the process)                                                                                                         |
@@ -83,11 +84,12 @@ The back app has no feature module yet. The first change that adds one follows t
 
 ## 5. Front registration steps
 
-| New item                   | Register it in                                                                                                           |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Page (route)               | A folder `apps/front/src/app/<route>/` with `page.tsx`. The folder name is the URL path.                                 |
-| Layout of a group of pages | `layout.tsx` in the folder of the group                                                                                  |
-| Provider for all pages     | `apps/front/src/app/providers.tsx` (`Providers`, a Client Component). `src/app/layout.tsx` renders it around `children`. |
+| New item                       | Register it in                                                                                                                                            |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page (route)                   | A folder `apps/front/src/app/<route>/` with `page.tsx`. The folder name is the URL path.                                                                  |
+| Layout of a group of pages     | `layout.tsx` in the folder of the group                                                                                                                   |
+| Provider for all pages         | `apps/front/src/app/providers.tsx` (`Providers`, a Client Component). `src/app/layout.tsx` renders it around `children`.                                  |
+| Error screen of a route folder | `error.tsx` in the folder, only when the folder must keep its layout parts or show another text. It renders `ErrorScreen` of `@/components/error-screen`. |
 
 ## 6. Conventions
 
