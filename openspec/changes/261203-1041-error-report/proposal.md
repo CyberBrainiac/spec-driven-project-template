@@ -1,6 +1,6 @@
 # 261203-1041 — Report of each front error
 
-Status: Reviewed
+Status: Tested
 Type: Feature
 Depends on: 261201-1413 (`logger`, `logApiError()`), 261201-1415 (`makeQueryClient()`)
 Decisions: ER1–ER8 (`design.md` §1)

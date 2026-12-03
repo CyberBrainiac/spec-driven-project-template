@@ -12,12 +12,15 @@ import {
   waitFor,
 } from "@testing-library/react";
 import type { ReactNode } from "react";
+import { api } from "./api";
 import { ApiError } from "./api/api-error";
+import { errorBody, jsonResponse } from "./api/test-utils";
 import { getQueryClient, makeQueryClient } from "./query-client";
 import { TestComponent } from "./query-test-utils";
 
-// Unit tests of change 261201-1415. Names come from
-// openspec/changes/261201-1415-react-query/specs/query-cache/spec.md.
+// Unit tests of the changes 261201-1415 and 261203-1041. Names come from
+// openspec/changes/261201-1415-react-query/specs/query-cache/spec.md and
+// openspec/changes/261203-1041-error-report/specs/query-cache/spec.md.
 
 const START = new Date("2026-12-01T08:00:00.000Z").getTime();
 let client: QueryClient;
@@ -49,11 +52,16 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(START);
   client = makeQueryClient();
+  // The query client reports each query error (change 261203-1041).
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
 afterEach(() => {
   client.clear();
   vi.useRealTimers();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe("Query client defaults", () => {
@@ -109,5 +117,69 @@ describe("Query client defaults", () => {
 describe("Query client of each side", () => {
   it("Same client in the browser", () => {
     expect(getQueryClient()).toBe(getQueryClient());
+  });
+});
+
+describe("Report of a query error", () => {
+  /** The first argument of the one call of `console.error`. */
+  function errorLine(): unknown {
+    expect(console.error).toHaveBeenCalledTimes(1);
+    return vi.mocked(console.error).mock.calls[0][0];
+  }
+
+  it("Bug in a queryFn", async () => {
+    const queryFn = vi
+      .fn()
+      .mockRejectedValue(new TypeError("data.map is not a function"));
+
+    render(inProvider(<TestComponent queryFn={queryFn} />));
+    await screen.findByText("data.map is not a function");
+
+    expect(errorLine()).toMatch(
+      /^\[query\] TypeError: data\.map is not a function/,
+    );
+  });
+
+  it("Bug in a mutationFn", async () => {
+    const mutationFn = vi
+      .fn()
+      .mockRejectedValue(new TypeError("data.map is not a function"));
+    const { result } = renderHook(() => useMutation({ mutationFn }), {
+      wrapper: ({ children }) => inProvider(children),
+    });
+
+    act(() => result.current.mutate(undefined));
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(errorLine()).toMatch(
+      /^\[mutation\] TypeError: data\.map is not a function/,
+    );
+  });
+
+  it("Failed call in a queryFn", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn<typeof fetch>().mockResolvedValue(
+        jsonResponse(
+          404,
+          errorBody(404, {
+            message: "Vacancy 42 not found",
+            errorCode: "RESOURCE_NOT_FOUND",
+          }),
+        ),
+      ),
+    );
+
+    render(
+      inProvider(
+        <TestComponent
+          queryFn={({ signal }) => api.get("/vacancies/42", { signal })}
+        />,
+      ),
+    );
+    await screen.findByText("Vacancy 42 not found");
+
+    expect(console.warn).toHaveBeenCalledTimes(1);
+    expect(console.error).not.toHaveBeenCalled();
   });
 });

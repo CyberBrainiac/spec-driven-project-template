@@ -4,10 +4,10 @@
 
 Use the data of the deltas. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] `apps/front/src/lib/errors/report-error.spec.ts` (NEW) — `// @vitest-environment jsdom`. Requirements: "Client error report" (except "Report on the Next server"), "Entry of a front error", "One entry for each error", "No entry for a cancel or noise", "Safe report". For "Failed call that reaches an error boundary", use the helpers of `apps/front/src/lib/api/test-utils.ts`.
-- [ ] `apps/front/src/lib/errors/report-error.server.spec.ts` (NEW) — environment `node`. Scenario: "Report on the Next server".
-- [ ] `apps/front/src/lib/errors/global-listeners.spec.ts` (NEW) — `// @vitest-environment jsdom`. Requirement: "Global error listeners". Call the remove function of `installGlobalErrorListeners()` after each test. jsdom has no `PromiseRejectionEvent`: dispatch `Object.assign(new Event('unhandledrejection'), { reason })`. For "Listeners start with the page", call `vi.resetModules()` and then `await import('@/instrumentation-client')`.
-- [ ] `apps/front/src/lib/query-client.spec.tsx` — add the requirement "Report of a query error".
+- [x] `apps/front/src/lib/errors/report-error.spec.ts` (NEW) — `// @vitest-environment jsdom`. Requirements: "Client error report" (except "Report on the Next server"), "Entry of a front error", "One entry for each error", "No entry for a cancel or noise", "Safe report". For "Failed call that reaches an error boundary", use the helpers of `apps/front/src/lib/api/test-utils.ts`.
+- [x] `apps/front/src/lib/errors/report-error.server.spec.ts` (NEW) — environment `node`. Scenario: "Report on the Next server".
+- [x] `apps/front/src/lib/errors/global-listeners.spec.ts` (NEW) — `// @vitest-environment jsdom`. Requirement: "Global error listeners". Call the remove function of `installGlobalErrorListeners()` after each test. jsdom has no `PromiseRejectionEvent`: dispatch `Object.assign(new Event('unhandledrejection'), { reason })`. For "Listeners start with the page", call `vi.resetModules()` and then `await import('@/instrumentation-client')`.
+- [x] `apps/front/src/lib/query-client.spec.tsx` — add the requirement "Report of a query error".
 
 Run the tests. They must fail for the expected reason: `@/lib/errors` does not exist, and an error of a `queryFn` writes nothing to the console.
 
@@ -37,3 +37,7 @@ pnpm build
 ```bash
 pnpm lint
 ```
+
+## 4. Results
+
+Before the code: 4 test files failed. `report-error.spec.ts`, `report-error.server.spec.ts` and `global-listeners.spec.ts` did not load, because `@/lib/errors` did not exist. In `query-client.spec.tsx`, "Bug in a queryFn" and "Bug in a mutationFn" failed: `console.error` was called 0 times. "Failed call in a queryFn" passed, because the API layer already writes one entry.
