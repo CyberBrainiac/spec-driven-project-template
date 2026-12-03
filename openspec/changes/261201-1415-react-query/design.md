@@ -80,5 +80,5 @@ export function VacancyList({ page }: { page: number }) {
 | A saved cache (`localStorage`), with `meta: { persist: true }` per query | A change after the sign-in change                                   |
 | Clear of the cache on log out                                            | The sign-in change (`queryClient.clear()`)                          |
 | A server prefetch with `HydrationBoundary`                               | The first page that needs data in its first render from React Query |
-| Toasts in `QueryCache` and `MutationCache` (`onError`)                   | The toast change (`docs/frontend-error-research.md` §8.4)           |
+| Toasts in `QueryCache` and `MutationCache` (`onError`)                   | The toast change (`docs/frontend-error-handling.md` §7)             |
 | Query hooks and `queryKeys` of a feature                                 | The first feature change                                            |

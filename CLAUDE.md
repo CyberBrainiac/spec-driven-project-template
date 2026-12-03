@@ -17,7 +17,7 @@ Job Search Automation Tool keeps people informed about the latest vacancies on j
 | `docs/security/guide.md`          | Before you write or review code that touches input, auth, database access, outbound requests, dependencies, config or logs. It holds the security rules (`SEC-xx.y`), test ideas and the review checklist. |
 | `docs/backend-error-handling.md`  | Before you work on errors or responses in the back app. It explains the implemented error handling (changes `261124-0853`, `261126-1154` to `261126-1156`).                                                |
 | `docs/api-layer-client.md`        | Before you work on how the front app calls the back app. It explains the front API layer (changes `261201-1412` to `261201-1415`).                                                                         |
-| `docs/frontend-error-research.md` | Before you specify error handling in the front app.                                                                                                                                                        |
+| `docs/frontend-error-handling.md` | Before you specify or write error handling in the front app. It holds the catch points, the messages, the rules for new features and the decisions for later (changes `261203-1041` to `261203-1044`).     |
 
 Do not duplicate their content in code comments or new docs. Update them when the facts change.
 

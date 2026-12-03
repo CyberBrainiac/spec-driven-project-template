@@ -262,15 +262,15 @@ A `POST` that is safe to repeat turns the retry on: `api.post('/vacancies/search
 
 ## 9. Not built yet
 
-| Item                     | Rule                                                                                               | Built by                             |
-| ------------------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| File upload and download | `FormData` body and `Blob` result, with the same errors and the same log.                          | The first feature that needs it      |
-| Sign-in token            | A header or a hook list in `request()`. `queryClient.clear()` on log out.                          | The sign-in change                   |
-| Saved cache              | Only queries with `meta: { persist: true }`, a version key, clear on log out and `401`.            | A change after the sign-in change    |
-| Server prefetch          | `prefetchQuery()` and `HydrationBoundary`.                                                         | The first page that needs it         |
-| `reportError()`          | `logApiError()` calls it, so that each error is logged one time (`frontend-error-research.md` §3). | The change of the error catch points |
-| Toasts                   | `MutationCache({ onError })` shows a toast for a failed save (`frontend-error-research.md` §8).    | The toast change                     |
-| Feature files            | `src/lib/api/<feature>.ts` with typed functions and a `queryKeys` object.                          | The first feature change             |
+| Item                     | Rule                                                                                                             | Built by                          |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| File upload and download | `FormData` body and `Blob` result, with the same errors and the same log.                                        | The first feature that needs it   |
+| Sign-in token            | A header or a hook list in `request()`. `queryClient.clear()` on log out.                                        | The sign-in change                |
+| Saved cache              | Only queries with `meta: { persist: true }`, a version key, clear on log out and `401`.                          | A change after the sign-in change |
+| Server prefetch          | `prefetchQuery()` and `HydrationBoundary`.                                                                       | The first page that needs it      |
+| `reportClientError()`    | `logApiError()` marks its error as reported, so that each error has one entry (`frontend-error-handling.md` §4). | Change `261203-1041`              |
+| Toasts                   | `MutationCache({ onError })` shows a toast for a failed save (`frontend-error-handling.md` §7).                  | The toast change                  |
+| Feature files            | `src/lib/api/<feature>.ts` with typed functions and a `queryKeys` object.                                        | The first feature change          |
 
 ## 10. Specs
 
