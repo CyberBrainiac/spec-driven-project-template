@@ -1,6 +1,6 @@
 # 261203-1042 — Error screens
 
-Status: Reviewed
+Status: Tested
 Type: Feature
 Depends on: 261203-1041 (`reportClientError()`)
 Decisions: EP1–EP6 (`design.md` §1)

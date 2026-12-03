@@ -4,10 +4,10 @@
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] `apps/front/src/components/error-screen.spec.tsx` (NEW) — `// @vitest-environment jsdom`. Requirements: "Error screen", "Error screen report". For "No second entry after a new render", use `rerender()` of Testing Library.
-- [ ] `apps/front/src/app/error.spec.tsx` (NEW) — `// @vitest-environment jsdom`. Requirement: "Page error file".
-- [ ] `apps/front/src/app/global-error.spec.tsx` (NEW) — environment `node`. Requirement: "Root error file".
-- [ ] `apps/front/src/app/not-found.spec.tsx` (NEW) — `// @vitest-environment jsdom`. Requirement: "Not found page".
+- [x] `apps/front/src/components/error-screen.spec.tsx` (NEW) — `// @vitest-environment jsdom`. Requirements: "Error screen", "Error screen report". For "No second entry after a new render", use `rerender()` of Testing Library.
+- [x] `apps/front/src/app/error.spec.tsx` (NEW) — `// @vitest-environment jsdom`. Requirement: "Page error file".
+- [x] `apps/front/src/app/global-error.spec.tsx` (NEW) — environment `node`. Requirement: "Root error file".
+- [x] `apps/front/src/app/not-found.spec.tsx` (NEW) — `// @vitest-environment jsdom`. Requirement: "Not found page".
 
 When `next/link` needs the router of Next.js in a test, mock it with `vi.mock('next/link')` and a plain `<a>`.
 
@@ -36,3 +36,7 @@ pnpm build
 ```bash
 pnpm lint
 ```
+
+## 4. Results
+
+Before the code: the 4 test files did not load, because `error-screen.tsx`, `error.tsx`, `global-error.tsx` and `not-found.tsx` did not exist.
