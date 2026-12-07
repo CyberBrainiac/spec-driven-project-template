@@ -43,4 +43,4 @@ Before the code: the 4 test files did not load, because `error-screen.tsx`, `err
 
 After the code: `pnpm --filter front test` passed (14 files, 88 tests), `pnpm build` and `pnpm lint` passed. `next/link` needed no mock in the tests. Manual check with `next start` and Chromium, with a temporary page that throws in the browser (not committed): the page showed the error screen and wrote `[boundary] TypeError: data.map is not a function on /crash-test`. "Try again" rendered the page again, and "Go to the home page" opened `/`. `/nope` returned `404` with "This page does not exist.".
 
-Security review checklist (`docs/security/guide.md` §13): no route with data, input, dependency, secret or outbound request. The screens show no message or stack of an error (SEC-10.1).
+Security review checklist (`docs/security.md` §13): no route with data, input, dependency, secret or outbound request. The screens show no message or stack of an error (SEC-10.1).

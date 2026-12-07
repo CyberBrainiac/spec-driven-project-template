@@ -41,4 +41,4 @@ Before the code: the 4 test files did not load, because `connection-status.ts` a
 
 After the code: `pnpm --filter front test` passed (20 files, 107 tests), `pnpm build` and `pnpm lint` passed. Manual check with `next start` and Chromium: the home page had no banner. Offline mode showed "You are offline. Some data can be old.", and online mode removed it. A temporary page (not committed) with a query to the stopped back app showed "Cannot reach the server. Try again later." in the banner and in the error block.
 
-Security review checklist (`docs/security/guide.md` §13): no route, input, dependency, secret or outbound request. The server flag is browser state only (CB2).
+Security review checklist (`docs/security.md` §13): no route, input, dependency, secret or outbound request. The server flag is browser state only (CB2).

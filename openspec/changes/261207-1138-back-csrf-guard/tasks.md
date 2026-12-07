@@ -1,0 +1,42 @@
+# Tasks — 261207-1138 Back app: CSRF guards
+
+## 1. Unit tests (step 4)
+
+Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name.
+
+- [ ] `apps/back/test/helpers/cross-site.ts` (NEW) — `crossSite()` (CS5, `design.md` §2).
+- [ ] `apps/back/test/csrf.e2e-spec.ts` (NEW) — requirements "JSON body only", "Cross-site guard".
+
+Run the tests. They must fail for the expected reason: the form body and the text body get `201` or `400` (not `415`), and the cross-site requests get `200` or `201` (not `403`).
+
+## 2. Code (step 5)
+
+- [ ] `packages/shared/src/error-codes.ts`, `packages/shared/src/http-status-messages.ts` — `UNSUPPORTED_MEDIA_TYPE`, `CODE_BY_STATUS[415]` and the message of 415 (CS2).
+- [ ] `apps/back/src/common/csrf/json-body.guard.ts` (NEW) — `JsonBodyGuard` (CS1).
+- [ ] `apps/back/src/common/csrf/cross-site.guard.ts` (NEW) — `CrossSiteGuard` (CS3).
+- [ ] `apps/back/src/app.module.ts` — the guard order of CS4.
+- [ ] `openspec/project.md` §4 — registration steps: the guard order of CS4.
+- [ ] `openspec/README.md` §10 — add **Cross-site request** ("A request that the browser sends from a page of another site. The browser marks it with `Sec-Fetch-Site: cross-site`. (NEW in change `261207-1138`)").
+- [ ] At the archive (README §9): add the requirements to `openspec/specs/access-control/spec.md`.
+
+## 3. Checks
+
+```bash
+pnpm --filter back test:e2e
+```
+
+```bash
+pnpm --filter back test
+```
+
+```bash
+pnpm build
+```
+
+```bash
+pnpm lint
+```
+
+## 4. Results
+
+<Write the results here: the tests that failed before the code and the reason, then the commands that passed after the code. Then the security review checklist (`docs/security.md` §13).>

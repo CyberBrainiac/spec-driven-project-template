@@ -37,4 +37,4 @@ Before the code: the 2 test files did not load, because `error-message.ts` and `
 
 After the code: `pnpm --filter front test` passed (16 files, 95 tests), `pnpm build` and `pnpm lint` passed. No page uses `ErrorBlock` yet, so there is no manual check.
 
-Security review checklist (`docs/security/guide.md` §13): no route, input, dependency, secret or outbound request. The text of a server error and of a bug is a default message (SEC-10.1).
+Security review checklist (`docs/security.md` §13): no route, input, dependency, secret or outbound request. The text of a server error and of a bug is a default message (SEC-10.1).

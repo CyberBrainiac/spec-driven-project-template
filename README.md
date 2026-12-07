@@ -93,7 +93,7 @@ Status flow: `Draft` → `Reviewed` → `Tested` → `Implemented` → `Archived
 | [`docs/backend-error-handling.md`](docs/backend-error-handling.md)   | How the back app handles errors. Done (changes `261124-0853`, `261126-1154` to `261126-1156`).                               |
 | [`docs/api-layer-client.md`](docs/api-layer-client.md)               | The API layer of the front app: fetch client, log, retry, React Query. Implemented (changes `261201-1412` to `261201-1415`). |
 | [`docs/frontend-error-handling.md`](docs/frontend-error-handling.md) | How the front app catches, logs and shows errors, the rules for new features and the decisions for later.                    |
-| [`docs/security/guide.md`](docs/security/guide.md)                   | Security rules for code in this repository. The research is in [`docs/security/research.md`](docs/security/research.md).     |
+| [`docs/security.md`](docs/security.md)                               | The security rules of this repository: what each rule asks, why, and how it is checked. Start here for security.             |
 | [`docs/claude-code-tools-setup.md`](docs/claude-code-tools-setup.md) | The Claude Code tools of this repository.                                                                                    |
 
 ---

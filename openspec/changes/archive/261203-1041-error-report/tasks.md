@@ -44,4 +44,4 @@ Before the code: 4 test files failed. `report-error.spec.ts`, `report-error.serv
 
 After the code: `pnpm --filter front test` passed (10 files, 80 tests), `pnpm build` and `pnpm lint` passed. Manual check with `next start` and Chromium: a throw in a timer wrote `[window.error] TypeError: data.map is not a function on /`, and a promise with no `catch` wrote `[unhandledrejection] Error: Copy failed on /`. The page URL had `?token=abc`, and the entries have no query string.
 
-Security review checklist (`docs/security/guide.md` §13): no route, input, dependency, secret or outbound request. The entries have no query string, headers or form values (SEC-10.6). No empty `catch` (SEC-10.3).
+Security review checklist (`docs/security.md` §13): no route, input, dependency, secret or outbound request. The entries have no query string, headers or form values (SEC-10.6). No empty `catch` (SEC-10.3).

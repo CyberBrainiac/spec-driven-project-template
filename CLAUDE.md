@@ -8,16 +8,16 @@ Job Search Automation Tool keeps people informed about the latest vacancies on j
 
 ## Read these first
 
-| File                              | When                                                                                                                                                                                                       |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `openspec/project.md`             | Before any code work or any spec work. It holds the product, the stack, the repository map, the module anatomy and registration steps, the conventions, the commands and the known issues.                 |
-| `openspec/README.md`              | Before you read, write or implement a change. It holds the workflow, file formats, writing rules, validation checklist and glossary.                                                                       |
-| `openspec/diagrams.md`            | Before you draw a diagram (Mermaid) in a spec, a design or a doc.                                                                                                                                          |
-| `docs/claude-code-tools-setup.md` | For the Claude tools of this repository (TypeScript LSP, ast-grep, jq).                                                                                                                                    |
-| `docs/security/guide.md`          | Before you write or review code that touches input, auth, database access, outbound requests, dependencies, config or logs. It holds the security rules (`SEC-xx.y`), test ideas and the review checklist. |
-| `docs/backend-error-handling.md`  | Before you work on errors or responses in the back app. It explains the implemented error handling (changes `261124-0853`, `261126-1154` to `261126-1156`).                                                |
-| `docs/api-layer-client.md`        | Before you work on how the front app calls the back app. It explains the front API layer (changes `261201-1412` to `261201-1415`).                                                                         |
-| `docs/frontend-error-handling.md` | Before you specify or write error handling in the front app. It holds the catch points, the messages, the rules for new features and the decisions for later (changes `261203-1041` to `261203-1044`).     |
+| File                              | When                                                                                                                                                                                                                                   |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `openspec/project.md`             | Before any code work or any spec work. It holds the product, the stack, the repository map, the module anatomy and registration steps, the conventions, the commands and the known issues.                                             |
+| `openspec/README.md`              | Before you read, write or implement a change. It holds the workflow, file formats, writing rules, validation checklist and glossary.                                                                                                   |
+| `openspec/diagrams.md`            | Before you draw a diagram (Mermaid) in a spec, a design or a doc.                                                                                                                                                                      |
+| `docs/claude-code-tools-setup.md` | For the Claude tools of this repository (TypeScript LSP, ast-grep, jq).                                                                                                                                                                |
+| `docs/security.md`                | Before you write or review code that touches input, auth, database access, outbound requests, dependencies, config or logs. It holds the security rules (`SEC-xx.y`), the reason and the check of each rule, and the review checklist. |
+| `docs/backend-error-handling.md`  | Before you work on errors or responses in the back app. It explains the implemented error handling (changes `261124-0853`, `261126-1154` to `261126-1156`).                                                                            |
+| `docs/api-layer-client.md`        | Before you work on how the front app calls the back app. It explains the front API layer (changes `261201-1412` to `261201-1415`).                                                                                                     |
+| `docs/frontend-error-handling.md` | Before you specify or write error handling in the front app. It holds the catch points, the messages, the rules for new features and the decisions for later (changes `261203-1041` to `261203-1044`).                                 |
 
 Do not duplicate their content in code comments or new docs. Update them when the facts change.
 
