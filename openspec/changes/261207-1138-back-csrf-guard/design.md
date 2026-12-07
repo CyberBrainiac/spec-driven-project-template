@@ -12,6 +12,8 @@ The rules are in [`docs/security.md`](../../../docs/security.md) §1 "CSRF". Thi
 | CS4 | `AppModule` registers the guards in this order: `ThrottlerGuard`, `CrossSiteGuard`, `JsonBodyGuard`, `AuthGuard`, `RolesGuard`.                                                                                                                                                          | The cheap checks run first. A cross-site request gets `403` before the session check, so it tells the other site nothing about the session.                                                      |
 | CS5 | `crossSite(req)` in `apps/back/test/helpers/cross-site.ts` sets `Sec-Fetch-Site: cross-site`, `Sec-Fetch-Mode: cors` and `Origin: https://evil.example` on a supertest request.                                                                                                          | One helper for each cross-site test of a feature module (SEC-00.1).                                                                                                                              |
 
+A native client, for example a mobile app, sends no `Sec-Fetch-Site`, so `CrossSiteGuard` lets it through. It sends JSON with a `Bearer` token, so `JsonBodyGuard` also lets it through. The scenario "Request without fetch metadata passes" checks this case.
+
 The front app and the back app MUST be on one site, for example `app.example.com` and `api.example.com`. `localhost:3001` and `localhost:3000` are one site. When a deploy puts them on two sites, a new change decides how the front app calls the back app (SEC-01.13).
 
 ## 2. Shapes
