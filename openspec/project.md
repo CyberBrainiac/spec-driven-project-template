@@ -205,6 +205,8 @@ pnpm security:check
 pnpm test:scripts
 ```
 
+CI: `.github/workflows/ci.yml` runs the security check, the lint, the tests, the build, `pnpm audit` and `gitleaks` for each push and pull request to `development` and `main`. `strictDepBuilds` stops `pnpm install` when a new package has an install script that `pnpm-workspace.yaml` does not list.
+
 `security:check` runs the static and config checks of `docs/security.md` §11. `pnpm install` takes only package versions that are one day old or more (`minimumReleaseAge`, SEC-06.3).
 
 `test:journey` builds and starts the front app with `CSP_MODE=enforce` and runs the journey tests in Chromium. Run `pnpm --filter front exec playwright install chromium` one time first. `PW_CHROMIUM_PATH` can point to an installed Chromium.

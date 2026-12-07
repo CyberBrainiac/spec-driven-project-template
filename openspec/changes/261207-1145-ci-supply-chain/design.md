@@ -53,6 +53,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # checkout, pnpm, node, install as in `checks`
+      - run: pnpm --filter @repo/shared build
       - run: pnpm --filter front exec playwright install --with-deps chromium
       - run: pnpm --filter front test:journey
   secrets:

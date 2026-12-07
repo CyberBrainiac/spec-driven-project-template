@@ -261,6 +261,50 @@ async function checkConfig(root, files, out) {
     }
   }
 
+  // The CI config checks (openspec change 261207-1145, CI6). They run only when workflows exist.
+  const workflows = files.filter((f) =>
+    /^\.github\/workflows\/[^/]+\.ya?ml$/.test(f),
+  );
+  if (workflows.length > 0) {
+    let audit = false;
+    let secretScan = false;
+    for (const file of workflows) {
+      const lines = (await readText(root, file)).split(/\r?\n/);
+      lines.forEach((line, i) => {
+        // SEC-06.2: CI installs only the locked versions.
+        if (
+          /\bpnpm\s+(install|i)\b/.test(line) &&
+          !line.includes('--frozen-lockfile')
+        ) {
+          error('SEC-06.2', file, i + 1, line.trim());
+        }
+        if (
+          /\bpnpm\s+audit\b.*--audit-level[\s=](high|moderate|low)\b/.test(line)
+        )
+          audit = true;
+        if (/\bgitleaks\b/.test(line) && !/^\s*#/.test(line)) secretScan = true;
+      });
+    }
+    if (!audit)
+      error(
+        'SEC-06.6',
+        '.github/workflows',
+        1,
+        'no workflow runs pnpm audit --audit-level high',
+      );
+    if (!secretScan)
+      error('SEC-07.1', '.github/workflows', 1, 'no workflow runs gitleaks');
+    // SEC-06.4: an unreviewed install script stops pnpm install.
+    if (!/^strictDepBuilds:\s*true\s*$/m.test(workspace ?? '')) {
+      error(
+        'SEC-06.4',
+        'pnpm-workspace.yaml',
+        1,
+        'strictDepBuilds: true is missing',
+      );
+    }
+  }
+
   // SEC-06.8: actions pinned to a commit SHA, and top-level permissions.
   for (const file of files.filter((f) =>
     /^\.github\/workflows\/[^/]+\.ya?ml$/.test(f),

@@ -113,6 +113,8 @@ pnpm install
 
 For the Claude Code tools of this repository, see [`docs/claude-code-tools-setup.md`](docs/claude-code-tools-setup.md).
 
+CI (`.github/workflows/ci.yml`) runs the security check, the lint, the tests, the build, `pnpm audit` and a secret scan on each push and pull request to `development` and `main`.
+
 ---
 
 ## 🏃 Running the Project

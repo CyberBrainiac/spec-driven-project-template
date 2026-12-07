@@ -5,6 +5,9 @@ packages:
 # A new package version must be one day old before pnpm installs it (SEC-06.3) (openspec change 261207-1144, SS7).
 minimumReleaseAge: 1440
 
+# pnpm install fails when a new package has an install script that is in no list below (SEC-06.4) (openspec change 261207-1145, CI6).
+strictDepBuilds: true
+
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver
