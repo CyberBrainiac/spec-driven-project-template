@@ -24,11 +24,17 @@ test.describe("Browser blocks a script without the nonce", () => {
   test("Injected inline script does not run (SEC-05.8) (journey)", async ({
     page,
   }) => {
-    await page.goto("/");
+    // A stored XSS: the server HTML has a script with no nonce. The headers stay (CP8).
+    await page.route("/", async (route) => {
+      const response = await route.fetch();
+      const html = (await response.text()).replace(
+        "</body>",
+        "<script>window.injected = true;</script></body>",
+      );
+      await route.fulfill({ response, body: html });
+    });
 
-    await page
-      .addScriptTag({ content: "window.injected = true;" })
-      .catch(() => {});
+    await page.goto("/");
 
     expect(await page.evaluate(() => window.injected)).toBeUndefined();
     await expect

@@ -285,6 +285,7 @@ Test locations:
 | Back module (`apps/back/src`) | Vitest                                                                                              | Next to the code: `<name>.service.spec.ts`, `<name>.controller.spec.ts` |
 | Back end-to-end (HTTP)        | Vitest + supertest (`vitest.config.e2e.ts`)                                                         | `apps/back/test/<name>.e2e-spec.ts`                                     |
 | Front code (`apps/front/src`) | Vitest, environment `node` (`apps/front/vitest.config.ts`). React code: `jsdom` and Testing Library | Next to the code: `<name>.spec.ts`, `<name>.spec.tsx`                   |
+| Journey (browser)             | Playwright (`apps/front/playwright.config.ts`)                                                      | `apps/front/journey/<name>.journey.ts`                                  |
 
 ## 8. Validation checklist
 
@@ -365,3 +366,5 @@ Add a term here when a change uses it for the first time. Write `(NEW in change 
 | **Outbound request**        | A request that the back app sends to another server, for example a job platform. (NEW in change `261207-1140`)                                                                                                    |
 | **Allowed host**            | A host in `ALLOWED_HOSTS`. The back app sends outbound requests only to it. (NEW in change `261207-1140`)                                                                                                         |
 | **Private address**         | An IP address of a local or internal network, in the ranges of change `261207-1140`. (NEW in change `261207-1140`)                                                                                                |
+| **Nonce**                   | A random value that the front app makes for each page response. The browser runs only the scripts with it. (NEW in change `261207-1142`)                                                                          |
+| **Journey test**            | A test in a real browser with Playwright. (NEW in change `261207-1142`)                                                                                                                                           |

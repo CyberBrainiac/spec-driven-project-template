@@ -11,14 +11,15 @@ Shared data of the examples:
 
 ### Requirement: Strict content security policy
 
-The policy of the front app SHALL allow a script only with the nonce of the response or from a script that has it (`'strict-dynamic'`). Outside development, `script-src` SHALL NOT have `'unsafe-inline'` or `'unsafe-eval'`. The policy SHALL have `object-src 'none'`, `base-uri 'none'` and `frame-ancestors 'none'`. `connect-src` SHALL allow the origin of the back app.
+The policy of the front app SHALL allow a script only with the nonce of the response or from a script that has it (`'strict-dynamic'`). Outside development, `script-src` SHALL NOT have `'unsafe-inline'` or `'unsafe-eval'`. A `<style>` element SHALL need the nonce. Only a `style` attribute SHALL be allowed with no nonce (`style-src-attr 'unsafe-inline'`). The policy SHALL have `object-src 'none'`, `base-uri 'none'` and `frame-ancestors 'none'`. `connect-src` SHALL allow the origin of the back app.
 
 #### Scenario: Production policy is strict (SEC-05.8)
 
 - **WHEN** the test calls `buildCsp()`
 - **THEN** `script-src` is `'self' 'nonce-abc123' 'strict-dynamic'`
 - **AND** the policy has `object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'` and `upgrade-insecure-requests`
-- **AND** the policy does not have `unsafe-inline` or `unsafe-eval`
+- **AND** `script-src` and `style-src` do not have `unsafe-inline` or `unsafe-eval`
+- **AND** `style-src-attr` is `'unsafe-inline'`
 
 #### Scenario: Policy allows the back app (SEC-05.8)
 
@@ -77,7 +78,8 @@ The browser SHALL NOT run an inline script without the nonce on a page of the fr
 
 #### Scenario: Injected inline script does not run (SEC-05.8) (journey)
 
-- **WHEN** the test opens `/` and adds an inline script that sets `window.injected = true`
+- **GIVEN** the HTML of `/` has an injected inline script without the nonce that sets `window.injected = true`
+- **WHEN** the test opens `/`
 - **THEN** `window.injected` is `undefined`
 - **AND** the page gets a `securitypolicyviolation` event
 

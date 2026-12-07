@@ -9,8 +9,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: [...SECURITY_HEADERS] }];
   },
-  cacheComponents: true,
-  partialPrefetching: true,
+  // cacheComponents and partialPrefetching stay off: a static shell has no CSP nonce
+  // (openspec change 261207-1142, CP1).
   turbopack: {
     rules: {
       "*.css": {

@@ -26,8 +26,11 @@ describe("Strict content security policy", () => {
     expect(directive(policy, "base-uri")).toBe("'none'");
     expect(directive(policy, "frame-ancestors")).toBe("'none'");
     expect(directive(policy, "upgrade-insecure-requests")).toBe("");
-    expect(policy).not.toContain("unsafe-inline");
-    expect(policy).not.toContain("unsafe-eval");
+    for (const name of ["script-src", "style-src"]) {
+      expect(directive(policy, name)).not.toContain("unsafe-inline");
+      expect(directive(policy, name)).not.toContain("unsafe-eval");
+    }
+    expect(directive(policy, "style-src-attr")).toBe("'unsafe-inline'");
   });
 
   it("Policy allows the back app (SEC-05.8)", () => {

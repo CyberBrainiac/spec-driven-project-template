@@ -1,9 +1,9 @@
 # 261207-1142 — Front app: strict CSP
 
-Status: Tested
+Status: Implemented
 Type: Feature
 Depends on: 261207-1141 (the security headers of the front app)
-Decisions: CP1–CP8 (`design.md` §1)
+Decisions: CP1–CP9 (`design.md` §1)
 
 ## Description
 
@@ -12,7 +12,7 @@ Today the front app has no CSP. When an XSS bug gets through, the browser runs t
 
 ## What changes
 
-- NEW `buildCsp()` makes the policy of `design.md` §2.1 from a nonce (CP2).
+- NEW `buildCsp()` makes the policy of `design.md` §2.1 from a nonce (CP2). A `style` attribute needs no nonce (CP9).
 - NEW `src/proxy.ts` makes a random nonce for each page request and sends the policy (CP3).
 - The policy starts in report-only mode. `CSP_MODE=enforce` turns on the block (CP4).
 - All pages render on each request: `cacheComponents` and `partialPrefetching` are off, and the root layout waits for the request (CP1).
@@ -35,7 +35,7 @@ Today the front app has no CSP. When an XSS bug gets through, the browser runs t
 - [x] 1. Requirements and scenarios — 4 ADDED requirements with 10 scenarios in `front-security`. Each scenario has WHEN and THEN.
 - [x] 2. Names exist — `layout.tsx`, `next.config.ts`, `logger` of `@/lib/logger` and `NEXT_PUBLIC_API_URL` exist. The new files, the route and the package are marked NEW.
 - [x] 3. No conflict — change `261207-1141` sends the other headers from `next.config.ts`. The requirements have other names.
-- [x] 4. Decisions — CP1–CP8 are each in one or more requirements or tasks.
+- [x] 4. Decisions — CP1–CP9 are each in one or more requirements or tasks.
 - [x] 5. Tests — unit tests check 8 scenarios. 2 scenarios have the `(journey)` mark.
 - [x] 6. Migration — none (no database).
 - [x] 7. Writing rules — no banned word. Sentences have 25 words or fewer. Active voice, present tense. New glossary terms: Nonce, Journey test.

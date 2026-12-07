@@ -22,6 +22,7 @@ The code is a starting skeleton: no feature of the product exists yet.
 | Back end-to-end tests | Vitest 4 + supertest (`vitest.config.e2e.ts`)                                                            |
 | Front data cache      | React Query 5 (`@tanstack/react-query`), devtools in development                                         |
 | Front unit tests      | Vitest 4 (`apps/front/vitest.config.ts`, environment `node`), `jsdom` and Testing Library for React code |
+| Journey tests         | Playwright (`apps/front/playwright.config.ts`), Chromium                                                 |
 | Lint                  | oxlint (back), ESLint 9 with `eslint-config-next` (front)                                                |
 | Format                | Prettier (back: single quotes, trailing commas)                                                          |
 | Shared types          | `@repo/shared` in `packages/shared`, built with `tsc` to `dist/`                                         |
@@ -44,6 +45,10 @@ The code is a starting skeleton: no feature of the product exists yet.
 | `apps/front/src/lib/errors/`               | The error report of the front app: `reportClientError()`, the global listeners ([`docs/frontend-error-handling.md`](/docs/frontend-error-handling.md)) |
 | `apps/front/src/instrumentation-client.ts` | Runs in the browser before React starts: installs the global error listeners                                                                           |
 | `apps/front/src/lib/security-headers.ts`   | The security headers of each response, used by `next.config.ts`                                                                                        |
+| `apps/front/src/proxy.ts`                  | Runs before each page request: makes the CSP nonce and sends the policy                                                                                |
+| `apps/front/src/lib/csp.ts`                | `buildCsp()`: the Content Security Policy of a page response                                                                                           |
+| `apps/front/src/app/api/csp-report/`       | `POST /api/csp-report`: logs the CSP violation reports of the browser                                                                                  |
+| `apps/front/journey/`                      | Journey tests (`*.journey.ts`), run by Playwright                                                                                                      |
 | `apps/front/src/lib/query-client.ts`       | The React Query client and its defaults: `makeQueryClient()`, `getQueryClient()`                                                                       |
 | `apps/front/src/lib/connection-status.ts`  | The connection status of the browser: online, offline, server unreachable                                                                              |
 | `apps/front/src/app/providers.tsx`         | `Providers`: the providers of all pages (React Query)                                                                                                  |
@@ -185,13 +190,20 @@ pnpm --filter back test:e2e
 pnpm --filter front test
 ```
 
+```bash
+pnpm --filter front test:journey
+```
+
+`test:journey` builds and starts the front app with `CSP_MODE=enforce` and runs the journey tests in Chromium. Run `pnpm --filter front exec playwright install chromium` one time first. `PW_CHROMIUM_PATH` can point to an installed Chromium.
+
 ### Environment variables
 
-| Variable              | App   | Default                 | Use                            |
-| --------------------- | ----- | ----------------------- | ------------------------------ |
-| `PORT`                | back  | `3000`                  | The port of the back app.      |
-| `CORS_ORIGIN`         | back  | `http://localhost:3001` | The origin that CORS allows.   |
-| `NEXT_PUBLIC_API_URL` | front | `http://localhost:3000` | The base URL of the API layer. |
+| Variable              | App   | Default                 | Use                                                                                                      |
+| --------------------- | ----- | ----------------------- | -------------------------------------------------------------------------------------------------------- |
+| `PORT`                | back  | `3000`                  | The port of the back app.                                                                                |
+| `CORS_ORIGIN`         | back  | `http://localhost:3001` | The origin that CORS allows.                                                                             |
+| `NEXT_PUBLIC_API_URL` | front | `http://localhost:3000` | The base URL of the API layer.                                                                           |
+| `CSP_MODE`            | front | `report-only`           | `enforce` sends `Content-Security-Policy`. Each other value sends `Content-Security-Policy-Report-Only`. |
 
 The back app checks its variables at startup (`parseEnv()` of `apps/back/src/common/config/env.ts`). Add a new variable to its schema. `apps/back/.env.example` shows the names.
 

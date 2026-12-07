@@ -54,6 +54,7 @@ pnpm --filter back test               # Vitest unit tests (*.spec.ts)
 pnpm --filter back test app.controller    # one spec file (Vitest name filter)
 pnpm --filter back test:e2e           # Vitest + supertest (test/*.e2e-spec.ts)
 pnpm --filter front test              # Vitest unit tests of the front app (*.spec.ts)
+pnpm --filter front test:journey      # Playwright journey tests (journey/*.journey.ts)
 ```
 
 ## Architecture
