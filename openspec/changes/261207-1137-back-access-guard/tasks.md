@@ -4,12 +4,12 @@
 
 Use the data of the deltas. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] `apps/back/test/helpers/test-app.ts` — the option `verifier` replaces `SESSION_VERIFIER` (`design.md` §2.3).
-- [ ] `apps/back/test/helpers/probe.controller.ts` — `@Public()` on the routes of change `261207-1136`, and the 3 new routes of `design.md` §2.3.
-- [ ] `apps/back/test/access-control.e2e-spec.ts` (NEW) — requirements "Deny by default", "Session user", "Role check", "Fail closed". The route list test follows AG7.
-- [ ] `apps/back/src/common/auth/auth.guard.spec.ts` (NEW) — scenario "Broken session check denies access" at unit level: a mock logger gets the `AppError`.
-- [ ] `apps/back/src/common/filters/all-exceptions.filter.spec.ts` — scenario "Filter gives the user ID".
-- [ ] `apps/back/src/common/errors/error-logger.spec.ts` — scenarios "Log line has the user ID", "Log line without a user".
+- [x] `apps/back/test/helpers/test-app.ts` — the option `verifier` replaces `SESSION_VERIFIER` (`design.md` §2.3).
+- [x] `apps/back/test/helpers/probe.controller.ts` — `@Public()` on the routes of change `261207-1136`, and the 3 new routes of `design.md` §2.3.
+- [x] `apps/back/test/access-control.e2e-spec.ts` (NEW) — requirements "Deny by default", "Session user", "Role check", "Fail closed". The route list test follows AG7.
+- [x] `apps/back/src/common/auth/auth.guard.spec.ts` (NEW) — scenario "Broken session check denies access" at unit level: a mock logger gets the `AppError`.
+- [x] `apps/back/src/common/filters/all-exceptions.filter.spec.ts` — scenario "Filter gives the user ID".
+- [x] `apps/back/src/common/errors/error-logger.spec.ts` — scenarios "Log line has the user ID", "Log line without a user".
 
 Run the tests. They must fail for the expected reason: the files of `common/auth/` do not exist, and the log line has no `user=`.
 

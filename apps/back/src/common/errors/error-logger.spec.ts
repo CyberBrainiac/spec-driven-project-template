@@ -183,3 +183,40 @@ describe('Safe logger', () => {
     expect(text).toContain('INTERNAL_SERVER_ERROR');
   });
 });
+
+// Unit tests of change 261207-1137. Names come from
+// openspec/changes/261207-1137-back-access-guard/specs/error-handling/spec.md.
+
+describe('User ID in the error log', () => {
+  it('Log line has the user ID (SEC-10.5)', () => {
+    logError(
+      appError({
+        code: 'FORBIDDEN',
+        status: 403,
+        message: 'Forbidden',
+        type: 'ForbiddenException',
+        userId: 'user-a',
+      }),
+    );
+
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    const [text] = texts(warnSpy);
+    for (const part of ['403', 'FORBIDDEN', '/example', 'user=user-a']) {
+      expect(text).toContain(part);
+    }
+  });
+
+  it('Log line without a user (SEC-10.5)', () => {
+    logError(
+      appError({
+        code: 'UNAUTHORIZED',
+        status: 401,
+        message: 'Unauthorized',
+        type: 'UnauthorizedException',
+      }),
+    );
+
+    const [text] = texts(warnSpy);
+    expect(text).toContain('user=-');
+  });
+});

@@ -1,5 +1,9 @@
 import type { ArgumentsHost } from '@nestjs/common';
-import { BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common';
 import type { HttpAdapterHost } from '@nestjs/core';
 import { ErrorCodes } from '@repo/shared';
 import type { AppError, ErrorResponse } from '@repo/shared';
@@ -23,8 +27,11 @@ let response: MockResponse;
 let filter: AllExceptionsFilter;
 
 /** A mock ArgumentsHost with the request `GET /example?page=2`. */
-function host(type = 'http'): ArgumentsHost {
-  const request = { method: 'GET', originalUrl: '/example?page=2' };
+function host(
+  type = 'http',
+  user?: { id: string; roles: string[] },
+): ArgumentsHost {
+  const request = { method: 'GET', originalUrl: '/example?page=2', user };
   return {
     getType: () => type,
     switchToHttp: () => ({
@@ -265,5 +272,19 @@ describe('Context that is not HTTP', () => {
 
     expect(logged()).toMatchObject({ source: 'ws' });
     expect(reply).not.toHaveBeenCalled();
+  });
+});
+
+// Unit test of change 261207-1137. Names come from
+// openspec/changes/261207-1137-back-access-guard/specs/error-handling/spec.md.
+
+describe('User ID in the error log', () => {
+  it('Filter gives the user ID (SEC-10.5)', () => {
+    filter.catch(
+      new ForbiddenException(),
+      host('http', { id: 'user-a', roles: [] }),
+    );
+
+    expect(logged()).toMatchObject({ status: 403, userId: 'user-a' });
   });
 });
