@@ -4,9 +4,9 @@ import {
   ForbiddenException,
   HttpException,
   NotFoundException,
-  PayloadTooLargeException,
   ServiceUnavailableException,
   UnauthorizedException,
+  UnprocessableEntityException,
 } from '@nestjs/common';
 import { ErrorCodes } from '@repo/shared';
 import { CustomException } from './custom.exception.js';
@@ -108,9 +108,9 @@ describe('Code of an HTTP exception', () => {
   });
 
   it('HTTP exception with a status not in the table', () => {
-    const result = toAppError(new PayloadTooLargeException(), context);
+    const result = toAppError(new UnprocessableEntityException(), context);
 
-    expect(result).toMatchObject({ code: 'BAD_REQUEST', status: 413 });
+    expect(result).toMatchObject({ code: 'BAD_REQUEST', status: 422 });
   });
 
   it('HTTP exception with a known error code', () => {

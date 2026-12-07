@@ -36,6 +36,7 @@ The code is a starting skeleton: no feature of the product exists yet.
 | `apps/back/src/<name>/`                    | Feature modules (NEW when the first module comes): controller, service, module, spec files                                                             |
 | `apps/back/src/common/`                    | Code that all back modules use: errors, filters, interceptors                                                                                          |
 | `apps/back/test/`                          | End-to-end tests (`*.e2e-spec.ts`)                                                                                                                     |
+| `apps/back/test/helpers/`                  | Shared helpers of the `http` tests: `createTestApp()`, `expectSafeError()`, `expectNoSecretKeys()`                                                     |
 | `apps/front/src/app/`                      | App Router: `layout.tsx`, `page.tsx`, `globals.css`, one folder for each route                                                                         |
 | `apps/front/src/lib/api/`                  | The API layer: `api`, `ApiError` ([`docs/api-layer-client.md`](/docs/api-layer-client.md))                                                             |
 | `apps/front/src/lib/errors/`               | The error report of the front app: `reportClientError()`, the global listeners ([`docs/frontend-error-handling.md`](/docs/frontend-error-handling.md)) |
@@ -83,6 +84,7 @@ The back app has no feature module yet. The first change that adds one follows t
 | Module                      | `apps/back/src/app.module.ts` (`imports`)                                                   |
 | Global exception filter     | `apps/back/src/app.module.ts` (`providers`: `APP_FILTER`, `ERROR_HANDLERS`, `ERROR_LOGGER`) |
 | Global response interceptor | `apps/back/src/app.module.ts` (`providers`: `APP_INTERCEPTOR`)                              |
+| Global guard                | `apps/back/src/app.module.ts` (`providers`: `APP_GUARD`), after `ThrottlerGuard`            |
 
 ## 5. Front registration steps
 

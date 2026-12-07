@@ -145,7 +145,7 @@ What a thrown value gives:
 | `new CustomException(ErrorCodes.RESOURCE_NOT_FOUND)`                         | `RESOURCE_NOT_FOUND`    | 404    | `The item was not found.` (default message) |
 | `new ForbiddenException()`                                                   | `FORBIDDEN`             | 403    | `Forbidden` (the NestJS text)               |
 | `new BadRequestException(['name must be a string'])`                         | `VALIDATION_FAILED`     | 400    | default message, the list in `details`      |
-| `new PayloadTooLargeException()` (no code for 413)                           | `BAD_REQUEST`           | 413    | `Payload Too Large`                         |
+| `new UnprocessableEntityException()` (no code for 422)                       | `BAD_REQUEST`           | 422    | `Unprocessable Entity`                      |
 | `new TypeError('Cannot read properties of undefined')`                       | `INTERNAL_SERVER_ERROR` | 500    | the real message                            |
 | `throw 'boom'`                                                               | `INTERNAL_SERVER_ERROR` | 500    | `boom`, the type is `UnknownError`          |
 | `DOMException` with the name `TimeoutError`                                  | `TIMEOUT`               | 504    | the real message                            |

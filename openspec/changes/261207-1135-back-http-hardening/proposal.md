@@ -1,6 +1,6 @@
 # 261207-1135 — Back app: security headers, body limit and rate limit
 
-Status: Tested
+Status: Implemented
 Type: Feature
 Depends on: none
 Decisions: HH1–HH6 (`design.md` §1)
@@ -24,6 +24,7 @@ Today the back app sends `X-Powered-By: Express`, no security headers, and has n
 | Endpoints        | All: new response headers. All: `429` after 100 requests in one minute from one IP address.                                                |
 | Files (back app) | `apps/back/src/configure-app.ts`, `apps/back/src/app.module.ts`, `apps/back/package.json` (NEW dependencies `helmet`, `@nestjs/throttler`) |
 | Files (shared)   | `packages/shared/src/error-codes.ts` (`PAYLOAD_TOO_LARGE`, `CODE_BY_STATUS[413]`)                                                          |
+| Specs            | `error-handling`: the scenario "HTTP exception with a status not in the table" uses `422`, because `413` now has a code (MODIFIED)         |
 | Tests            | NEW `apps/back/test/http-security.e2e-spec.ts`, NEW `apps/back/test/helpers/test-app.ts`, NEW `apps/back/test/helpers/expect-safe.ts`      |
 | Docs             | `openspec/project.md` §3 (row `apps/back/test/helpers/`), §4 registration steps (global guard)                                             |
 | Database         | No change                                                                                                                                  |
@@ -33,7 +34,7 @@ Today the back app sends `X-Powered-By: Express`, no security headers, and has n
 
 - [x] 1. Requirements and scenarios — 3 ADDED requirements with 6 scenarios in `http-security`. Each scenario has WHEN and THEN.
 - [x] 2. Names exist — `configureApp()`, `AppModule`, `ERROR_TABLE`, `CODE_BY_STATUS` and `HTTP_STATUS_MESSAGES[413]` exist. The new files, packages and the code `PAYLOAD_TOO_LARGE` are marked NEW.
-- [x] 3. No conflict — the requirement "Requests from the front app" of `cors` does not change. `helmet()` does not touch the CORS headers.
+- [x] 3. No conflict — the scenario "HTTP exception with a status not in the table" of `error-handling` used `413`. The MODIFIED delta moves it to `422`. The requirement "Requests from the front app" of `cors` does not change. `helmet()` does not touch the CORS headers.
 - [x] 4. Decisions — HH1–HH6 are each in one or more requirements or tasks.
 - [x] 5. Tests — `http` tests check all 6 scenarios. No `(journey)` mark.
 - [x] 6. Migration — none (no database).
