@@ -4,9 +4,10 @@
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name. Use the fake timers of Vitest for the time limit and the rate limit.
 
-- [ ] `apps/back/src/common/outbound/address-check.spec.ts` (NEW) — `isPrivateAddress()` for each range of `design.md` §2.1, and `false` for `93.184.216.34` and `2606:2800:220:1::`. It is part of the scenario "Fetch to a private address is refused".
-- [ ] `apps/back/src/common/outbound/safe-fetch.spec.ts` (NEW) — requirements "Allowed hosts only", "No private address", "Checked redirects", "Time and size limits", "Checked response shape", and the first scenario of "Log and rate limit of outbound requests". Spy on `Logger.prototype.log`.
-- [ ] `apps/back/src/common/outbound/host-limiter.spec.ts` (NEW) — scenario "Requests to one host wait for the limit".
+- [x] `apps/back/src/common/outbound/address-check.spec.ts` (NEW) — `isPrivateAddress()` for each range of `design.md` §2.1, and `false` for `93.184.216.34` and `2606:2800:220:1::`. It is part of the scenario "Fetch to a private address is refused".
+- [x] `apps/back/src/common/outbound/safe-fetch.spec.ts` (NEW) — requirements "Allowed hosts only", "No private address", "Checked redirects", "Time and size limits", "Checked response shape", and the first scenario of "Log and rate limit of outbound requests". Spy on `Logger.prototype.log`.
+- [x] `apps/back/src/common/outbound/test-utils.ts` (NEW) — the fakes `HOSTS`, `fakeLookup()`, `fakeTransport()`, `response()`.
+- [x] `apps/back/src/common/outbound/host-limiter.spec.ts` (NEW) — scenario "Requests to one host wait for the limit".
 
 Run the tests. They must fail for the expected reason: the files of `common/outbound/` do not exist.
 

@@ -6,7 +6,7 @@ Shared data of the examples:
 - `hosts` has one allowed host: `{ host: 'jobs.example', maxConcurrent: 1, minIntervalMs: 1000 }`.
 - The fake `lookup` returns `93.184.216.34` for each host, except where a scenario gives another address.
 - The fake `transport` returns `200` with the body `{"title":"Developer"}`, except where a scenario gives another response.
-- "The call fails with `X`" means: the call rejects with an `OutboundRequestError` with `details.reason: 'X'`.
+- "The call fails with `X`" means: the call rejects with an `OutboundRequestError` with `reason: 'X'`.
 
 ## ADDED Requirements
 
