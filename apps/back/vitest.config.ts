@@ -15,6 +15,8 @@ export default defineConfig({
   },
   test: {
     globals: true,
+    // No __proto__ accessor, as in the app (SEC-03.15) (openspec change 261207-1136, IV3).
+    execArgv: ['--disable-proto=delete'],
     root: './',
     include: ['**/*.spec.ts'],
   },

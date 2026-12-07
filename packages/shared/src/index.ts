@@ -22,3 +22,4 @@ export {
 } from './error-codes.js';
 export type { ErrorCode, ErrorDefinition } from './error-codes.js';
 export { HTTP_STATUS_MESSAGES } from './http-status-messages.js';
+export { findPrototypeKey } from './utils/object.js';

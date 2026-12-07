@@ -70,12 +70,16 @@ The code is a starting skeleton: no feature of the product exists yet.
 
 The back app has no feature module yet. The first change that adds one follows this table. Update this section when a change adds a new kind of part (for example an entity or a DTO).
 
-| Part       | Location                                                                   | Notes                                    |
-| ---------- | -------------------------------------------------------------------------- | ---------------------------------------- |
-| Module     | `apps/back/src/<name>/<name>.module.ts`                                    | Declares the controller and the service. |
-| Controller | `apps/back/src/<name>/<name>.controller.ts`                                | The routes of the module.                |
-| Service    | `apps/back/src/<name>/<name>.service.ts`                                   | The logic. The controller calls it.      |
-| Unit tests | `apps/back/src/<name>/<name>.service.spec.ts`, `<name>.controller.spec.ts` | Next to the code (§7).                   |
+| Part       | Location                                                                   | Notes                                                                                                               |
+| ---------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Module     | `apps/back/src/<name>/<name>.module.ts`                                    | Declares the controller and the service.                                                                            |
+| Controller | `apps/back/src/<name>/<name>.controller.ts`                                | The routes of the module.                                                                                           |
+| Service    | `apps/back/src/<name>/<name>.service.ts`                                   | The logic. The controller calls it.                                                                                 |
+| Unit tests | `apps/back/src/<name>/<name>.service.spec.ts`, `<name>.controller.spec.ts` | Next to the code (§7).                                                                                              |
+| DTO        | `apps/back/src/<name>/dto/<action>-<name>.dto.ts`                          | The fields of a body, a query or route parameters. Each field has a type decorator and a length or range decorator. |
+| Page query | Extend `PageQueryDto` of `apps/back/src/common/dto/`                       | `take` 1–100 (default 20), `skip` 0 or more.                                                                        |
+
+Body to Prisma and raw SQL: follow `261207-1136-back-input-validation/design.md` §3.
 
 ### Registration steps
 
@@ -83,6 +87,7 @@ The back app has no feature module yet. The first change that adds one follows t
 | --------------------------- | ------------------------------------------------------------------------------------------- |
 | Module                      | `apps/back/src/app.module.ts` (`imports`)                                                   |
 | Global exception filter     | `apps/back/src/app.module.ts` (`providers`: `APP_FILTER`, `ERROR_HANDLERS`, `ERROR_LOGGER`) |
+| Global validation pipe      | `apps/back/src/app.module.ts` (`providers`: `APP_PIPE`, `AppValidationPipe`)                |
 | Global response interceptor | `apps/back/src/app.module.ts` (`providers`: `APP_INTERCEPTOR`)                              |
 | Global guard                | `apps/back/src/app.module.ts` (`providers`: `APP_GUARD`), after `ThrottlerGuard`            |
 

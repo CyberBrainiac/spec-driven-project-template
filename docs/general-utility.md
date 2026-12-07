@@ -61,7 +61,9 @@ None yet.
 
 ### 4.4 Arrays and objects
 
-None yet.
+| Function                  | File                                  | What it does                                                                                                      |
+| ------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `findPrototypeKey(value)` | `packages/shared/src/utils/object.ts` | Gives the path of the first own key `__proto__`, `constructor` or `prototype` at any depth (prototype pollution). |
 
 ### 4.5 URLs and HTTP
 
