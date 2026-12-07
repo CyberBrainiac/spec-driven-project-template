@@ -1,6 +1,6 @@
 # 261207-1140 — Back app: outbound requests
 
-Status: Tested
+Status: Implemented
 Type: Feature
 Depends on: 261207-1139 (the package `zod`)
 Decisions: OR1–OR8 (`design.md` §1)
@@ -33,7 +33,7 @@ Today the back app has no outbound requests. The first scraper change needs this
 ## Validation
 
 - [x] 1. Requirements and scenarios — 6 ADDED requirements with 13 scenarios in `outbound-requests`. Each scenario has WHEN and THEN.
-- [x] 2. Names exist — `CustomException`, `ErrorCodes.EXTERNAL_API_ERROR` and the package `zod` (change `261207-1139`) exist. The new files are marked NEW.
+- [x] 2. Names exist — `CustomException`, `ErrorCodes.EXTERNAL_API_ERROR` and the package `zod` (change `261207-1139`) exist. The new files are marked NEW. The reason of a refusal is the field `reason` of `OutboundRequestError`, not `details.reason`, because `details` goes into the error response (OR8).
 - [x] 3. No conflict — a new capability. No other change has outbound requests.
 - [x] 4. Decisions — OR1–OR8 are each in one or more requirements or tasks.
 - [x] 5. Tests — unit tests with a fake address lookup and a fake transport check all 13 scenarios. No `(journey)` mark.
