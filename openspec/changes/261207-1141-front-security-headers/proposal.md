@@ -1,6 +1,6 @@
 # 261207-1141 — Front app: security headers
 
-Status: Draft
+Status: Reviewed
 Type: Feature
 Depends on: none
 Decisions: FH1–FH4 (`design.md` §1)

@@ -1,6 +1,6 @@
 # 261207-1143 — Front app: outside HTML, links and redirects
 
-Status: Draft
+Status: Reviewed
 Type: Feature
 Depends on: none
 Decisions: SC1–SC5 (`design.md` §1)
