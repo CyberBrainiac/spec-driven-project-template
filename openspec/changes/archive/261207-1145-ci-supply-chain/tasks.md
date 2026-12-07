@@ -18,7 +18,7 @@ Run `pnpm test:scripts`. The tests must fail for the expected reason: the 4 chec
 - [x] Push the branch. Check that the 3 jobs pass on GitHub (see the results).
 - [x] `openspec/project.md` §8 — add one line: "CI: `.github/workflows/ci.yml` runs the security check, the lint, the tests, the build, `pnpm audit` and `gitleaks` for each push and pull request to `development` and `main`."
 - [x] `README.md` — one line in the setup part about CI.
-- [ ] Ask the developer to set the branch rules and 2FA (CI7). This is a manual step on GitHub. (Asked; open until the developer sets them.)
+- [x] Ask the developer to set the branch rules and 2FA (CI7). The developer decided: this template repository has no branch rules. Each real app made from it sets them (SEC-06.9).
 - [x] At the archive (README §9): add the requirement to `openspec/specs/security-checks/spec.md`.
 
 ## 3. Checks
