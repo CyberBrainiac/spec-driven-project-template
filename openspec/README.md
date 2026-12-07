@@ -301,6 +301,7 @@ Do this pass at the end of step 2. Write the result in the `Validation` section 
 9. The change ID is unique in `changes/` and `changes/archive/` (section 2). Check it again after a merge of two branches.
 10. Each diagram follows [`diagrams.md`](diagrams.md).
 11. Each new endpoint, Server Action and page with data has the security scenarios of `docs/security.md` (SEC-00.1).
+12. The change uses a helper of `docs/general-utility.md` where one fits. Each new helper has a task that adds its row to that page.
 
 ## 9. Archive procedure
 
