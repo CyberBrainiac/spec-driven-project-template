@@ -4,9 +4,9 @@
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] `apps/back/test/helpers/test-app.ts` (NEW) — `createTestApp()` (HH6, `design.md` §2.3).
-- [ ] `apps/back/test/helpers/expect-safe.ts` (NEW) — `expectNoSecretKeys()`, `expectSafeError()` (HH6).
-- [ ] `apps/back/test/http-security.e2e-spec.ts` (NEW) — requirements "Security headers of the back app", "Body size limit", "Rate limit". Build a new app in `beforeEach`, so each test starts with an empty rate limit.
+- [x] `apps/back/test/helpers/test-app.ts` (NEW) — `createTestApp()` (HH6, `design.md` §2.3).
+- [x] `apps/back/test/helpers/expect-safe.ts` (NEW) — `expectNoSecretKeys()`, `expectSafeError()` (HH6).
+- [x] `apps/back/test/http-security.e2e-spec.ts` (NEW) — requirements "Security headers of the back app", "Body size limit", "Rate limit". Build a new app in `beforeEach`, so each test starts with an empty rate limit.
 
 Run the tests. They must fail for the expected reason: no security headers, the code `BAD_REQUEST` for a large body, no `429`.
 
