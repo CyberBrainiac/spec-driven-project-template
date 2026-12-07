@@ -29,9 +29,11 @@ async function start(user: SessionUser | null): Promise<void> {
   });
 }
 
+let errorSpy: ReturnType<typeof vi.spyOn>;
+
 beforeEach(() => {
   vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
-  vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
+  errorSpy = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
 });
 
 afterEach(async () => {
@@ -152,9 +154,7 @@ describe('Fail closed', () => {
 
     expectSafeError(res, 401);
     expect(res.text).not.toContain('session store down');
-    const errorTexts = vi
-      .mocked(Logger.prototype.error)
-      .mock.calls.map((call) => String(call[0]));
+    const errorTexts = errorSpy.mock.calls.map((call) => String(call[0]));
     expect(errorTexts.some((text) => text.startsWith('500 '))).toBe(true);
   });
 });

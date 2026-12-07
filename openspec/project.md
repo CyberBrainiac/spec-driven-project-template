@@ -34,7 +34,7 @@ The code is a starting skeleton: no feature of the product exists yet.
 | `apps/back/src/main.ts`                    | Bootstrap. Reads `PORT` and logs the URL.                                                                                                              |
 | `apps/back/src/app.module.ts`              | Root module. Imports all feature modules.                                                                                                              |
 | `apps/back/src/<name>/`                    | Feature modules (NEW when the first module comes): controller, service, module, spec files                                                             |
-| `apps/back/src/common/`                    | Code that all back modules use: errors, filters, interceptors                                                                                          |
+| `apps/back/src/common/`                    | Code that all back modules use: errors, filters, interceptors, pipes, DTOs, auth guards                                                                |
 | `apps/back/test/`                          | End-to-end tests (`*.e2e-spec.ts`)                                                                                                                     |
 | `apps/back/test/helpers/`                  | Shared helpers of the `http` tests: `createTestApp()`, `expectSafeError()`, `expectNoSecretKeys()`                                                     |
 | `apps/front/src/app/`                      | App Router: `layout.tsx`, `page.tsx`, `globals.css`, one folder for each route                                                                         |
@@ -83,13 +83,18 @@ Body to Prisma and raw SQL: follow `261207-1136-back-input-validation/design.md`
 
 ### Registration steps
 
-| New item                    | Register it in                                                                              |
-| --------------------------- | ------------------------------------------------------------------------------------------- |
-| Module                      | `apps/back/src/app.module.ts` (`imports`)                                                   |
-| Global exception filter     | `apps/back/src/app.module.ts` (`providers`: `APP_FILTER`, `ERROR_HANDLERS`, `ERROR_LOGGER`) |
-| Global validation pipe      | `apps/back/src/app.module.ts` (`providers`: `APP_PIPE`, `AppValidationPipe`)                |
-| Global response interceptor | `apps/back/src/app.module.ts` (`providers`: `APP_INTERCEPTOR`)                              |
-| Global guard                | `apps/back/src/app.module.ts` (`providers`: `APP_GUARD`), after `ThrottlerGuard`            |
+| New item                    | Register it in                                                                                                  |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Module                      | `apps/back/src/app.module.ts` (`imports`)                                                                       |
+| Global exception filter     | `apps/back/src/app.module.ts` (`providers`: `APP_FILTER`, `ERROR_HANDLERS`, `ERROR_LOGGER`)                     |
+| Global validation pipe      | `apps/back/src/app.module.ts` (`providers`: `APP_PIPE`, `AppValidationPipe`)                                    |
+| Global response interceptor | `apps/back/src/app.module.ts` (`providers`: `APP_INTERCEPTOR`)                                                  |
+| Global guard                | `apps/back/src/app.module.ts` (`providers`: `APP_GUARD`), after `ThrottlerGuard`, `AuthGuard` and `RolesGuard`  |
+| Public route                | `@Public()` of `apps/back/src/common/auth/` on the handler, with a reason in the spec                           |
+| Admin route                 | `@Roles('admin')` on the handler                                                                                |
+| Session verifier            | `apps/back/src/app.module.ts` (`providers`: `SESSION_VERIFIER`). The login change replaces `NoSessionVerifier`. |
+
+Owner filter and security scenarios: follow `261207-1137-back-access-guard/design.md` §3.
 
 ## 5. Front registration steps
 

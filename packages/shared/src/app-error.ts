@@ -41,6 +41,8 @@ export interface AppError {
   /** The stack of the thrown error. */
   stack?: string;
   cause?: ErrorCause;
+  /** The ID of the session user of the request, for the security event log (openspec change 261207-1137, AG8). */
+  userId?: string;
   /** The inner errors of a wrapper error, at most 10. */
   inner?: AppError[];
 }

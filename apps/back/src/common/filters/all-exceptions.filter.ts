@@ -3,7 +3,8 @@ import type { ArgumentsHost, ExceptionFilter } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { ERROR_TABLE } from '@repo/shared';
 import type { AppError, ErrorResponse, ErrorSource } from '@repo/shared';
-import type { Request, Response } from 'express';
+import type { Response } from 'express';
+import type { RequestWithUser } from '../auth/session-user.js';
 import { isDevelopment } from '../environment.js';
 import type { ErrorHandler } from '../errors/error-handler.js';
 import type { ErrorLogger } from '../errors/error-logger.js';
@@ -19,7 +20,7 @@ function sourceOf(type: string): ErrorSource {
 }
 
 /** The path without the query string: '/a?token=1' -> '/a'. */
-function pathOf(request: Request): string {
+function pathOf(request: RequestWithUser): string {
   return (request.originalUrl ?? request.url ?? '').split('?')[0] ?? '';
 }
 
@@ -44,7 +45,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     }
 
     const http = host.switchToHttp();
-    const request = http.getRequest<Request>();
+    const request = http.getRequest<RequestWithUser>();
     const response = http.getResponse<Response>();
     const path = pathOf(request);
     const appError = toAppError(
@@ -52,6 +53,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
       { source: 'http', location: path },
       this.handlers,
     );
+    // The security event log has the user (SEC-10.5) (openspec change 261207-1137, AG8).
+    if (request.user) appError.userId = request.user.id;
     this.safeLog(appError);
 
     if (response.headersSent) {

@@ -229,11 +229,12 @@ flowchart TD
 | status 400 to 499, source `http`                                                 | `warn`  |
 
 ```text
-WARN  404 RESOURCE_NOT_FOUND http /vacancies/42 "Vacancy 42 not found"
-ERROR 500 INTERNAL_SERVER_ERROR http /vacancies/42 "Cannot read properties of undefined (reading 'id')" type=TypeError stack="TypeError: ...\n    at ..."
-ERROR 502 EXTERNAL_API_ERROR http /vacancies "The job aggregator failed" type=CustomException stack="..." cause="Error: connect ECONNREFUSED 10.0.0.5:443"
+WARN  404 RESOURCE_NOT_FOUND http /vacancies/42 user=user-a "Vacancy 42 not found"
+ERROR 500 INTERNAL_SERVER_ERROR http /vacancies/42 user=user-a "Cannot read properties of undefined (reading 'id')" type=TypeError stack="TypeError: ...\n    at ..."
+ERROR 502 EXTERNAL_API_ERROR http /vacancies user=- "The job aggregator failed" type=CustomException stack="..." cause="Error: connect ECONNREFUSED 10.0.0.5:443"
 ```
 
+- `user=` is the ID of the session user, or `-` with no session. The filter sets it from `request.user`, so the `warn` lines of `401`, `403` and `429` are a security event log (change `261207-1137`, SEC-10.5).
 - Outside development, one error is one line. The logger changes each line break in a text to the 2 characters `\n`, so a user value cannot make a fake log line.
 - In development, the stack goes on extra lines, so you can read it.
 - A wrapper error gives one more line for each inner error.
