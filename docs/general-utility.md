@@ -49,7 +49,9 @@ Keep the rows of a topic in alphabetical order. Add a topic only when no topic f
 
 ### 4.1 Strings
 
-None yet.
+| Function             | File                                               | What it does                                                                                                      |
+| -------------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `sanitizeHtml(html)` | `apps/front/src/lib/safe-content/sanitize-html.ts` | Keeps only text structure and web links of outside HTML (XSS, DOMPurify). Render the result only with `SafeHtml`. |
 
 ### 4.2 Numbers
 
@@ -67,9 +69,11 @@ None yet.
 
 ### 4.5 URLs and HTTP
 
-| Function                      | File                              | What it does                                                                                       |
-| ----------------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `parseRetryAfter(value, now)` | `apps/front/src/lib/api/retry.ts` | Changes a `Retry-After` header (seconds or an HTTP date) to ms. Gives `undefined` for a bad value. |
+| Function                      | File                               | What it does                                                                                                             |
+| ----------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `parseRetryAfter(value, now)` | `apps/front/src/lib/api/retry.ts`  | Changes a `Retry-After` header (seconds or an HTTP date) to ms. Gives `undefined` for a bad value.                       |
+| `safeHttpUrl(value)`          | `packages/shared/src/utils/url.ts` | Gives the URL when it is an absolute `https:` or `http:` URL, else `null` (link from outside data, `javascript:` links). |
+| `safeRedirectPath(value)`     | `packages/shared/src/utils/url.ts` | Gives the value when it is a path of this app, else `'/'` (open redirect, `returnTo`, `next`).                           |
 
 ### 4.6 Type guards
 
