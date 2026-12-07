@@ -4,13 +4,13 @@
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] `apps/front/package.json` — add `@playwright/test` to `devDependencies` (SEC-06.1: check the name on npmjs.com) and the script `"test:journey": "playwright test"`. Run `pnpm install`.
-- [ ] `apps/front/playwright.config.ts` (NEW) — `testDir: 'journey'`, `testMatch: '*.journey.ts'`, `webServer` of CP7, Chromium only.
-- [ ] `apps/front/vitest.config.ts` — no change: it includes only `src/`, so Vitest does not run the journey tests.
-- [ ] `apps/front/src/lib/csp.spec.ts` (NEW) — requirement "Strict content security policy".
-- [ ] `apps/front/src/proxy.spec.ts` (NEW) — requirement "Nonce of each response". Change `CSP_MODE` with `vi.stubEnv()`.
-- [ ] `apps/front/src/app/api/csp-report/route.spec.ts` (NEW) — requirement "CSP violation log". Spy on `logger.warn`.
-- [ ] `apps/front/journey/csp.journey.ts` (NEW) — requirement "Browser blocks a script without the nonce" (CP8). Listen for `securitypolicyviolation` with `page.addInitScript()` before the page loads.
+- [x] `apps/front/package.json` — add `@playwright/test` to `devDependencies` (SEC-06.1: check the name on npmjs.com) and the script `"test:journey": "playwright test"`. Run `pnpm install`.
+- [x] `apps/front/playwright.config.ts` (NEW) — `testDir: 'journey'`, `testMatch: '*.journey.ts'`, `webServer` of CP7, Chromium only. `PW_CHROMIUM_PATH` can give an installed Chromium. `.gitignore` skips `test-results/` and `playwright-report/`.
+- [x] `apps/front/vitest.config.ts` — no change: it includes only `src/`, so Vitest does not run the journey tests.
+- [x] `apps/front/src/lib/csp.spec.ts` (NEW) — requirement "Strict content security policy".
+- [x] `apps/front/src/proxy.spec.ts` (NEW) — requirement "Nonce of each response". Change `CSP_MODE` with `vi.stubEnv()`.
+- [x] `apps/front/src/app/api/csp-report/route.spec.ts` (NEW) — requirement "CSP violation log". Spy on `logger.warn`.
+- [x] `apps/front/journey/csp.journey.ts` (NEW) — requirement "Browser blocks a script without the nonce" (CP8). Listen for `securitypolicyviolation` with `page.addInitScript()` before the page loads.
 
 Run the tests. They must fail for the expected reason: `csp.ts`, `proxy.ts` and the route do not exist. The journey test fails: the inline script runs.
 

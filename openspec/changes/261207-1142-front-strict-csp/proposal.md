@@ -1,6 +1,6 @@
 # 261207-1142 — Front app: strict CSP
 
-Status: Reviewed
+Status: Tested
 Type: Feature
 Depends on: 261207-1141 (the security headers of the front app)
 Decisions: CP1–CP8 (`design.md` §1)
