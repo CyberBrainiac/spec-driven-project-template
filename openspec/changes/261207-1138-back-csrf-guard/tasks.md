@@ -4,8 +4,8 @@
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] `apps/back/test/helpers/cross-site.ts` (NEW) — `crossSite()` (CS5, `design.md` §2).
-- [ ] `apps/back/test/csrf.e2e-spec.ts` (NEW) — requirements "JSON body only", "Cross-site guard".
+- [x] `apps/back/test/helpers/cross-site.ts` (NEW) — `crossSite()` (CS5, `design.md` §2).
+- [x] `apps/back/test/csrf.e2e-spec.ts` (NEW) — requirements "JSON body only", "Cross-site guard".
 
 Run the tests. They must fail for the expected reason: the form body and the text body get `201` or `400` (not `415`), and the cross-site requests get `200` or `201` (not `403`).
 
