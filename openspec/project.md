@@ -35,6 +35,7 @@ The code is a starting skeleton: no feature of the product exists yet.
 | `apps/back/src/app.module.ts`              | Root module. Imports all feature modules.                                                                                                              |
 | `apps/back/src/<name>/`                    | Feature modules (NEW when the first module comes): controller, service, module, spec files                                                             |
 | `apps/back/src/common/`                    | Code that all back modules use: errors, filters, interceptors, pipes, DTOs, auth guards                                                                |
+| `apps/back/src/common/config/`             | The env variables of the back app: `parseEnv()`                                                                                                        |
 | `apps/back/test/`                          | End-to-end tests (`*.e2e-spec.ts`)                                                                                                                     |
 | `apps/back/test/helpers/`                  | Shared helpers of the `http` tests: `createTestApp()`, `expectSafeError()`, `expectNoSecretKeys()`                                                     |
 | `apps/front/src/app/`                      | App Router: `layout.tsx`, `page.tsx`, `globals.css`, one folder for each route                                                                         |
@@ -188,6 +189,8 @@ pnpm --filter front test
 | `PORT`                | back  | `3000`                  | The port of the back app.      |
 | `CORS_ORIGIN`         | back  | `http://localhost:3001` | The origin that CORS allows.   |
 | `NEXT_PUBLIC_API_URL` | front | `http://localhost:3000` | The base URL of the API layer. |
+
+The back app checks its variables at startup (`parseEnv()` of `apps/back/src/common/config/env.ts`). Add a new variable to its schema. `apps/back/.env.example` shows the names.
 
 The front app reads `apps/front/.env.local`. `apps/front/.env.example` shows the names.
 
