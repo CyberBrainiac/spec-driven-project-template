@@ -93,17 +93,17 @@ These OpenSpec changes apply the rules that need code now. The rules of the area
 | --------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------ |
 | `261124-0853`, `261126-1154` (archived) | Back app: error handling and error responses         | SEC-03.10, SEC-05.5, SEC-10.1                                |
 | `261201-1412` (archived)                | Back app: CORS and `configureApp()`                  | SEC-00.6, SEC-05.2                                           |
-| `261207-1135`                           | Back app: security headers, body limit, rate limit   | SEC-05.1, SEC-05.9, SEC-07.8, SEC-09.1, SEC-09.3, §12        |
-| `261207-1136`                           | Back app: input validation and pagination            | SEC-02.1, SEC-02.2, SEC-03.3, SEC-03.12, SEC-03.15, SEC-09.2 |
-| `261207-1137`                           | Back app: deny by default, roles, security event log | SEC-01.3 to SEC-01.5, SEC-10.2, SEC-10.5                     |
-| `261207-1138`                           | Back app: CSRF guards                                | SEC-01.11, SEC-01.12                                         |
-| `261207-1139`                           | Back app: env variables check at startup             | SEC-07.1, SEC-07.3                                           |
-| `261207-1140`                           | Back app: outbound requests                          | SEC-08.1 to SEC-08.5, SEC-08.8, SEC-09.5                     |
-| `261207-1141`                           | Front app: security headers                          | SEC-05.3, SEC-05.9, SEC-07.8                                 |
-| `261207-1142`                           | Front app: strict CSP                                | SEC-05.8, SEC-10.8                                           |
-| `261207-1143`                           | Front app: outside HTML, links and redirects         | SEC-03.4 to SEC-03.7, SEC-08.6                               |
-| `261207-1144`                           | Static and config checks                             | §11, SEC-06.3                                                |
-| `261207-1145`                           | CI and supply chain                                  | SEC-06.2, SEC-06.4, SEC-06.6, SEC-06.8, SEC-06.9, SEC-07.1   |
+| `261207-1135` (archived)                | Back app: security headers, body limit, rate limit   | SEC-05.1, SEC-05.9, SEC-07.8, SEC-09.1, SEC-09.3, §12        |
+| `261207-1136` (archived)                | Back app: input validation and pagination            | SEC-02.1, SEC-02.2, SEC-03.3, SEC-03.12, SEC-03.15, SEC-09.2 |
+| `261207-1137` (archived)                | Back app: deny by default, roles, security event log | SEC-01.3 to SEC-01.5, SEC-10.2, SEC-10.5                     |
+| `261207-1138` (archived)                | Back app: CSRF guards                                | SEC-01.11, SEC-01.12                                         |
+| `261207-1139` (archived)                | Back app: env variables check at startup             | SEC-07.1, SEC-07.3                                           |
+| `261207-1140` (archived)                | Back app: outbound requests                          | SEC-08.1 to SEC-08.5, SEC-08.8, SEC-09.5                     |
+| `261207-1141` (archived)                | Front app: security headers                          | SEC-05.3, SEC-05.9, SEC-07.8                                 |
+| `261207-1142` (archived)                | Front app: strict CSP                                | SEC-05.8, SEC-10.8                                           |
+| `261207-1143` (archived)                | Front app: outside HTML, links and redirects         | SEC-03.4 to SEC-03.7, SEC-08.6                               |
+| `261207-1144` (archived)                | Static and config checks                             | §11, SEC-06.3                                                |
+| `261207-1145` (archived)                | CI and supply chain                                  | SEC-06.2, SEC-06.4, SEC-06.6, SEC-06.8, SEC-06.9, SEC-07.1   |
 
 ---
 

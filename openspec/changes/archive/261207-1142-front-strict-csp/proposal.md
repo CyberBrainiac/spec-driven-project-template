@@ -1,6 +1,6 @@
 # 261207-1142 — Front app: strict CSP
 
-Status: Implemented
+Status: Archived
 Type: Feature
 Depends on: 261207-1141 (the security headers of the front app)
 Decisions: CP1–CP9 (`design.md` §1)

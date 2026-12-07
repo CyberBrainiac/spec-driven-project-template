@@ -1,6 +1,6 @@
 # 261207-1143 — Front app: outside HTML, links and redirects
 
-Status: Implemented
+Status: Archived
 Type: Feature
 Depends on: none
 Decisions: SC1–SC6 (`design.md` §1)

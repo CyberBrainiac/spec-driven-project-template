@@ -1,6 +1,6 @@
 # 261207-1144 — Static and config security checks
 
-Status: Implemented
+Status: Archived
 Type: Feature
 Depends on: 261207-1136 (the `--disable-proto=delete` scripts that a config check reads)
 Decisions: SS1–SS7 (`design.md` §1)

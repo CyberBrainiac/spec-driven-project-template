@@ -1,6 +1,6 @@
 # 261207-1140 — Back app: outbound requests
 
-Status: Implemented
+Status: Archived
 Type: Feature
 Depends on: 261207-1139 (the package `zod`)
 Decisions: OR1–OR8 (`design.md` §1)

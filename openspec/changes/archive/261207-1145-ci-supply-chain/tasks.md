@@ -43,4 +43,6 @@ After the code: `pnpm test:scripts` passed (14 tests). `pnpm security:check` giv
 
 `pnpm audit --audit-level high` failed first: `cross-spawn` 7.0.x (through `eslint`, 1 critical, 2 high) and `minimatch` 11.0.5 (through `@nestjs/cli` and `@typescript-eslint`, 1 high). `@nestjs/cli` went to 12.0.15, and `pnpm update --depth Infinity cross-spawn minimatch` updated the lockfile. Now 1 low hole is left (`minimatch` 11.0.9 in `@nestjs/cli`, dev only). After the update, all back, front, script and journey tests, `pnpm build` and `pnpm lint` passed. The journey job builds `@repo/shared` first, because the front build reads its `dist/`.
 
+First CI run on `development` (commit `2df4a0a`): the jobs `checks`, `journey` and `secrets` passed, https://github.com/CyberBrainiac/spec-driven-project-template/actions/runs/47816866158.
+
 Security review checklist (`docs/security.md` §13): no route, input or secret. The workflow token is read-only. Each action has a commit SHA, and the `gitleaks` download has a fixed hash (SEC-06.8, SEC-07.1).

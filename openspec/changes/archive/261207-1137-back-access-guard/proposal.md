@@ -1,6 +1,6 @@
 # 261207-1137 — Back app: deny by default, roles and security event log
 
-Status: Implemented
+Status: Archived
 Type: Feature
 Depends on: 261207-1135 (the first global guard, `createTestApp()`), 261207-1136 (`ProbeController`)
 Decisions: AG1–AG8 (`design.md` §1)

@@ -1,6 +1,6 @@
 # 261207-1145 — CI and supply chain
 
-Status: Tested
+Status: Archived
 Type: Feature
 Depends on: 261207-1144 (`pnpm security:check` and its config checks), 261207-1142 (the journey runner)
 Decisions: CI1–CI7 (`design.md` §1)

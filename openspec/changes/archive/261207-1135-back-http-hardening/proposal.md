@@ -1,6 +1,6 @@
 # 261207-1135 — Back app: security headers, body limit and rate limit
 
-Status: Implemented
+Status: Archived
 Type: Feature
 Depends on: none
 Decisions: HH1–HH6 (`design.md` §1)

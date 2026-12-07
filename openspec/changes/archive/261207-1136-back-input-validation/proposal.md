@@ -1,6 +1,6 @@
 # 261207-1136 — Back app: input validation and pagination
 
-Status: Implemented
+Status: Archived
 Type: Feature
 Depends on: 261207-1135 (the test helper `createTestApp()`)
 Decisions: IV1–IV7 (`design.md` §1)
