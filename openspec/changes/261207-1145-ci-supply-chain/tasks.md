@@ -4,9 +4,9 @@
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] `scripts/security-check.test.mjs` — requirement "CI config checks".
+- [x] `scripts/security-check.test.mjs` — requirement "CI config checks".
 
-Run `node --test scripts/`. The tests must fail for the expected reason: the 4 checks do not exist, and the repository has no `ci.yml`.
+Run `pnpm test:scripts`. The tests must fail for the expected reason: the 4 checks do not exist, and the repository has no `ci.yml`.
 
 ## 2. Code (step 5)
 

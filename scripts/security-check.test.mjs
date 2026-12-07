@@ -309,3 +309,84 @@ describe('Check command', () => {
     );
   });
 });
+
+// Tests of change 261207-1145. Names come from
+// openspec/changes/261207-1145-ci-supply-chain/specs/security-checks/spec.md.
+
+const GOOD_CI = [
+  'on: push',
+  'permissions:',
+  '  contents: read',
+  'jobs:',
+  '  a:',
+  '    runs-on: ubuntu-latest',
+  '    steps:',
+  '      - run: pnpm install --frozen-lockfile',
+  '      - run: pnpm audit --audit-level high',
+  '      - run: ./gitleaks git --redact --exit-code 1',
+  '',
+].join('\n');
+const GOOD_WORKSPACE = 'minimumReleaseAge: 1440\nstrictDepBuilds: true\n';
+
+/** The errors of `runChecks()` for a folder with this CI file and workspace file. */
+async function ciErrors(ci, workspace = GOOD_WORKSPACE) {
+  const root = await folderWith({
+    '.github/workflows/ci.yml': ci,
+    'pnpm-workspace.yaml': workspace,
+  });
+  return (await runChecks(root)).errors;
+}
+
+describe('CI config checks', () => {
+  it('Install without the lockfile is an error (SEC-06.2)', async () => {
+    const ci = GOOD_CI.replace(
+      'pnpm install --frozen-lockfile',
+      'pnpm install',
+    );
+
+    const errors = (await ciErrors(ci)).filter((f) => f.rule === 'SEC-06.2');
+
+    assert.equal(errors.length, 1);
+    assert.equal(errors[0].line, 8);
+  });
+
+  it('Missing audit is an error (SEC-06.6)', async () => {
+    const ci = GOOD_CI.replace(
+      '      - run: pnpm audit --audit-level high\n',
+      '',
+    );
+
+    const errors = await ciErrors(ci);
+
+    assert.ok(errors.some((f) => f.rule === 'SEC-06.6'));
+  });
+
+  it('Missing secret scan is an error (SEC-07.1)', async () => {
+    const ci = GOOD_CI.replace(
+      '      - run: ./gitleaks git --redact --exit-code 1\n',
+      '',
+    );
+
+    const errors = await ciErrors(ci);
+
+    assert.ok(errors.some((f) => f.rule === 'SEC-07.1'));
+  });
+
+  it('Unreviewed install scripts are an error (SEC-06.4)', async () => {
+    const errors = await ciErrors(GOOD_CI, 'minimumReleaseAge: 1440\n');
+
+    assert.ok(errors.some((f) => f.rule === 'SEC-06.4'));
+  });
+
+  it('CI workflow of the repository passes (SEC-06.8)', async () => {
+    await readFile(join(REPO, '.github/workflows/ci.yml'), 'utf8');
+
+    const { errors } = await runChecks(REPO);
+
+    const rules = ['SEC-06.2', 'SEC-06.4', 'SEC-06.6', 'SEC-06.8', 'SEC-07.1'];
+    assert.deepEqual(
+      errors.filter((f) => rules.includes(f.rule)),
+      [],
+    );
+  });
+});

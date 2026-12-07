@@ -73,7 +73,12 @@ const CODE_CHECKS = [
     /dangerouslySetInnerHTML/g,
     'error',
   ],
-  ['SEC-03.8', scopes.apps, /child_process|(?<!\.)\bexec\(|(?<!\.)\bexecSync\(/g, 'review'],
+  [
+    'SEC-03.8',
+    scopes.apps,
+    /child_process|(?<!\.)\bexec\(|(?<!\.)\bexecSync\(/g,
+    'review',
+  ],
   ['SEC-03.9', scopes.apps, /\beval\(|new Function\(/g, 'error'],
   ['SEC-03.12', scopes.apps, /__proto__(?!\s*:\s*null)/g, 'review'],
   [
