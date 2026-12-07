@@ -43,6 +43,7 @@ The code is a starting skeleton: no feature of the product exists yet.
 | `apps/front/src/lib/api/`                  | The API layer: `api`, `ApiError` ([`docs/api-layer-client.md`](/docs/api-layer-client.md))                                                             |
 | `apps/front/src/lib/errors/`               | The error report of the front app: `reportClientError()`, the global listeners ([`docs/frontend-error-handling.md`](/docs/frontend-error-handling.md)) |
 | `apps/front/src/instrumentation-client.ts` | Runs in the browser before React starts: installs the global error listeners                                                                           |
+| `apps/front/src/lib/security-headers.ts`   | The security headers of each response, used by `next.config.ts`                                                                                        |
 | `apps/front/src/lib/query-client.ts`       | The React Query client and its defaults: `makeQueryClient()`, `getQueryClient()`                                                                       |
 | `apps/front/src/lib/connection-status.ts`  | The connection status of the browser: online, offline, server unreachable                                                                              |
 | `apps/front/src/app/providers.tsx`         | `Providers`: the providers of all pages (React Query)                                                                                                  |

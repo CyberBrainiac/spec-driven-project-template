@@ -1,7 +1,14 @@
 import type { NextConfig } from "next";
+import { SECURITY_HEADERS } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // No X-Powered-By header (SEC-05.3) (openspec change 261207-1141, FH3).
+  poweredByHeader: false,
+  // The security headers of each page, file and Route Handler (FH3).
+  // images.remotePatterns stays unset until a change shows a remote image (FH4, SEC-08.7).
+  async headers() {
+    return [{ source: "/:path*", headers: [...SECURITY_HEADERS] }];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
