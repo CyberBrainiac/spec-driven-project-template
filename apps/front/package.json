@@ -14,6 +14,7 @@
     "@repo/shared": "workspace:*",
     "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-query-devtools": "^5.108.4",
+    "isomorphic-dompurify": "^4.10.0",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"
