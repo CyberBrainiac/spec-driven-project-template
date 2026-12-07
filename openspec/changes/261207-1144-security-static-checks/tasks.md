@@ -4,9 +4,9 @@
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name. Use `describe` and `it` of `node:test`, and `node:assert/strict`.
 
-- [ ] `scripts/security-check.test.mjs` (NEW) — requirements "Security checks of the code", "Ignore comment", "Check command". Keep the rows of the check table as one array in the test, with the bad and the good example of each row. Make the temporary folders with `fs.mkdtemp()` in `os.tmpdir()`. Run the CLI with `child_process.execFile(process.execPath, [script], { cwd })`.
+- [x] `scripts/security-check.test.mjs` (NEW) — requirements "Security checks of the code", "Ignore comment", "Check command". Keep the rows of the check table as one array in the test, with the bad and the good example of each row. Make the temporary folders with `fs.mkdtemp()` in `os.tmpdir()`. Run the CLI with `child_process.execFile(process.execPath, [script], { cwd })`.
 
-Run `node --test scripts/`. The tests must fail for the expected reason: `security-check.mjs` does not exist.
+Run `node --test "scripts/*.test.mjs"`. The tests must fail for the expected reason: `security-check.mjs` does not exist.
 
 ## 2. Code (step 5)
 

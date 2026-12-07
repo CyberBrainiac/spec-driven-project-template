@@ -1,0 +1,311 @@
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { after, describe, it } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { runChecks } from './security-check.mjs';
+
+// Tests of change 261207-1144. Names come from
+// openspec/changes/261207-1144-security-static-checks/specs/security-checks/spec.md.
+
+const SCRIPT = fileURLToPath(new URL('./security-check.mjs', import.meta.url));
+const REPO = dirname(dirname(SCRIPT));
+
+/** The check table of design.md §2.1: rule, file in the scope, result, bad and good example. */
+const ROWS = [
+  [
+    'SEC-00.5',
+    'apps/back/src/main.ts',
+    'error',
+    'app.useGlobalPipes(new ValidationPipe());',
+    'configureApp(app);',
+  ],
+  ['SEC-01.3', 'apps/back/src/a.ts', 'review', '@Public()', '@Get()'],
+  [
+    'SEC-01.14',
+    'apps/front/next.config.ts',
+    'review',
+    "serverActions: { allowedOrigins: ['a.example'] }",
+    'poweredByHeader: false',
+  ],
+  [
+    'SEC-02.2',
+    'apps/back/src/a.ts',
+    'error',
+    'create(@Body() body: any)',
+    'create(@Body() dto: CreateContactDto)',
+  ],
+  [
+    'SEC-02.3',
+    'apps/back/src/a.ts',
+    'error',
+    'create({ data: body })',
+    'create({ data: { name: dto.name } })',
+  ],
+  [
+    'SEC-03.2',
+    'apps/back/src/a.ts',
+    'review',
+    'prisma.$queryRawUnsafe(sql)',
+    'prisma.$queryRaw`SELECT 1`',
+  ],
+  [
+    'SEC-03.5',
+    'apps/front/src/a.tsx',
+    'error',
+    '<div dangerouslySetInnerHTML={{ __html: x }} />',
+    '<SafeHtml html={x} />',
+  ],
+  [
+    'SEC-03.8',
+    'apps/back/src/a.ts',
+    'review',
+    "import { exec } from 'node:child_process';",
+    'const a = 1;',
+  ],
+  ['SEC-03.9', 'apps/back/src/a.ts', 'error', 'eval(code)', 'JSON.parse(text)'],
+  [
+    'SEC-03.12',
+    'apps/back/src/a.ts',
+    'review',
+    'obj.__proto__ = x',
+    'const t = { __proto__: null };',
+  ],
+  [
+    'SEC-03.14',
+    'apps/back/src/a.ts',
+    'review',
+    'for (const k in obj) {}',
+    'for (const k of Object.keys(obj)) {}',
+  ],
+  [
+    'SEC-04.6',
+    'apps/front/src/a.ts',
+    'error',
+    "localStorage.setItem('accessToken', t)",
+    "localStorage.setItem('theme', t)",
+  ],
+  [
+    'SEC-05.2',
+    'apps/back/src/a.ts',
+    'error',
+    "enableCors({ origin: '*' })",
+    'enableCors({ origin: [env.CORS_ORIGIN] })',
+  ],
+  [
+    'SEC-05.7',
+    'apps/back/src/a.ts',
+    'error',
+    '{ rejectUnauthorized: false }',
+    '{ timeout: 1000 }',
+  ],
+  [
+    'SEC-05.8',
+    'apps/front/src/a.ts',
+    'review',
+    `"script-src 'unsafe-inline'"`,
+    `"script-src 'self'"`,
+  ],
+  [
+    'SEC-06.10',
+    'apps/front/src/a.tsx',
+    'error',
+    '<script src="https://cdn.example/a.js"></script>',
+    '<script src="https://cdn.example/a.js" integrity="sha384-x" crossOrigin="anonymous"></script>',
+  ],
+  [
+    'SEC-07.2',
+    'apps/front/src/a.ts',
+    'error',
+    'NEXT_PUBLIC_API_KEY',
+    'NEXT_PUBLIC_API_URL',
+  ],
+  [
+    'SEC-07.4',
+    'apps/back/src/a.ts',
+    'review',
+    'Math.random()',
+    'crypto.randomUUID()',
+  ],
+  [
+    'SEC-08.7',
+    'apps/front/next.config.ts',
+    'error',
+    "{ hostname: '**' }",
+    "{ hostname: 'img.jobs.example' }",
+  ],
+  [
+    'SEC-09.6',
+    'apps/back/src/a.ts',
+    'review',
+    'new RegExp(input)',
+    "new RegExp('^a$')",
+  ],
+  [
+    'SEC-10.3',
+    'apps/back/src/a.ts',
+    'error',
+    'try { a(); } catch {}',
+    'try { a(); } catch (e) { log(e); }',
+  ],
+  [
+    'SEC-10.7',
+    'apps/back/src/a.ts',
+    'error',
+    'console.log(x)',
+    'this.logger.log(x)',
+  ],
+];
+
+const folders = [];
+
+/** A new temporary folder with the files of `files` (path -> text). */
+async function folderWith(files) {
+  const root = await mkdtemp(join(tmpdir(), 'security-check-'));
+  folders.push(root);
+  for (const [path, text] of Object.entries(files)) {
+    await mkdir(dirname(join(root, path)), { recursive: true });
+    await writeFile(join(root, path), text);
+  }
+  return root;
+}
+
+/** The findings of one rule in the errors and the review hits. */
+function findingsOf(result, rule) {
+  return {
+    errors: result.errors.filter((f) => f.rule === rule),
+    reviews: result.reviews.filter((f) => f.rule === rule),
+  };
+}
+
+/** Runs the CLI in `cwd`. Gives the output and the exit code. */
+async function runCli(cwd) {
+  try {
+    const { stdout } = await promisify(execFile)(process.execPath, [SCRIPT], {
+      cwd,
+    });
+    return { stdout, code: 0 };
+  } catch (error) {
+    return { stdout: error.stdout, code: error.code };
+  }
+}
+
+after(async () => {
+  await Promise.all(
+    folders.map((root) => rm(root, { recursive: true, force: true })),
+  );
+});
+
+describe('Security checks of the code', () => {
+  it('Each check finds its bad example', async () => {
+    for (const [rule, file, result, bad] of ROWS) {
+      const root = await folderWith({ [file]: `${bad}\n` });
+
+      const found = findingsOf(await runChecks(root), rule);
+
+      const list = result === 'error' ? found.errors : found.reviews;
+      const other = result === 'error' ? found.reviews : found.errors;
+      assert.equal(list.length, 1, `${rule}: ${bad}`);
+      assert.equal(other.length, 0, `${rule}: ${bad}`);
+      assert.deepEqual(list[0], { rule, file, line: 1, text: bad });
+    }
+  });
+
+  it('No check finds its good example', async () => {
+    const files = {};
+    for (const [, file, , , good] of ROWS) {
+      files[file] = `${files[file] ?? ''}${good}\n`;
+    }
+    const root = await folderWith(files);
+
+    const result = await runChecks(root);
+
+    assert.deepEqual(result, { errors: [], reviews: [] });
+  });
+
+  it('Each config check finds a wrong value', async () => {
+    const root = await folderWith({
+      'pnpm-workspace.yaml': 'packages:\n  - "apps/*"\nminimumReleaseAge: 60\n',
+      'package.json': JSON.stringify({ dependencies: { a: 'latest' } }),
+      '.github/workflows/ci.yml':
+        'on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n',
+      'apps/back/package.json': JSON.stringify({
+        scripts: { start: 'nest start' },
+      }),
+    });
+
+    const result = await runChecks(root);
+
+    const rules = new Set(result.errors.map((f) => f.rule));
+    for (const rule of ['SEC-06.3', 'SEC-06.5', 'SEC-06.8', 'SEC-03.15']) {
+      assert.ok(rules.has(rule), rule);
+    }
+  });
+
+  it('Test files are skipped', async () => {
+    const root = await folderWith({
+      'apps/back/src/a.spec.ts': 'console.log(x)\n',
+      'apps/back/test/a.e2e-spec.ts': 'console.log(x)\n',
+    });
+
+    assert.deepEqual(await runChecks(root), { errors: [], reviews: [] });
+  });
+});
+
+describe('Ignore comment', () => {
+  it('Ignore comment with a reason skips a line', async () => {
+    const root = await folderWith({
+      'apps/back/src/a.ts':
+        '// security-check-ignore SEC-10.3: the stream is closed already\ntry { s.close(); } catch {}\n',
+    });
+
+    const found = findingsOf(await runChecks(root), 'SEC-10.3');
+
+    assert.deepEqual(found, { errors: [], reviews: [] });
+  });
+
+  it('Ignore comment without a reason is an error', async () => {
+    const root = await folderWith({
+      'apps/back/src/a.ts':
+        '// security-check-ignore SEC-10.3\ntry { s.close(); } catch {}\n',
+    });
+
+    const found = findingsOf(await runChecks(root), 'SEC-00.4');
+
+    assert.equal(found.errors.length, 1);
+  });
+});
+
+describe('Check command', () => {
+  it('Error stops the check', async () => {
+    const root = await folderWith({ 'apps/back/src/a.ts': 'eval(code)\n' });
+
+    const { stdout, code } = await runCli(root);
+
+    assert.match(stdout, /ERROR SEC-03\.9 apps\/back\/src\/a\.ts:1/);
+    assert.equal(code, 1);
+  });
+
+  it('Review hit does not stop the check', async () => {
+    const root = await folderWith({ 'apps/back/src/a.ts': 'Math.random()\n' });
+
+    const { stdout, code } = await runCli(root);
+
+    assert.match(stdout, /REVIEW SEC-07\.4/);
+    assert.equal(code, 0);
+  });
+
+  it('Repository passes the check', async () => {
+    const result = await runChecks(REPO);
+
+    assert.deepEqual(result.errors, []);
+    // The repository root has the file of SS7.
+    assert.match(
+      await readFile(join(REPO, 'pnpm-workspace.yaml'), 'utf8'),
+      /minimumReleaseAge/,
+    );
+  });
+});
