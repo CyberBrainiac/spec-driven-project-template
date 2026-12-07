@@ -4,7 +4,7 @@
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] `apps/front/src/lib/security-headers.spec.ts` (NEW) — requirements "Security headers of the front app", "No framework header". Import the config with `import nextConfig from '../../next.config'`.
+- [x] `apps/front/src/lib/security-headers.spec.ts` (NEW) — requirements "Security headers of the front app", "No framework header". Import the config with `import nextConfig from '../../next.config'`.
 
 Run the tests. They must fail for the expected reason: `security-headers.ts` does not exist.
 
