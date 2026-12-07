@@ -2,6 +2,9 @@ packages:
   - "apps/*"
   - "packages/*"
 
+# A new package version must be one day old before pnpm installs it (SEC-06.3) (openspec change 261207-1144, SS7).
+minimumReleaseAge: 1440
+
 ignoredBuiltDependencies:
   - sharp
   - unrs-resolver

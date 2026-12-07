@@ -359,6 +359,8 @@ A key such as `__proto__` in outside data can change `Object.prototype` for the 
 | SEC-10.3  | An empty `catch` block                                                           | `apps`                  | error  |
 | SEC-10.7  | `console.log(`, `console.debug(`                                                 | `apps/back/src`         | error  |
 
+The exact patterns are in `scripts/security-check.mjs`. A correct line with a hit gets `// security-check-ignore SEC-xx.y: <reason>` on the line before it.
+
 ## 12. Security tests
 
 - The security `http` tests of a module are in `apps/back/test/<name>.e2e-spec.ts`, with the other scenarios of the module. `describe` and `it` use the requirement and scenario names (`openspec/README.md` §7).

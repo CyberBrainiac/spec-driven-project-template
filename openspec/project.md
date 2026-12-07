@@ -56,6 +56,7 @@ The code is a starting skeleton: no feature of the product exists yet.
 | `apps/front/src/components/`               | UI components that more than one page uses: `ErrorScreen`, `ErrorBlock`                                                                                |
 | `apps/front/public/`                       | Static files                                                                                                                                           |
 | `packages/shared/src/`                     | Interfaces and types that the back app and the front app both use (`@repo/shared`)                                                                     |
+| `scripts/`                                 | Repository scripts: `security-check.mjs` (`pnpm security:check`) and its `node:test` tests                                                             |
 | `openspec/`                                | Specifications (`README.md` gives the process)                                                                                                         |
 | `docs/`                                    | Docs for developers                                                                                                                                    |
 
@@ -195,6 +196,16 @@ pnpm --filter front test
 ```bash
 pnpm --filter front test:journey
 ```
+
+```bash
+pnpm security:check
+```
+
+```bash
+pnpm test:scripts
+```
+
+`security:check` runs the static and config checks of `docs/security.md` §11. `pnpm install` takes only package versions that are one day old or more (`minimumReleaseAge`, SEC-06.3).
 
 `test:journey` builds and starts the front app with `CSP_MODE=enforce` and runs the journey tests in Chromium. Run `pnpm --filter front exec playwright install chromium` one time first. `PW_CHROMIUM_PATH` can point to an installed Chromium.
 

@@ -10,15 +10,15 @@ Run `node --test "scripts/*.test.mjs"`. The tests must fail for the expected rea
 
 ## 2. Code (step 5)
 
-- [ ] `scripts/security-check.mjs` (NEW) — `runChecks()`, the checks of `design.md` §2, the ignore comment, the skip list and the CLI (SS1–SS6).
-- [ ] `package.json` (root) — the scripts `security:check` and `test:scripts` (SS6).
-- [ ] `pnpm-workspace.yaml` — `minimumReleaseAge: 1440` (SS7). Run `pnpm install` and check that it passes.
-- [ ] Run `pnpm security:check` on the repository. Fix each error, or add an ignore comment with a reason.
-- [ ] `docs/security.md` §11 — one line under the table: "The exact patterns are in `scripts/security-check.mjs`."
-- [ ] `openspec/project.md` §3 — add the row `scripts/` ("Repository scripts: `security-check.mjs`"). §8 — add the commands `pnpm security:check` and `pnpm test:scripts`.
-- [ ] `CLAUDE.md` "Commands" — add `pnpm security:check` and `pnpm test:scripts`.
-- [ ] `openspec/README.md` §10 — add **Finding** ("One match of a security check: rule ID, file, line and text. It is an error or a review hit. (NEW in change `261207-1144`)").
-- [ ] At the archive (README §9): make `openspec/specs/security-checks/spec.md`.
+- [x] `scripts/security-check.mjs` (NEW) — `runChecks()`, the checks of `design.md` §2, the ignore comment, the skip list and the CLI (SS1–SS6).
+- [x] `package.json` (root) — the scripts `security:check` and `test:scripts` (SS6).
+- [x] `pnpm-workspace.yaml` — `minimumReleaseAge: 1440` (SS7). Run `pnpm install` and check that it passes.
+- [x] Run `pnpm security:check` on the repository. Fix each error, or add an ignore comment with a reason.
+- [x] `docs/security.md` §11 — one line under the table: "The exact patterns are in `scripts/security-check.mjs`."
+- [x] `openspec/project.md` §3 — add the row `scripts/` ("Repository scripts: `security-check.mjs`"). §8 — add the commands `pnpm security:check` and `pnpm test:scripts`.
+- [x] `CLAUDE.md` "Commands" — add `pnpm security:check` and `pnpm test:scripts`.
+- [x] `openspec/README.md` §10 — add **Finding** ("One match of a security check: rule ID, file, line and text. It is an error or a review hit. (NEW in change `261207-1144`)").
+- [x] At the archive (README §9): make `openspec/specs/security-checks/spec.md`.
 
 ## 3. Checks
 
@@ -40,4 +40,8 @@ pnpm lint
 
 ## 4. Results
 
-<Write the results here: the tests that failed before the code and the reason, then the commands that passed after the code. Then the security review checklist (`docs/security.md` §13).>
+Before the code: `node --test "scripts/*.test.mjs"` failed: `security-check.mjs` did not exist. `node --test scripts/` does not run on Node 22 (it takes a glob, not a folder), so `test:scripts` uses the glob (SS6).
+
+After the code: `pnpm test:scripts` passed (9 tests). The first run of "Repository passes the check" found one error: `minimumReleaseAge` was missing (SS7). After it, `pnpm install` passed and `pnpm security:check` gives 0 errors and 8 review hits: the `@Public()` of `GET /`, `__proto__` in comments, and `'unsafe-inline'` / `'unsafe-eval'` in `csp.ts` (change `261207-1142`, CP9). The SEC-03.8 pattern skips `.exec(` of a `RegExp`, which gave a false hit. `pnpm build` and `pnpm lint` passed.
+
+Security review checklist (`docs/security.md` §13): no route, input, secret or outbound request. No new dependency: the script uses only Node.
