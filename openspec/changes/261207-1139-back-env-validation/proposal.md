@@ -1,6 +1,6 @@
 # 261207-1139 — Back app: env variables check at startup
 
-Status: Reviewed
+Status: Tested
 Type: Feature
 Depends on: none
 Decisions: EV1–EV5 (`design.md` §1)

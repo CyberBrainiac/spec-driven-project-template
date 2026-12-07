@@ -4,8 +4,8 @@
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] `apps/back/package.json` — add `zod` (SEC-06.1: check the name on npmjs.com). Run `pnpm install`.
-- [ ] `apps/back/src/common/config/env.spec.ts` (NEW) — requirement "Env check at startup".
+- [x] `apps/back/package.json` — add `zod` (SEC-06.1: check the name on npmjs.com). Run `pnpm install`.
+- [x] `apps/back/src/common/config/env.spec.ts` (NEW) — requirement "Env check at startup".
 
 Run the tests. They must fail for the expected reason: `env.ts` does not exist.
 
