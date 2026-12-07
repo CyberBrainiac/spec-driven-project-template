@@ -4,11 +4,11 @@
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] `apps/back/package.json` — add `class-validator` and `class-transformer` (SEC-06.1: check the names on npmjs.com). Run `pnpm install`. The probe controller needs them.
-- [ ] `apps/back/test/helpers/test-app.ts` — `createTestApp(options?: { controllers?: Type[] })` adds the controllers to the test module (IV4).
-- [ ] `apps/back/test/helpers/probe.controller.ts` (NEW) — `ProbeController` (`design.md` §2.2).
-- [ ] `apps/back/test/input-validation.e2e-spec.ts` (NEW) — requirements "Known fields only", "Type of each input value", "Page size". Send the prototype body as a JSON text with `.set('Content-Type', 'application/json').send('...')`, so supertest does not change it.
-- [ ] `apps/back/src/no-proto.spec.ts` (NEW) — requirement "No prototype accessor".
+- [x] `apps/back/package.json` — add `class-validator` and `class-transformer` (SEC-06.1: check the names on npmjs.com). Run `pnpm install`. The probe controller needs them.
+- [x] `apps/back/test/helpers/test-app.ts` — `createTestApp(options?: { controllers?: Type[] })` adds the controllers to the test module (IV4).
+- [x] `apps/back/test/helpers/probe.controller.ts` (NEW) — `ProbeController` (`design.md` §2.2).
+- [x] `apps/back/test/input-validation.e2e-spec.ts` (NEW) — requirements "Known fields only", "Type of each input value", "Page size". Send the prototype body as a JSON text with `.set('Content-Type', 'application/json').send('...')`, so supertest does not change it.
+- [x] `apps/back/src/no-proto.spec.ts` (NEW) — requirement "No prototype accessor".
 
 Run the tests. They must fail for the expected reason: no global pipe (the unknown field gets `201`, `take` is a text), and `__proto__` exists.
 
