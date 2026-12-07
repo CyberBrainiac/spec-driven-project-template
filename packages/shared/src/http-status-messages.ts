@@ -10,6 +10,7 @@ export const HTTP_STATUS_MESSAGES: Readonly<Partial<Record<number, string>>> = {
   408: 'The request took too long.',
   409: 'The request conflicts with the current data.',
   413: 'The request is too large.',
+  415: 'The request type is not supported.',
   422: 'The request data is not valid.',
   429: 'Too many requests. Try again later.',
   500: 'Sorry, something bad happened. Try again.',

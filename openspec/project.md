@@ -83,16 +83,16 @@ Body to Prisma and raw SQL: follow `261207-1136-back-input-validation/design.md`
 
 ### Registration steps
 
-| New item                    | Register it in                                                                                                  |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Module                      | `apps/back/src/app.module.ts` (`imports`)                                                                       |
-| Global exception filter     | `apps/back/src/app.module.ts` (`providers`: `APP_FILTER`, `ERROR_HANDLERS`, `ERROR_LOGGER`)                     |
-| Global validation pipe      | `apps/back/src/app.module.ts` (`providers`: `APP_PIPE`, `AppValidationPipe`)                                    |
-| Global response interceptor | `apps/back/src/app.module.ts` (`providers`: `APP_INTERCEPTOR`)                                                  |
-| Global guard                | `apps/back/src/app.module.ts` (`providers`: `APP_GUARD`), after `ThrottlerGuard`, `AuthGuard` and `RolesGuard`  |
-| Public route                | `@Public()` of `apps/back/src/common/auth/` on the handler, with a reason in the spec                           |
-| Admin route                 | `@Roles('admin')` on the handler                                                                                |
-| Session verifier            | `apps/back/src/app.module.ts` (`providers`: `SESSION_VERIFIER`). The login change replaces `NoSessionVerifier`. |
+| New item                    | Register it in                                                                                                                                                                      |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Module                      | `apps/back/src/app.module.ts` (`imports`)                                                                                                                                           |
+| Global exception filter     | `apps/back/src/app.module.ts` (`providers`: `APP_FILTER`, `ERROR_HANDLERS`, `ERROR_LOGGER`)                                                                                         |
+| Global validation pipe      | `apps/back/src/app.module.ts` (`providers`: `APP_PIPE`, `AppValidationPipe`)                                                                                                        |
+| Global response interceptor | `apps/back/src/app.module.ts` (`providers`: `APP_INTERCEPTOR`)                                                                                                                      |
+| Global guard                | `apps/back/src/app.module.ts` (`providers`: `APP_GUARD`). The order is `ThrottlerGuard`, `CrossSiteGuard`, `JsonBodyGuard`, `AuthGuard`, `RolesGuard`. A new guard goes after them. |
+| Public route                | `@Public()` of `apps/back/src/common/auth/` on the handler, with a reason in the spec                                                                                               |
+| Admin route                 | `@Roles('admin')` on the handler                                                                                                                                                    |
+| Session verifier            | `apps/back/src/app.module.ts` (`providers`: `SESSION_VERIFIER`). The login change replaces `NoSessionVerifier`.                                                                     |
 
 Owner filter and security scenarios: follow `261207-1137-back-access-guard/design.md` §3.
 

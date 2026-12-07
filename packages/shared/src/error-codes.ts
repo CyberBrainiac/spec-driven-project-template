@@ -12,6 +12,8 @@ export const ErrorCodes = {
   RESOURCE_ALREADY_EXISTS: 'RESOURCE_ALREADY_EXISTS',
   // A body over the limit (openspec change 261207-1135, HH3).
   PAYLOAD_TOO_LARGE: 'PAYLOAD_TOO_LARGE',
+  // A body that is not JSON (openspec change 261207-1138, CS2).
+  UNSUPPORTED_MEDIA_TYPE: 'UNSUPPORTED_MEDIA_TYPE',
   TOO_MANY_REQUESTS: 'TOO_MANY_REQUESTS',
   INTERNAL_SERVER_ERROR: 'INTERNAL_SERVER_ERROR',
   EXTERNAL_API_ERROR: 'EXTERNAL_API_ERROR',
@@ -63,6 +65,11 @@ export const ERROR_TABLE: Readonly<Record<ErrorCode, ErrorDefinition>> = {
     message: statusText(413),
     retryable: false,
   },
+  UNSUPPORTED_MEDIA_TYPE: {
+    status: 415,
+    message: statusText(415),
+    retryable: false,
+  },
   TOO_MANY_REQUESTS: { status: 429, message: statusText(429), retryable: true },
   INTERNAL_SERVER_ERROR: {
     status: 500,
@@ -95,6 +102,7 @@ export const CODE_BY_STATUS: Readonly<Partial<Record<number, ErrorCode>>> = {
   404: 'NOT_FOUND',
   409: 'RESOURCE_ALREADY_EXISTS',
   413: 'PAYLOAD_TOO_LARGE',
+  415: 'UNSUPPORTED_MEDIA_TYPE',
   429: 'TOO_MANY_REQUESTS',
   500: 'INTERNAL_SERVER_ERROR',
   502: 'EXTERNAL_API_ERROR',

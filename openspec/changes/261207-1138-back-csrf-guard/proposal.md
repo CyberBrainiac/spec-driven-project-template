@@ -1,6 +1,6 @@
 # 261207-1138 — Back app: CSRF guards
 
-Status: Tested
+Status: Implemented
 Type: Feature
 Depends on: 261207-1137 (the order of the global guards, `ProbeController`)
 Decisions: CS1–CS5 (`design.md` §1)

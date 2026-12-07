@@ -12,6 +12,8 @@ import {
 import { backErrorHandlers } from './common/errors/error-handlers.js';
 import { logError } from './common/errors/error-logger.js';
 import { ERROR_HANDLERS, ERROR_LOGGER } from './common/errors/error.tokens.js';
+import { CrossSiteGuard } from './common/csrf/cross-site.guard.js';
+import { JsonBodyGuard } from './common/csrf/json-body.guard.js';
 import { AppValidationPipe } from './common/pipes/app-validation.pipe.js';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor.js';
@@ -25,6 +27,9 @@ import { ResponseInterceptor } from './common/interceptors/response.interceptor.
   providers: [
     // The rate limit runs first (SEC-09.1) (openspec change 261207-1135, HH4).
     { provide: APP_GUARD, useClass: ThrottlerGuard },
+    // The CSRF guards (SEC-01.11, SEC-01.12) (openspec change 261207-1138, CS4).
+    { provide: APP_GUARD, useClass: CrossSiteGuard },
+    { provide: APP_GUARD, useClass: JsonBodyGuard },
     // Deny by default (SEC-01.3) and the role check (SEC-01.4) (openspec change 261207-1137, AG3, AG4).
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
