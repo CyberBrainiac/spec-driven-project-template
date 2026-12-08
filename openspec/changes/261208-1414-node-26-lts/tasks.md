@@ -30,7 +30,7 @@ The 2 scenarios with no error pass before the code.
 - [x] `docs/claude-code-tools-setup.md` — one note next to the `npm install -g` line (NV6). fnm keeps the global packages of each Node.js version apart. Run the line again after a version change.
 - [x] `openspec/project.md` §2 — the row "Runtime": "Node.js 26 LTS, exact version in `.nvmrc` (CI reads it), `engines.node` `>=26 <27`" (NV6).
 - [x] On the computer, remove `--corepack-enabled` from the fnm line of the PowerShell 5.1 profile and the PowerShell 7 profile.
-- [ ] Push the commits. Check that the jobs `checks`, `journey` and `secrets` pass on GitHub with Node.js 26 (NV2).
+- [x] Push the commits. Check that the jobs `checks`, `journey` and `secrets` pass on GitHub with Node.js 26 (NV2).
 - [x] Run the review checklist of `docs/security.md` §13 (SEC-00.4).
 - [ ] At the archive (README §9): add the requirement to `openspec/specs/security-checks/spec.md`.
 
@@ -94,5 +94,6 @@ Run on 2026-12-08 with Node.js 26.14.0 on Windows 11.
 - The lockfile diff changes only `@types/node` (24.19.2 to 26.6.11) and its dependency `undici-types` (7.24.6 to 8.9.0). No new package (SEC-06.11).
 - Before the code, the 4 expected tests failed for the expected reason, and the 2 scenarios with no error passed.
 - Pass: `pnpm install --frozen-lockfile`, `pnpm test:scripts` (30 tests), `pnpm security:check` (0 errors, 8 review hits), `pnpm helpers:check`, `pnpm lint`, `pnpm --filter @repo/shared test` (17), `pnpm --filter back test` (114), `pnpm --filter back test:e2e` (35), `pnpm --filter front test` (123), `pnpm build`, `pnpm audit --audit-level high` (1 low issue, no high).
-- `pnpm --filter front test:journey` did not run on the PC: the Playwright browser of the new Playwright version is not installed there. The `journey` job of CI installs it and runs the tests.
+- `pnpm --filter front test:journey` did not run on the PC: the Playwright browser is not installed there.
+- CI run 48061171497 on GitHub: the jobs `checks`, `journey` and `secrets` pass with Node.js 26.14.0 (NV2).
 - Review checklist of `docs/security.md` §13: no route, input, query, secret or outbound request changes. Item 6: the updated packages are needed, real and locked.
