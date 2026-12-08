@@ -4,7 +4,7 @@
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] NEW `apps/front/src/lib/env.spec.ts` — requirements "Env check of the front app" and "Env check of each command". Unset `NEXT_PUBLIC_API_URL` with `vi.stubEnv()` for the second requirement.
+- [x] NEW `apps/front/src/lib/env.spec.ts` — requirements "Env check of the front app" and "Env check of each command". Unset `NEXT_PUBLIC_API_URL` with `vi.stubEnv()` for the second requirement.
 
 Run `pnpm --filter front test env`. Expected failure: `env.ts` does not exist, and the default export of `next.config.ts` is an object, not a function.
 
