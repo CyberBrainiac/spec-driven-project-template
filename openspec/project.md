@@ -14,6 +14,7 @@ The code is a starting skeleton: no feature of the product exists yet.
 
 | Part                  | Technology                                                                                               |
 | --------------------- | -------------------------------------------------------------------------------------------------------- |
+| Runtime               | Node.js 24 LTS, exact version in `.nvmrc` (CI reads it), `engines.node` `>=24 <25`                       |
 | Monorepo              | pnpm 10 workspaces + Turborepo 2                                                                         |
 | Back app              | NestJS 12 on Express, ES modules (`"type": "module"`), port 3000 (`PORT`)                                |
 | Front app             | Next.js 16 (App Router) + React 19 + Tailwind CSS 4, port 3001                                           |

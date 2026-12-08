@@ -1,7 +1,7 @@
 # Claude Code tools setup guide
 
 How to give Claude Code the extra tools it uses in this repository, on a new Windows PC. Install the project
-itself first: Node.js 22+, pnpm 10 and `pnpm install` (see `README.md`).
+itself first: Node.js 24 (`.nvmrc`), pnpm 10 and `pnpm install` (see `README.md`).
 
 When everything is set up you will have:
 
@@ -21,7 +21,7 @@ for a preview in the desktop app. It needs no setup.
 
 ## 0. Before you start
 
-- Windows 11 with PowerShell 7, Git for Windows, Node.js 22+ and pnpm 10.
+- Windows 11 with PowerShell 7, Git for Windows, Node.js 24 (`.nvmrc`) and pnpm 10.
 - The `claude` command-line tool: `winget install Anthropic.ClaudeCode`.
 - The repository is cloned and `pnpm install` ran.
 

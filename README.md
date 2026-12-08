@@ -102,7 +102,7 @@ Status flow: `Draft` → `Reviewed` → `Tested` → `Implemented` → `Archived
 
 Requirements:
 
-- Node.js 22+
+- Node.js 24 LTS (the exact version is in `.nvmrc`; `nvm use` on Windows: `nvm use $(Get-Content .nvmrc)`)
 - pnpm 10 (`corepack enable` or `npm i -g pnpm`)
 
 Install the dependencies of all apps (run from the repository root):
