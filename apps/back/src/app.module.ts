@@ -17,6 +17,7 @@ import { JsonBodyGuard } from './common/csrf/json-body.guard.js';
 import { AppValidationPipe } from './common/pipes/app-validation.pipe.js';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor.js';
+import { ShutdownLog } from './common/lifecycle/shutdown-log.js';
 
 @Module({
   imports: [
@@ -44,6 +45,8 @@ import { ResponseInterceptor } from './common/interceptors/response.interceptor.
     { provide: APP_PIPE, useClass: AppValidationPipe },
     // The global response interceptor (openspec change 261126-1155, RI1).
     { provide: APP_INTERCEPTOR, useClass: ResponseInterceptor },
+    // The log lines of a stop (openspec change 261208-1518, GS2).
+    ShutdownLog,
   ],
 })
 export class AppModule {}

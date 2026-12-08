@@ -77,7 +77,11 @@ describe('Running requests end before the stop', () => {
 
     const { status, body } = await response;
     expect(status).toBe(200);
-    expect(body).toEqual({ success: true, data: { ok: true }, statusCode: 200 });
+    expect(body).toEqual({
+      success: true,
+      data: { ok: true },
+      statusCode: 200,
+    });
     expect(respondedAt).toBeGreaterThan(0);
     expect(closedAt).toBeGreaterThanOrEqual(respondedAt);
   });
@@ -90,9 +94,9 @@ describe('Running requests end before the stop', () => {
     const error = await fetch(`${url}/`).catch((e: unknown) => e);
 
     expect(error).toBeInstanceOf(TypeError);
-    expect((error as TypeError & { cause?: { code?: string } }).cause?.code).toBe(
-      'ECONNREFUSED',
-    );
+    expect(
+      (error as TypeError & { cause?: { code?: string } }).cause?.code,
+    ).toBe('ECONNREFUSED');
   });
 });
 

@@ -106,6 +106,7 @@ Body to Prisma and raw SQL: follow `261207-1136-back-input-validation/design.md`
 | Public route                | `@Public()` of `apps/back/src/common/auth/` on the handler, with a reason in the spec                                                                                               |
 | Admin route                 | `@Roles('admin')` on the handler                                                                                                                                                    |
 | Session verifier            | `apps/back/src/app.module.ts` (`providers`: `SESSION_VERIFIER`). The login change replaces `NoSessionVerifier`.                                                                     |
+| Connection to close at the stop | `onApplicationShutdown()` of its provider, not `onModuleDestroy()`: NestJS closes the HTTP server and waits for the running requests between the two (change `261208-1518`, GS3). |
 
 Owner filter and security scenarios: follow `261207-1137-back-access-guard/design.md` §3.
 

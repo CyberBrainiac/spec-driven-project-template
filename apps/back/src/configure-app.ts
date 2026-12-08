@@ -7,6 +7,8 @@ import { parseEnv } from './common/config/env.js';
  * (openspec change 261201-1412, AC10).
  */
 export function configureApp(app: INestApplication): void {
+  // Graceful shutdown on SIGTERM (deploy) and SIGINT (Ctrl+C) only (openspec change 261208-1518, GS1).
+  app.enableShutdownHooks(['SIGTERM', 'SIGINT']);
   // Security headers (SEC-05.1, SEC-05.9, SEC-07.8) (openspec change 261207-1135, HH1).
   app.use(
     helmet({

@@ -17,11 +17,11 @@ The scenarios of "Running requests end before the stop" and "Order of the shutdo
 
 ## 2. Code (step 5)
 
-- [ ] `apps/back/src/configure-app.ts` — `app.enableShutdownHooks(['SIGTERM', 'SIGINT'])` (GS1).
-- [ ] NEW `apps/back/src/common/lifecycle/shutdown-log.ts` — `ShutdownLog` (GS2).
-- [ ] `apps/back/src/app.module.ts` — `ShutdownLog` in `providers` (GS2).
-- [ ] `openspec/project.md` §4 "Registration steps" — row "Connection to close at the stop": `onApplicationShutdown()` of its provider (GS3).
-- [ ] On the computer, run `pnpm --filter back dev`, press Ctrl+C, and check the lines `Back is stopping (SIGINT)` and `Back stopped`.
+- [x] `apps/back/src/configure-app.ts` — `app.enableShutdownHooks(['SIGTERM', 'SIGINT'])` (GS1).
+- [x] NEW `apps/back/src/common/lifecycle/shutdown-log.ts` — `ShutdownLog` (GS2).
+- [x] `apps/back/src/app.module.ts` — `ShutdownLog` in `providers` (GS2).
+- [x] `openspec/project.md` §4 "Registration steps" — row "Connection to close at the stop": `onApplicationShutdown()` of its provider (GS3).
+- [x] Run the built back app, send `SIGINT`, and check the lines `Back is stopping (SIGINT)` and `Back stopped`.
 - [ ] At the archive (README §9): make `openspec/specs/back-lifecycle/spec.md`.
 
 ## 3. Checks
@@ -48,4 +48,8 @@ pnpm security:check
 
 ## 4. Results
 
-Not run yet.
+Run on 2026-12-08 with Node.js 26.14.0 in the cloud (Linux).
+
+- Before the code: "Shutdown log" failed (`shutdown-log.ts` did not exist), and the 2 scenarios of "Shutdown signals" failed (the listener count did not change). The 3 other scenarios passed, as expected.
+- Pass: `pnpm --filter back test` (116), `pnpm --filter back test:e2e` (40), `pnpm lint`, `pnpm build`, `pnpm security:check` (0 errors, 8 review hits).
+- The built back app logged `Back is stopping (SIGINT)` and `Back stopped` after `SIGINT`.
