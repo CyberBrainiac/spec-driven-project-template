@@ -462,3 +462,77 @@ describe('Node.js version checks', () => {
     );
   });
 });
+
+// Tests of change 261208-1524. Names come from
+// openspec/changes/261208-1524-dependency-updates/specs/security-checks/spec.md.
+
+const NPM_ENTRY = [
+  '  - package-ecosystem: "npm"',
+  '    directory: "/"',
+  '    schedule:',
+  '      interval: "weekly"',
+  '    cooldown:',
+  '      default-days: 3',
+].join('\n');
+
+const ACTIONS_ENTRY = [
+  '  - package-ecosystem: "github-actions"',
+  '    directory: "/"',
+  '    schedule:',
+  '      interval: "weekly"',
+].join('\n');
+
+/** The errors of SEC-06.14 for a folder with CI and this Dependabot config (or none). */
+async function updateErrors(dependabot) {
+  const files = {
+    '.github/workflows/ci.yml': GOOD_CI,
+    'pnpm-workspace.yaml': GOOD_WORKSPACE,
+  };
+  if (dependabot !== undefined) files['.github/dependabot.yml'] = dependabot;
+  const root = await folderWith(files);
+  return (await runChecks(root)).errors.filter((f) => f.rule === 'SEC-06.14');
+}
+
+describe('Dependency update config', () => {
+  it('Missing update config is an error (SEC-06.14)', async () => {
+    const errors = await updateErrors(undefined);
+
+    assert.equal(errors.length, 1);
+    assert.equal(errors[0].file, '.github/dependabot.yml');
+  });
+
+  it('Missing npm updates are an error (SEC-06.14)', async () => {
+    const errors = await updateErrors(
+      `version: 2\nupdates:\n${ACTIONS_ENTRY}\n`,
+    );
+
+    assert.ok(errors.length > 0);
+  });
+
+  it('Missing action updates are an error (SEC-06.14)', async () => {
+    const errors = await updateErrors(`version: 2\nupdates:\n${NPM_ENTRY}\n`);
+
+    assert.ok(errors.length > 0);
+  });
+
+  it('Short cooldown is an error (SEC-06.14)', async () => {
+    const npm = NPM_ENTRY.replace('default-days: 3', 'default-days: 0');
+
+    const errors = await updateErrors(
+      `version: 2\nupdates:\n${npm}\n${ACTIONS_ENTRY}\n`,
+    );
+
+    assert.ok(errors.length > 0);
+  });
+
+  it('Update config of the repository passes (SEC-06.14)', async () => {
+    await readFile(join(REPO, '.github/dependabot.yml'), 'utf8');
+
+    const { errors } = await runChecks(REPO);
+
+    assert.deepEqual(
+      errors.filter((f) => f.rule === 'SEC-06.14'),
+      [],
+    );
+  });
+});

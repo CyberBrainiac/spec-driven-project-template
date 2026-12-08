@@ -4,7 +4,7 @@
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] `scripts/security-check.test.mjs` — requirement "Dependency update config". Add `.github/dependabot.yml` to the temporary folders of the other CI tests, so that they stay valid.
+- [x] `scripts/security-check.test.mjs` — requirement "Dependency update config". The other CI tests filter their errors by rule, so they stay valid with no change.
 
 Run `pnpm test:scripts`. Expected failures: the 4 error scenarios give no error, because the check of SEC-06.14 does not exist. "Update config of the repository passes" fails, because the file does not exist.
 
