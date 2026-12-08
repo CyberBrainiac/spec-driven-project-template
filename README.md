@@ -116,6 +116,8 @@ Install the dependencies of all apps (run from the repository root):
 pnpm install
 ```
 
+Copy `apps/front/.env.example` to `apps/front/.env.local`. `pnpm build` stops when `NEXT_PUBLIC_API_URL` is missing, because Next.js puts its value into the browser code at build time.
+
 For the Claude Code tools of this repository, see [`docs/claude-code-tools-setup.md`](docs/claude-code-tools-setup.md).
 
 CI (`.github/workflows/ci.yml`) runs the security check, the lint, the tests, the build, `pnpm audit` and a secret scan on each push and pull request to `development` and `main`.

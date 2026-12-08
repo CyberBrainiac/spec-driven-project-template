@@ -234,12 +234,12 @@ CI: `.github/workflows/ci.yml` runs the security check, the helpers check, the l
 | `APP_VERSION`         | back  | `unknown`               | The version of the deploy in `GET /health`, for example the git commit.                                  |
 | `LOG_FORMAT`          | back  | `text`                  | `json` writes each log entry as one JSON line for a log service.                                         |
 | `TRUST_PROXY`         | back  | `0`                     | The number of proxies in front of the back app. The rate limit then counts the client IP address.        |
-| `NEXT_PUBLIC_API_URL` | front | `http://localhost:3000` | The base URL of the API layer.                                                                           |
+| `NEXT_PUBLIC_API_URL` | front | `http://localhost:3000` | The base URL of the API layer. The default is for `next dev` only: `next build` needs the variable.      |
 | `CSP_MODE`            | front | `report-only`           | `enforce` sends `Content-Security-Policy`. Each other value sends `Content-Security-Policy-Report-Only`. |
 
 The back app checks its variables at startup (`parseEnv()` of `apps/back/src/common/config/env.ts`). Add a new variable to its schema. `apps/back/.env.example` shows the names.
 
-The front app reads `apps/front/.env.local`. `apps/front/.env.example` shows the names.
+The front app reads `apps/front/.env.local`. `apps/front/.env.example` shows the names. `next.config.ts` checks the variables with `parseFrontEnv()` of `apps/front/src/lib/env.ts` for each command (change `261208-1523`). `next build` has no default for `NEXT_PUBLIC_API_URL`, and a wrong `CSP_MODE` stops each command.
 
 ## 9. Known issues
 

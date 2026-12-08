@@ -1,5 +1,9 @@
-import nextConfig from "../../next.config";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
+import config from "../../next.config";
 import { SECURITY_HEADERS } from "./security-headers";
+
+// next.config.ts exports a function of the phase (openspec change 261208-1523, FE3).
+const nextConfig = config(PHASE_DEVELOPMENT_SERVER);
 
 // Unit tests of change 261207-1141. Names come from
 // openspec/changes/261207-1141-front-security-headers/specs/front-security/spec.md.

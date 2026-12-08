@@ -19,6 +19,9 @@ concurrency:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    # `next build` needs the API URL (openspec change 261208-1523, FE5).
+    env:
+      NEXT_PUBLIC_API_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -44,6 +47,8 @@ jobs:
   journey:
     needs: checks
     runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_API_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1

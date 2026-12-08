@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { parseFrontEnv } from "./src/lib/env";
 import { SECURITY_HEADERS } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
@@ -21,4 +22,9 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// A wrong env variable stops next build, next dev and next start (SEC-07.3)
+// (openspec change 261208-1523, FE3).
+export default function config(phase: string): NextConfig {
+  parseFrontEnv(process.env, phase);
+  return nextConfig;
+}

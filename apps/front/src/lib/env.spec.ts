@@ -3,7 +3,7 @@ import {
   PHASE_PRODUCTION_BUILD,
   PHASE_PRODUCTION_SERVER,
 } from "next/constants";
-import nextConfig from "../../next.config";
+import config from "../../next.config";
 import { FrontEnvError, parseFrontEnv } from "./env";
 
 // Unit tests of change 261208-1523. Names come from
@@ -85,9 +85,7 @@ describe("Env check of each command", () => {
   it("Config of the build checks the env (SEC-07.3)", () => {
     vi.stubEnv("NEXT_PUBLIC_API_URL", undefined);
 
-    const error = thrown(() =>
-      (nextConfig as unknown as (phase: string) => unknown)(build),
-    );
+    const error = thrown(() => config(build));
 
     expect(error).toBeInstanceOf(FrontEnvError);
   });
