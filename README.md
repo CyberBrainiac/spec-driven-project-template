@@ -124,6 +124,8 @@ CI (`.github/workflows/ci.yml`) runs the security check, the lint, the tests, th
 
 This repository is a template, so it has no branch rules. In a real app made from it, set the GitHub branch rules of `main` and `development`: a pull request and the passing CI jobs `checks`, `journey` and `secrets` (SEC-06.9 in `docs/security.md`).
 
+Dependabot (`.github/dependabot.yml`) opens update pull requests to `development` each Monday: one group for the minor and patch versions of npm, one pull request for each major version, and one group for the GitHub Actions. CI checks each pull request. Read the changelog of a major version and the lockfile diff before the merge (SEC-06.11).
+
 ---
 
 ## 🏃 Running the Project

@@ -1,6 +1,6 @@
 # 261208-1524 — Dependency update pull requests
 
-Status: Tested
+Status: Implemented
 Type: Feature
 Depends on: none
 Decisions: DU1–DU7 (`design.md` §1)

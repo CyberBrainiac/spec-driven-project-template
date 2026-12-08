@@ -109,6 +109,7 @@ These OpenSpec changes apply the rules that need code now. The rules of the area
 | `261208-1520`                           | Back app: client IP address behind a proxy           | SEC-09.8                                                     |
 | `261208-1521`                           | Back app: request ID                                 | SEC-03.10, SEC-10.5                                          |
 | `261208-1523`                           | Front app: env variables check                       | SEC-07.3                                                     |
+| `261208-1524`                           | Dependency update pull requests                      | SEC-06.14                                                    |
 
 ---
 
@@ -263,6 +264,7 @@ A key such as `__proto__` in outside data can change `Object.prototype` for the 
 | SEC-06.11 | Before you merge a dependency update, read the changelog and check the lockfile diff for new packages.                                                                                                                                                                                    | A new hidden dependency is a common attack path.                                                                                                                         | `review` |
 | SEC-06.12 | Each PC, CI and production run a Node.js LTS line that gets security fixes. Production runs the exact version of `.nvmrc`. Update `.nvmrc` within days of a Node.js security release. Move to the next LTS line before the end of life of the current line. (NEW in change `261208-1414`) | A Node.js security release fixes holes in built-in modules, for example HTTP and TLS. A line after its end of life gets no fixes. CI tests only the version of `.nvmrc`. | `review` |
 | SEC-06.13 | `.nvmrc` has one exact version. In each `package.json`, `engines.node` is `>=N <N+1` and `@types/node` has the major version N, where N is the major version of `.nvmrc`. (NEW in change `261208-1414`)                                                                                   | The version is in 6 places. The check finds the place that a version update forgets.                                                                                     | `config` |
+| SEC-06.14 | `.github/dependabot.yml` opens weekly update pull requests for `npm` and `github-actions`. Each `npm` entry waits `minimumReleaseAge` or more (`cooldown`). (NEW in change `261208-1524`)                                                                                                 | An old version keeps its known holes. A version younger than `minimumReleaseAge` fails `pnpm install` in the pull request.                                               | `config` |
 
 ---
 
@@ -338,35 +340,36 @@ A key such as `__proto__` in outside data can change `Object.prototype` for the 
 
 `pnpm security:check` runs these checks on the code (change `261207-1144`). CI runs it on each push (change `261207-1145`). An error stops the check. A review hit is printed for the reviewer.
 
-| Rule      | What the check finds                                                                               | Folder                        | Result |
-| --------- | -------------------------------------------------------------------------------------------------- | ----------------------------- | ------ |
-| SEC-00.5  | `useGlobalGuards`, `useGlobalPipes`, `useGlobalFilters`, `useGlobalInterceptors`                   | `apps/back/src/main.ts`       | error  |
-| SEC-01.3  | Each `@Public()` route                                                                             | `apps/back/src`               | review |
-| SEC-01.14 | `allowedOrigins` in the Next.js config                                                             | `apps/front`                  | review |
-| SEC-02.2  | A `@Body`, `@Query` or `@Param` input with the type `any`                                          | `apps/back/src`               | error  |
-| SEC-02.3  | The request body or query passed to Prisma as `data` or `where`                                    | `apps/back/src`               | error  |
-| SEC-03.2  | `$queryRawUnsafe`, `$executeRawUnsafe`, `Prisma.raw(`                                              | `apps/back/src`               | review |
-| SEC-03.5  | `dangerouslySetInnerHTML` outside the `SafeHtml` component                                         | `apps/front/src`              | error  |
-| SEC-03.8  | `child_process`, `exec(`, `execSync(`                                                              | `apps`                        | review |
-| SEC-03.9  | `eval(`, `new Function(`                                                                           | `apps`                        | error  |
-| SEC-03.12 | `__proto__`, except in `{ __proto__: null }`                                                       | `apps`                        | review |
-| SEC-03.14 | A `for...in` loop                                                                                  | `apps`                        | review |
-| SEC-03.15 | A back start script or test config without `--disable-proto=delete`                                | `apps/back`                   | error  |
-| SEC-04.6  | A token, JWT or session in `localStorage`                                                          | `apps/front/src`              | error  |
-| SEC-05.2  | `origin: true`, `origin: '*'`                                                                      | `apps/back/src`               | error  |
-| SEC-05.7  | `rejectUnauthorized: false`, `NODE_TLS_REJECT_UNAUTHORIZED`                                        | whole repository              | error  |
-| SEC-05.8  | `unsafe-inline`, `unsafe-eval`                                                                     | `apps/front`                  | review |
-| SEC-06.3  | `minimumReleaseAge` below 1440 or missing                                                          | `pnpm-workspace.yaml`         | error  |
-| SEC-06.5  | A dependency version `*`, `latest` or `x`                                                          | each `package.json`           | error  |
-| SEC-06.8  | A GitHub Action with no full commit SHA, a workflow with no `permissions`                          | `.github/workflows`           | error  |
-| SEC-06.10 | A `<script src="https://...">` without `integrity`                                                 | `apps/front/src`              | error  |
-| SEC-06.13 | An `.nvmrc` that is not an exact version, another major version in `engines.node` or `@types/node` | `.nvmrc`, each `package.json` | error  |
-| SEC-07.2  | A `NEXT_PUBLIC_` name with `SECRET`, `PRIVATE`, `PASSWORD`, `TOKEN` or `KEY`                       | whole repository              | error  |
-| SEC-07.4  | `Math.random(`                                                                                     | `apps/back/src`               | review |
-| SEC-08.7  | `hostname: '**'` in the Next.js config                                                             | `apps/front`                  | error  |
-| SEC-09.6  | `new RegExp(` with a value that is not a text literal                                              | `apps`                        | review |
-| SEC-10.3  | An empty `catch` block                                                                             | `apps`                        | error  |
-| SEC-10.7  | `console.log(`, `console.debug(`                                                                   | `apps/back/src`               | error  |
+| Rule      | What the check finds                                                                                         | Folder                        | Result |
+| --------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------- | ------ |
+| SEC-00.5  | `useGlobalGuards`, `useGlobalPipes`, `useGlobalFilters`, `useGlobalInterceptors`                             | `apps/back/src/main.ts`       | error  |
+| SEC-01.3  | Each `@Public()` route                                                                                       | `apps/back/src`               | review |
+| SEC-01.14 | `allowedOrigins` in the Next.js config                                                                       | `apps/front`                  | review |
+| SEC-02.2  | A `@Body`, `@Query` or `@Param` input with the type `any`                                                    | `apps/back/src`               | error  |
+| SEC-02.3  | The request body or query passed to Prisma as `data` or `where`                                              | `apps/back/src`               | error  |
+| SEC-03.2  | `$queryRawUnsafe`, `$executeRawUnsafe`, `Prisma.raw(`                                                        | `apps/back/src`               | review |
+| SEC-03.5  | `dangerouslySetInnerHTML` outside the `SafeHtml` component                                                   | `apps/front/src`              | error  |
+| SEC-03.8  | `child_process`, `exec(`, `execSync(`                                                                        | `apps`                        | review |
+| SEC-03.9  | `eval(`, `new Function(`                                                                                     | `apps`                        | error  |
+| SEC-03.12 | `__proto__`, except in `{ __proto__: null }`                                                                 | `apps`                        | review |
+| SEC-03.14 | A `for...in` loop                                                                                            | `apps`                        | review |
+| SEC-03.15 | A back start script or test config without `--disable-proto=delete`                                          | `apps/back`                   | error  |
+| SEC-04.6  | A token, JWT or session in `localStorage`                                                                    | `apps/front/src`              | error  |
+| SEC-05.2  | `origin: true`, `origin: '*'`                                                                                | `apps/back/src`               | error  |
+| SEC-05.7  | `rejectUnauthorized: false`, `NODE_TLS_REJECT_UNAUTHORIZED`                                                  | whole repository              | error  |
+| SEC-05.8  | `unsafe-inline`, `unsafe-eval`                                                                               | `apps/front`                  | review |
+| SEC-06.3  | `minimumReleaseAge` below 1440 or missing                                                                    | `pnpm-workspace.yaml`         | error  |
+| SEC-06.5  | A dependency version `*`, `latest` or `x`                                                                    | each `package.json`           | error  |
+| SEC-06.8  | A GitHub Action with no full commit SHA, a workflow with no `permissions`                                    | `.github/workflows`           | error  |
+| SEC-06.10 | A `<script src="https://...">` without `integrity`                                                           | `apps/front/src`              | error  |
+| SEC-06.13 | An `.nvmrc` that is not an exact version, another major version in `engines.node` or `@types/node`           | `.nvmrc`, each `package.json` | error  |
+| SEC-06.14 | No `.github/dependabot.yml`, no `npm` or `github-actions` entry, an `npm` cooldown below `minimumReleaseAge` | `.github/dependabot.yml`      | error  |
+| SEC-07.2  | A `NEXT_PUBLIC_` name with `SECRET`, `PRIVATE`, `PASSWORD`, `TOKEN` or `KEY`                                 | whole repository              | error  |
+| SEC-07.4  | `Math.random(`                                                                                               | `apps/back/src`               | review |
+| SEC-08.7  | `hostname: '**'` in the Next.js config                                                                       | `apps/front`                  | error  |
+| SEC-09.6  | `new RegExp(` with a value that is not a text literal                                                        | `apps`                        | review |
+| SEC-10.3  | An empty `catch` block                                                                                       | `apps`                        | error  |
+| SEC-10.7  | `console.log(`, `console.debug(`                                                                             | `apps/back/src`               | error  |
 
 The exact patterns are in `scripts/security-check.mjs`. A correct line with a hit gets `// security-check-ignore SEC-xx.y: <reason>` on the line before it.
 

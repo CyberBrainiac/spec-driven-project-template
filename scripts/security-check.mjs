@@ -342,6 +342,8 @@ async function checkConfig(root, files, out) {
       );
     if (!secretScan)
       error('SEC-07.1', '.github/workflows', 1, 'no workflow runs gitleaks');
+    // SEC-06.14: Dependabot proposes the updates (openspec change 261208-1524, DU7).
+    await checkDependabot(root, workspace, error);
     // SEC-06.4: an unreviewed install script stops pnpm install.
     if (!/^strictDepBuilds:\s*true\s*$/m.test(workspace ?? '')) {
       error(
@@ -367,6 +369,51 @@ async function checkConfig(root, files, out) {
         error('SEC-06.8', file, i + 1, line.trim());
       }
     });
+  }
+}
+
+/**
+ * The entries of a Dependabot config: the ecosystem and the text of each entry.
+ * Patterns, no YAML package (openspec change 261208-1524, DU7).
+ */
+export function dependabotEntries(text) {
+  return text
+    .split(/^\s*-\s*package-ecosystem:/m)
+    .slice(1)
+    .map((part) => ({
+      ecosystem: /^\s*['"]?([\w-]+)/.exec(part)?.[1] ?? '',
+      text: part,
+    }));
+}
+
+/** SEC-06.14: npm and github-actions updates, with a cooldown of minimumReleaseAge or more. */
+async function checkDependabot(root, workspace, error) {
+  const file = '.github/dependabot.yml';
+  const text = await readText(root, file);
+  if (text === undefined) {
+    error('SEC-06.14', file, 1, 'the Dependabot config is missing');
+    return;
+  }
+  const entries = dependabotEntries(text);
+  for (const ecosystem of ['npm', 'github-actions']) {
+    if (!entries.some((e) => e.ecosystem === ecosystem)) {
+      error('SEC-06.14', file, 1, `no "${ecosystem}" entry`);
+    }
+  }
+  const age = Number(
+    /^minimumReleaseAge:\s*(\d+)/m.exec(workspace ?? '')?.[1] ?? 0,
+  );
+  const days = Math.max(1, Math.ceil(age / 1440));
+  for (const entry of entries.filter((e) => e.ecosystem === 'npm')) {
+    const cooldown = /default-days:\s*(\d+)/.exec(entry.text)?.[1];
+    if (cooldown === undefined || Number(cooldown) < days) {
+      error(
+        'SEC-06.14',
+        file,
+        1,
+        `the npm entry has default-days ${cooldown ?? 'missing'}, expected ${days} or more`,
+      );
+    }
   }
 }
 
