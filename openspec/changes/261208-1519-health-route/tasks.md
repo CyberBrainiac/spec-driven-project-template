@@ -4,8 +4,8 @@
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] NEW `apps/back/test/health.e2e-spec.ts` — requirement "Health route". Set `APP_VERSION` with `vi.stubEnv()` before `createTestApp()`.
-- [ ] `apps/back/src/common/config/env.spec.ts` — requirement "App version variable". Change the scenario "Missing values get defaults" to the MODIFIED text.
+- [x] NEW `apps/back/test/health.e2e-spec.ts` — requirement "Health route". Set `APP_VERSION` with `vi.stubEnv()` before `createTestApp()`.
+- [x] `apps/back/src/common/config/env.spec.ts` — requirement "App version variable". Change the scenario "Missing values get defaults" to the MODIFIED text.
 
 Run `pnpm --filter back test:e2e health` and `pnpm --filter back test env`. Expected failures:
 

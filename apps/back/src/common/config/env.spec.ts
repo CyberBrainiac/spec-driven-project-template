@@ -1,7 +1,8 @@
 import { EnvError, parseEnv } from './env.js';
 
 // Unit tests of change 261207-1139. Names come from
-// openspec/changes/261207-1139-back-env-validation/specs/back-config/spec.md.
+// openspec/specs/back-config/spec.md, and of the changes that add a variable
+// (261208-1519 and later).
 
 /** The error that `run` throws. */
 function thrown(run: () => unknown): unknown {
@@ -15,7 +16,7 @@ function thrown(run: () => unknown): unknown {
 
 describe('Env check at startup', () => {
   it('Missing values get defaults (SEC-07.3)', () => {
-    expect(parseEnv({})).toEqual({
+    expect(parseEnv({})).toMatchObject({
       PORT: 3000,
       CORS_ORIGIN: 'http://localhost:3001',
     });
@@ -42,5 +43,18 @@ describe('Env check at startup', () => {
 
     expect(error).toBeInstanceOf(EnvError);
     expect((error as EnvError).message).not.toContain('secret-value-123');
+  });
+});
+
+describe('App version variable', () => {
+  it('Missing version is unknown (SEC-07.3)', () => {
+    expect(parseEnv({})).toMatchObject({ APP_VERSION: 'unknown' });
+  });
+
+  it('Wrong version stops the start (SEC-07.3)', () => {
+    const error = thrown(() => parseEnv({ APP_VERSION: 'v1 <script>' }));
+
+    expect(error).toBeInstanceOf(EnvError);
+    expect((error as EnvError).message).toContain('APP_VERSION');
   });
 });
