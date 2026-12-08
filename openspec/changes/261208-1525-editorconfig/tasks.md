@@ -4,7 +4,7 @@
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] NEW `scripts/repo-config.test.mjs` — requirement "Editor settings" (EC4).
+- [x] NEW `scripts/repo-config.test.mjs` — requirement "Editor settings" (EC4).
 
 Run `pnpm test:scripts`. Expected failure: `.editorconfig` does not exist.
 

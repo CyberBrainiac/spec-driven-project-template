@@ -1,6 +1,6 @@
 # 261208-1525 — Editor settings
 
-Status: Reviewed
+Status: Tested
 Type: Feature
 Depends on: none
 Decisions: EC1–EC4 (`design.md` §1)
