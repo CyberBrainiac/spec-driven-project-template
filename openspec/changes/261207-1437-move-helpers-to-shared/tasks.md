@@ -6,9 +6,9 @@ Do this change after change `261207-1427`: it needs the Vitest runner of `packag
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] `packages/shared/src/utils/async.spec.ts` (NEW) — requirement "Wait with a signal". Import `wait` from `./async.js`.
-- [ ] `packages/shared/src/utils/http.spec.ts` (NEW) — requirement "Retry-After value". Import `parseRetryAfter` from `./http.js`.
-- [ ] `packages/shared/src/utils/error.spec.ts` (NEW) — requirement "Error type name". Import `errorType` from `./error.js`.
+- [x] `packages/shared/src/utils/async.spec.ts` (NEW) — requirement "Wait with a signal". Import `wait` from `./async.js`.
+- [x] `packages/shared/src/utils/http.spec.ts` (NEW) — requirement "Retry-After value". Import `parseRetryAfter` from `./http.js`.
+- [x] `packages/shared/src/utils/error.spec.ts` (NEW) — requirement "Error type name". Import `errorType` from `./error.js`.
 
 Run `pnpm --filter @repo/shared test`. The tests must fail for the expected reason: `async.ts`, `http.ts` and `error.ts` do not exist.
 
