@@ -1,6 +1,6 @@
 # 261207-1437 — Move helpers to the shared package
 
-Status: Draft
+Status: Reviewed
 Type: Feature
 Depends on: 261207-1427 (the Vitest runner of `packages/shared` and the rule `no-test` of `pnpm helpers:check`)
 Decisions: MH1–MH4 (`design.md` §1)
