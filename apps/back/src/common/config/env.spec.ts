@@ -58,3 +58,16 @@ describe('App version variable', () => {
     expect((error as EnvError).message).toContain('APP_VERSION');
   });
 });
+
+describe('Trusted proxy variable', () => {
+  it('Missing proxy count is 0 (SEC-07.3)', () => {
+    expect(parseEnv({})).toMatchObject({ TRUST_PROXY: 0 });
+  });
+
+  it('Wrong proxy count stops the start (SEC-07.3)', () => {
+    const error = thrown(() => parseEnv({ TRUST_PROXY: 'true' }));
+
+    expect(error).toBeInstanceOf(EnvError);
+    expect((error as EnvError).message).toContain('TRUST_PROXY');
+  });
+});

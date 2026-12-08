@@ -4,7 +4,7 @@ import type { App } from 'supertest/types.js';
 import { expectSafeError } from './helpers/expect-safe.js';
 import { createTestApp } from './helpers/test-app.js';
 
-// E2E test of change 261207-1135. Names come from
+// E2E test of change 261207-1135 (and 261208-1520 at the end). Names come from
 // openspec/changes/261207-1135-back-http-hardening/specs/http-security/spec.md.
 
 let app: INestApplication<App>;
@@ -81,5 +81,59 @@ describe('Rate limit', () => {
     const retryAfter = Number(res.headers['retry-after']);
     expect(retryAfter).toBeGreaterThanOrEqual(1);
     expect(retryAfter).toBeLessThanOrEqual(60);
+  });
+});
+
+// E2E test of change 261208-1520. Names come from
+// openspec/changes/261208-1520-trust-proxy/specs/http-security/spec.md.
+describe('Client IP address behind a proxy', () => {
+  /** Builds a new app with this TRUST_PROXY, so the rate limit starts empty. */
+  async function appWithProxies(value: string | undefined): Promise<App> {
+    await app.close();
+    vi.stubEnv('TRUST_PROXY', value);
+    app = await createTestApp();
+    return app.getHttpServer();
+  }
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('Clients behind one proxy have separate limits (SEC-09.8)', async () => {
+    const server = await appWithProxies('1');
+    for (let i = 0; i < 100; i++) {
+      await request(server).get('/').set('X-Forwarded-For', '203.0.113.1');
+    }
+
+    await request(server)
+      .get('/')
+      .set('X-Forwarded-For', '203.0.113.2')
+      .expect(200);
+  });
+
+  it('Forwarded address without a proxy is ignored (SEC-09.8)', async () => {
+    const server = await appWithProxies(undefined);
+    for (let i = 0; i < 100; i++) {
+      await request(server).get('/').set('X-Forwarded-For', `203.0.113.${i}`);
+    }
+
+    await request(server)
+      .get('/')
+      .set('X-Forwarded-For', '203.0.113.250')
+      .expect(429);
+  });
+
+  it('Fake first address behind a proxy is ignored (SEC-09.8)', async () => {
+    const server = await appWithProxies('1');
+    for (let i = 0; i < 100; i++) {
+      await request(server)
+        .get('/')
+        .set('X-Forwarded-For', `198.51.100.${i}, 203.0.113.1`);
+    }
+
+    await request(server)
+      .get('/')
+      .set('X-Forwarded-For', '198.51.100.9, 203.0.113.1')
+      .expect(429);
   });
 });

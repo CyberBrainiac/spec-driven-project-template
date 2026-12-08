@@ -4,8 +4,8 @@
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] `apps/back/test/http-security.e2e-spec.ts` — requirement "Client IP address behind a proxy". Set `TRUST_PROXY` with `vi.stubEnv()` before `createTestApp()`. Build a new app for each scenario, so that each scenario starts with an empty rate limit.
-- [ ] `apps/back/src/common/config/env.spec.ts` — requirement "Trusted proxy variable".
+- [x] `apps/back/test/http-security.e2e-spec.ts` — requirement "Client IP address behind a proxy". Set `TRUST_PROXY` with `vi.stubEnv()` before `createTestApp()`. Build a new app for each scenario, so that each scenario starts with an empty rate limit.
+- [x] `apps/back/src/common/config/env.spec.ts` — requirement "Trusted proxy variable".
 
 Run `pnpm --filter back test:e2e http-security` and `pnpm --filter back test env`. Expected failures:
 
