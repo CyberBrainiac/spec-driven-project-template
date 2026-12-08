@@ -1,6 +1,6 @@
 # 261208-1526 — Container images of the back app and the front app
 
-Status: Reviewed
+Status: Tested
 Type: Feature
 Depends on: 261208-1414 (Node.js version check), 261208-1518 (stop on `SIGTERM`), 261208-1519 (`GET /health`), 261208-1523 (`NEXT_PUBLIC_API_URL` at build time), 261208-1524 (`.github/dependabot.yml`)
 Decisions: DI1–DI12 (`design.md` §1)

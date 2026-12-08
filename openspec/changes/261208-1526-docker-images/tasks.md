@@ -4,10 +4,10 @@
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] `scripts/security-check.test.mjs` — the 2 new scenarios of "Node.js version checks", and requirement "Container image checks".
-- [ ] `apps/front/src/lib/env.spec.ts` — requirement "Standalone output switch".
-- [ ] NEW `scripts/docker/smoke.test.mjs` — requirements "Back image", "Front image" and "Stop of a container". It calls the `docker` command with `node:child_process` and skips each test when `docker` is not installed.
-- [ ] `package.json` — script `test:docker`: `node --test "scripts/docker/*.test.mjs"`.
+- [x] `scripts/security-check.test.mjs` — the 2 new scenarios of "Node.js version checks", and requirement "Container image checks".
+- [x] `apps/front/src/lib/env.spec.ts` — requirement "Standalone output switch".
+- [x] NEW `scripts/docker/smoke.test.mjs` — requirements "Back image", "Front image" and "Stop of a container". It calls the `docker` command with `node:child_process` and skips each test when `docker` is not installed.
+- [x] `package.json` — script `test:docker`: `node --test "scripts/docker/*.test.mjs"`.
 
 Run `pnpm test:scripts` and `pnpm --filter front test env`. Expected failures: the Dockerfile checks do not exist, the repository has no Dockerfile, and `NEXT_STANDALONE` is unknown. The smoke tests fail in the step 5 CI run before the Dockerfiles exist.
 

@@ -450,12 +450,39 @@ describe('Node.js version checks', () => {
     assert.deepEqual(errors, []);
   });
 
+  // Change 261208-1526.
+  it('Other Node.js version in a Dockerfile is an error (SEC-06.13)', async () => {
+    const errors = await versionErrors({
+      '.nvmrc': '26.14.0\n',
+      'apps/back/Dockerfile': `FROM node:26.13.0-slim@sha256:${'a'.repeat(64)} AS base\n`,
+    });
+
+    assert.equal(errors.length, 1);
+    assert.equal(errors[0].file, 'apps/back/Dockerfile');
+  });
+
+  it('Other pnpm version in a Dockerfile is an error (SEC-06.13)', async () => {
+    const errors = await versionErrors({
+      '.nvmrc': '26.14.0\n',
+      'package.json': JSON.stringify({ packageManager: 'pnpm@10.28.0' }),
+      'apps/back/Dockerfile': [
+        `FROM node:26.14.0-slim@sha256:${'a'.repeat(64)} AS base`,
+        'RUN npm install -g pnpm@10.27.0',
+      ].join('\n'),
+    });
+
+    assert.equal(errors.length, 1);
+    assert.equal(errors[0].file, 'apps/back/Dockerfile');
+  });
+
   it('Node.js version of the repository passes (SEC-06.13)', async () => {
     const nvmrc = await readFile(join(REPO, '.nvmrc'), 'utf8');
 
     const { errors } = await runChecks(REPO);
 
     assert.match(nvmrc.trim(), /^26\.\d+\.\d+$/);
+    await readFile(join(REPO, 'apps/back/Dockerfile'), 'utf8');
+    await readFile(join(REPO, 'apps/front/Dockerfile'), 'utf8');
     assert.deepEqual(
       errors.filter((f) => f.rule === 'SEC-06.13'),
       [],
@@ -532,6 +559,92 @@ describe('Dependency update config', () => {
 
     assert.deepEqual(
       errors.filter((f) => f.rule === 'SEC-06.14'),
+      [],
+    );
+  });
+});
+
+// Tests of change 261208-1526. Names come from
+// openspec/changes/261208-1526-docker-images/specs/security-checks/spec.md.
+
+const GOOD_FROM = `FROM node:26.14.0-slim@sha256:${'a'.repeat(64)} AS base`;
+const GOOD_IGNORE = '**/node_modules\n**/.env\n**/.env.*\n!**/.env.example\n';
+const DOCKER_ENTRY = [
+  '  - package-ecosystem: "docker"',
+  '    directories: ["/apps/back", "/apps/front"]',
+  '    schedule:',
+  '      interval: "weekly"',
+].join('\n');
+
+/** The errors of `runChecks()` for a folder with CI, Dependabot and these files. */
+async function imageErrors(files) {
+  const root = await folderWith({
+    '.github/workflows/ci.yml': GOOD_CI,
+    'pnpm-workspace.yaml': GOOD_WORKSPACE,
+    '.github/dependabot.yml': `version: 2\nupdates:\n${NPM_ENTRY}\n${ACTIONS_ENTRY}\n${DOCKER_ENTRY}\n`,
+    '.dockerignore': GOOD_IGNORE,
+    ...files,
+  });
+  return (await runChecks(root)).errors;
+}
+
+describe('Container image checks', () => {
+  it('Root user in an image is an error (SEC-05.11)', async () => {
+    const errors = await imageErrors({
+      'apps/back/Dockerfile': `${GOOD_FROM}\nUSER node\nFROM base AS run\nCMD ["node"]\n`,
+    });
+
+    const found = errors.filter((f) => f.rule === 'SEC-05.11');
+    assert.equal(found.length, 1);
+    assert.equal(found[0].file, 'apps/back/Dockerfile');
+  });
+
+  it('Base image without a digest is an error (SEC-06.15)', async () => {
+    const errors = await imageErrors({
+      'apps/back/Dockerfile': 'FROM node:26.14.0-slim AS base\nUSER node\n',
+    });
+
+    const found = errors.filter((f) => f.rule === 'SEC-06.15');
+    assert.equal(found.length, 1);
+    assert.equal(found[0].file, 'apps/back/Dockerfile');
+  });
+
+  it('Env files in the build context are an error (SEC-07.9)', async () => {
+    const root = await folderWith({
+      'apps/back/Dockerfile': `${GOOD_FROM}\nUSER node\n`,
+    });
+
+    const found = (await runChecks(root)).errors.filter(
+      (f) => f.rule === 'SEC-07.9',
+    );
+
+    assert.equal(found.length, 1);
+    assert.equal(found[0].file, '.dockerignore');
+  });
+
+  it('Image without update config is an error (SEC-06.14)', async () => {
+    const root = await folderWith({
+      '.github/workflows/ci.yml': GOOD_CI,
+      'pnpm-workspace.yaml': GOOD_WORKSPACE,
+      '.github/dependabot.yml': `version: 2\nupdates:\n${NPM_ENTRY}\n${ACTIONS_ENTRY}\n`,
+      '.dockerignore': GOOD_IGNORE,
+      'apps/back/Dockerfile': `${GOOD_FROM}\nUSER node\n`,
+    });
+
+    const found = (await runChecks(root)).errors.filter(
+      (f) => f.rule === 'SEC-06.14',
+    );
+
+    assert.equal(found.length, 1);
+    assert.equal(found[0].file, '.github/dependabot.yml');
+  });
+
+  it('Container images of the repository pass (SEC-05.11)', async () => {
+    const { errors } = await runChecks(REPO);
+
+    const rules = ['SEC-05.11', 'SEC-06.14', 'SEC-06.15', 'SEC-07.9'];
+    assert.deepEqual(
+      errors.filter((f) => rules.includes(f.rule)),
       [],
     );
   });

@@ -90,3 +90,32 @@ describe("Env check of each command", () => {
     expect(error).toBeInstanceOf(FrontEnvError);
   });
 });
+
+// Unit tests of change 261208-1526. Names come from
+// openspec/changes/261208-1526-docker-images/specs/front-config/spec.md.
+describe("Standalone output switch", () => {
+  it("Standalone switch gives the standalone output", () => {
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://localhost:3000");
+    vi.stubEnv("NEXT_STANDALONE", "true");
+
+    const result = config(build);
+
+    expect(result.output).toBe("standalone");
+    expect(result.outputFileTracingRoot).toEqual(expect.any(String));
+  });
+
+  it("Wrong standalone switch stops (SEC-07.3)", () => {
+    const error = thrown(() =>
+      parseFrontEnv(
+        {
+          NEXT_PUBLIC_API_URL: "http://localhost:3000",
+          NEXT_STANDALONE: "yes",
+        },
+        build,
+      ),
+    );
+
+    expect(error).toBeInstanceOf(FrontEnvError);
+    expect((error as Error).message).toContain("NEXT_STANDALONE");
+  });
+});

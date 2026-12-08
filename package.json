@@ -12,7 +12,8 @@
     "format:md": "prettier --write \"**/*.md\"",
     "security:check": "node scripts/security-check.mjs",
     "helpers:check": "node scripts/helpers-check.mjs",
-    "test:scripts": "node --test \"scripts/*.test.mjs\""
+    "test:scripts": "node --test \"scripts/*.test.mjs\"",
+    "test:docker": "node --test \"scripts/docker/*.test.mjs\""
   },
   "devDependencies": {
     "prettier": "^3.10.1",
