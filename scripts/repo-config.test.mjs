@@ -39,8 +39,7 @@ describe('Editor settings', () => {
   });
 
   it('Editor indent agrees with Prettier', async () => {
-    const text = await read('.editorconfig');
-    const editor = sections(text);
+    const editor = sections(await read('.editorconfig'));
 
     assert.equal(editor['*'].indent_style, 'space');
     assert.equal(editor['*'].indent_size, '2');
@@ -49,7 +48,9 @@ describe('Editor settings', () => {
       assert.notEqual(prettier.useTabs, true, file);
       assert.ok([undefined, 2].includes(prettier.tabWidth), file);
     }
-    assert.doesNotMatch(text, /max_line_length/);
+    for (const section of Object.values(editor)) {
+      assert.equal(section.max_line_length, undefined);
+    }
   });
 
   it('Markdown keeps the spaces at the end of a line', async () => {
