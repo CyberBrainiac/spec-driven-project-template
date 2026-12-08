@@ -1,4 +1,4 @@
-# Weekly update pull requests to development (openspec change 261208-1524, DU1-DU6).
+# Weekly update pull requests to development (openspec changes 261208-1524, DU1-DU6, and 261208-1526, DI12).
 # `pnpm security:check` checks this file (SEC-06.14).
 version: 2
 updates:
@@ -34,3 +34,19 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: "ci(root)"
+
+  # The tag and the digest of the base image of each Dockerfile (openspec change 261208-1526, DI12).
+  - package-ecosystem: "docker"
+    directories: ["/apps/back", "/apps/front"]
+    target-branch: "development"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Kyiv"
+    groups:
+      base-images:
+        patterns: ["*"]
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(root)"

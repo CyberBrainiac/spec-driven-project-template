@@ -119,7 +119,9 @@ describe('Stop of a container', { skip }, () => {
     const { stdout, stderr } = await docker('logs', id);
     const log = stdout + stderr;
     assert.ok(seconds < 10, `the stop took ${seconds} s`);
-    assert.equal(code, '143');
+    // Node.js as process 1 ignores the SIGTERM that Nest sends again after the
+    // close, so it ends with 0. With `docker run --init` it ends with 143 (DI8).
+    assert.ok(['0', '143'].includes(code), `the exit code is ${code}`);
     assert.match(log, /Back is stopping \(SIGTERM\)/);
     assert.match(log, /Back stopped/);
   });

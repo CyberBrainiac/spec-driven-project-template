@@ -122,9 +122,9 @@ For the Claude Code tools of this repository, see [`docs/claude-code-tools-setup
 
 CI (`.github/workflows/ci.yml`) runs the security check, the lint, the tests, the build, `pnpm audit` and a secret scan on each push and pull request to `development` and `main`.
 
-This repository is a template, so it has no branch rules. In a real app made from it, set the GitHub branch rules of `main` and `development`: a pull request and the passing CI jobs `checks`, `journey` and `secrets` (SEC-06.9 in `docs/security.md`).
+This repository is a template, so it has no branch rules. In a real app made from it, set the GitHub branch rules of `main` and `development`: a pull request and the passing CI jobs `checks`, `journey`, `docker` and `secrets` (SEC-06.9 in `docs/security.md`).
 
-Dependabot (`.github/dependabot.yml`) opens update pull requests to `development` each Monday: one group for the minor and patch versions of npm, one pull request for each major version, and one group for the GitHub Actions. CI checks each pull request. Read the changelog of a major version and the lockfile diff before the merge (SEC-06.11).
+Dependabot (`.github/dependabot.yml`) opens update pull requests to `development` each Monday: one group for the minor and patch versions of npm, one pull request for each major version, one group for the GitHub Actions and one group for the base images of the Dockerfiles. CI checks each pull request. Read the changelog of a major version and the lockfile diff before the merge (SEC-06.11).
 
 ---
 
@@ -174,6 +174,36 @@ pnpm --filter back test
 
 ```bash
 pnpm --filter back test:e2e
+```
+
+---
+
+## 🐳 Docker
+
+Each app has a Dockerfile (`apps/back/Dockerfile`, `apps/front/Dockerfile`). Build the images from the repository root. Next.js puts `NEXT_PUBLIC_API_URL` into the front code at build time, so it is a build argument, and each API URL needs its own front image.
+
+```bash
+docker build -f apps/back/Dockerfile -t template-back .
+```
+
+```bash
+docker build -f apps/front/Dockerfile --build-arg NEXT_PUBLIC_API_URL=https://api.example.com -t template-front .
+```
+
+Run the images. Give the env variables of `apps/back/.env.example` with `-e`. The front image enforces the CSP (`CSP_MODE=enforce`).
+
+```bash
+docker run --rm -p 3000:3000 -e CORS_ORIGIN=https://app.example.com -e APP_VERSION=1.0.0 template-back
+```
+
+```bash
+docker run --rm -p 3001:3001 template-front
+```
+
+Check the built images (the CI job `docker` does the same):
+
+```bash
+pnpm test:docker
 ```
 
 ---

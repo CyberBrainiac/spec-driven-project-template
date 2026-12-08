@@ -306,8 +306,40 @@ async function checkConfig(root, files, out) {
           }
         }
       }
+      // The Dockerfile rows (openspec change 261208-1526, DI5, DI6).
+      const exact = nvmrc.trim();
+      const pnpm = /pnpm@([\d.]+)/.exec(
+        (await readText(root, 'package.json')) ?? '',
+      )?.[1];
+      for (const file of files.filter(isDockerfile)) {
+        const lines = (await readText(root, file)).split(/\r?\n/);
+        lines.forEach((line, i) => {
+          const tag = /^\s*FROM\s+(?:--\S+\s+)*node:([^\s@]+)/i.exec(line)?.[1];
+          if (tag !== undefined && !new RegExp(`^${exact}(\\D|$)`).test(tag)) {
+            error(
+              'SEC-06.13',
+              file,
+              i + 1,
+              `the image tag is "node:${tag}", expected "node:${exact}..."`,
+            );
+          }
+          for (const match of line.matchAll(/pnpm@([\d.]+)/g)) {
+            if (pnpm !== undefined && match[1] !== pnpm) {
+              error(
+                'SEC-06.13',
+                file,
+                i + 1,
+                `pnpm@${match[1]}, expected pnpm@${pnpm} of packageManager`,
+              );
+            }
+          }
+        });
+      }
     }
   }
+
+  // The container image checks (openspec change 261208-1526, DI4, DI5, DI7).
+  await checkImages(root, files, error);
 
   // The CI config checks (openspec change 261207-1145, CI6). They run only when workflows exist.
   const workflows = files.filter((f) =>
@@ -343,7 +375,7 @@ async function checkConfig(root, files, out) {
     if (!secretScan)
       error('SEC-07.1', '.github/workflows', 1, 'no workflow runs gitleaks');
     // SEC-06.14: Dependabot proposes the updates (openspec change 261208-1524, DU7).
-    await checkDependabot(root, workspace, error);
+    await checkDependabot(root, workspace, error, files.filter(isDockerfile));
     // SEC-06.4: an unreviewed install script stops pnpm install.
     if (!/^strictDepBuilds:\s*true\s*$/m.test(workspace ?? '')) {
       error(
@@ -386,8 +418,64 @@ export function dependabotEntries(text) {
     }));
 }
 
-/** SEC-06.14: npm and github-actions updates, with a cooldown of minimumReleaseAge or more. */
-async function checkDependabot(root, workspace, error) {
+/** True for a Dockerfile of an app, for example `apps/back/Dockerfile`. */
+const isDockerfile = (file) => /^apps\/[^/]+\/Dockerfile$/.test(file);
+
+/** SEC-05.11, SEC-06.15 and SEC-07.9 for each Dockerfile of an app. */
+async function checkImages(root, files, error) {
+  const dockerfiles = files.filter(isDockerfile);
+  for (const file of dockerfiles) {
+    const lines = (await readText(root, file)).split(/\r?\n/);
+    const stages = new Set();
+    let user;
+    lines.forEach((line, i) => {
+      const from = /^\s*FROM\s+(?:--\S+\s+)*(\S+)(?:\s+AS\s+(\S+))?/i.exec(
+        line,
+      );
+      if (from) {
+        // SEC-06.15: an image needs a digest; an earlier stage name does not.
+        if (
+          !stages.has(from[1].toLowerCase()) &&
+          !from[1].includes('@sha256:')
+        ) {
+          error('SEC-06.15', file, i + 1, line.trim());
+        }
+        if (from[2]) stages.add(from[2].toLowerCase());
+        user = undefined;
+      }
+      const set = /^\s*USER\s+(\S+)/i.exec(line)?.[1];
+      if (set !== undefined) user = set.split(':')[0];
+    });
+    // SEC-05.11: the last stage runs as a user that is not root.
+    if (user === undefined || user === 'root' || user === '0') {
+      error(
+        'SEC-05.11',
+        file,
+        1,
+        'the last stage has no USER line, or it is root',
+      );
+    }
+  }
+  // SEC-07.9: .dockerignore keeps the env files out of the build context.
+  if (dockerfiles.length > 0) {
+    const ignore = (await readText(root, '.dockerignore')) ?? '';
+    const lines = ignore.split(/\r?\n/).map((line) => line.trim());
+    if (!lines.includes('**/.env') || !lines.includes('**/.env.*')) {
+      error(
+        'SEC-07.9',
+        '.dockerignore',
+        1,
+        '.dockerignore is missing, or it has no **/.env and **/.env.* lines',
+      );
+    }
+  }
+}
+
+/**
+ * SEC-06.14: npm and github-actions updates, with a cooldown of minimumReleaseAge or more,
+ * and a docker entry for the folder of each Dockerfile (openspec change 261208-1526, DI12).
+ */
+async function checkDependabot(root, workspace, error, dockerfiles = []) {
   const file = '.github/dependabot.yml';
   const text = await readText(root, file);
   if (text === undefined) {
@@ -398,6 +486,16 @@ async function checkDependabot(root, workspace, error) {
   for (const ecosystem of ['npm', 'github-actions']) {
     if (!entries.some((e) => e.ecosystem === ecosystem)) {
       error('SEC-06.14', file, 1, `no "${ecosystem}" entry`);
+    }
+  }
+  const docker = entries
+    .filter((e) => e.ecosystem === 'docker')
+    .map((e) => e.text)
+    .join('\n');
+  for (const dockerfile of dockerfiles) {
+    const folder = `/${dockerfile.slice(0, -'/Dockerfile'.length)}`;
+    if (!new RegExp(`['"]${folder}['"]`).test(docker)) {
+      error('SEC-06.14', file, 1, `no "docker" entry for ${folder}`);
     }
   }
   const age = Number(

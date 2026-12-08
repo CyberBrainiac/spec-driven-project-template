@@ -52,5 +52,5 @@ The front image SHALL serve the start page on port 3001 with an enforced content
 
 - **GIVEN** `template-back` runs
 - **WHEN** the test runs `docker stop --time 10` on the container
-- **THEN** the container stops in less than 10 seconds with the exit code 143, not 137
+- **THEN** the container stops in less than 10 seconds with the exit code 0 or 143, not 137
 - **AND** the container log has `Back is stopping (SIGTERM)` and `Back stopped`

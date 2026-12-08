@@ -32,36 +32,38 @@ The code is a starting skeleton: no feature of the product exists yet.
 
 ## 3. Repository map
 
-| Path                                       | Content                                                                                                                                                |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `apps/back/src/main.ts`                    | Bootstrap. Reads `PORT` and logs the URL.                                                                                                              |
-| `apps/back/src/app.module.ts`              | Root module. Imports all feature modules.                                                                                                              |
-| `apps/back/src/health/`                    | `GET /health`: the health route for hosts and container checks (change `261208-1519`)                                                                  |
-| `apps/back/src/<name>/`                    | Feature modules (NEW when the first module comes): controller, service, module, spec files                                                             |
-| `apps/back/src/common/`                    | Code that all back modules use: errors, filters, interceptors, pipes, DTOs, auth guards                                                                |
-| `apps/back/src/common/config/`             | The env variables of the back app: `parseEnv()`                                                                                                        |
-| `apps/back/src/common/outbound/`           | Outbound requests to job platforms: `safeFetch()`, `fetchJson()`, `ALLOWED_HOSTS`                                                                      |
-| `apps/back/test/`                          | End-to-end tests (`*.e2e-spec.ts`)                                                                                                                     |
-| `apps/back/test/helpers/`                  | Shared helpers of the `http` tests: `createTestApp()`, `expectSafeError()`, `expectNoSecretKeys()`                                                     |
-| `apps/front/src/app/`                      | App Router: `layout.tsx`, `page.tsx`, `globals.css`, one folder for each route                                                                         |
-| `apps/front/src/lib/api/`                  | The API layer: `api`, `ApiError` ([`docs/api-layer-client.md`](/docs/api-layer-client.md))                                                             |
-| `apps/front/src/lib/errors/`               | The error report of the front app: `reportClientError()`, the global listeners ([`docs/frontend-error-handling.md`](/docs/frontend-error-handling.md)) |
-| `apps/front/src/instrumentation-client.ts` | Runs in the browser before React starts: installs the global error listeners                                                                           |
-| `apps/front/src/lib/security-headers.ts`   | The security headers of each response, used by `next.config.ts`                                                                                        |
-| `apps/front/src/proxy.ts`                  | Runs before each page request: makes the CSP nonce and sends the policy                                                                                |
-| `apps/front/src/lib/csp.ts`                | `buildCsp()`: the Content Security Policy of a page response                                                                                           |
-| `apps/front/src/app/api/csp-report/`       | `POST /api/csp-report`: logs the CSP violation reports of the browser                                                                                  |
-| `apps/front/journey/`                      | Journey tests (`*.journey.ts`), run by Playwright                                                                                                      |
-| `apps/front/src/lib/safe-content/`         | `sanitizeHtml()` of outside HTML. `SafeHtml` of `@/components/safe-html` renders it.                                                                   |
-| `apps/front/src/lib/query-client.ts`       | The React Query client and its defaults: `makeQueryClient()`, `getQueryClient()`                                                                       |
-| `apps/front/src/lib/connection-status.ts`  | The connection status of the browser: online, offline, server unreachable                                                                              |
-| `apps/front/src/app/providers.tsx`         | `Providers`: the providers of all pages (React Query)                                                                                                  |
-| `apps/front/src/components/`               | UI components that more than one page uses: `ErrorScreen`, `ErrorBlock`                                                                                |
-| `apps/front/public/`                       | Static files                                                                                                                                           |
-| `packages/shared/src/`                     | Interfaces and types that the back app and the front app both use (`@repo/shared`)                                                                     |
-| `scripts/`                                 | Repository scripts: `security-check.mjs` (`pnpm security:check`), `helpers-check.mjs` (`pnpm helpers:check`) and their `node:test` tests               |
-| `openspec/`                                | Specifications (`README.md` gives the process)                                                                                                         |
-| `docs/`                                    | Docs for developers                                                                                                                                    |
+| Path                                            | Content                                                                                                                                                                                                         |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `apps/back/src/main.ts`                         | Bootstrap. Reads `PORT` and logs the URL.                                                                                                                                                                       |
+| `apps/back/src/app.module.ts`                   | Root module. Imports all feature modules.                                                                                                                                                                       |
+| `apps/back/src/health/`                         | `GET /health`: the health route for hosts and container checks (change `261208-1519`)                                                                                                                           |
+| `apps/back/src/<name>/`                         | Feature modules (NEW when the first module comes): controller, service, module, spec files                                                                                                                      |
+| `apps/back/src/common/`                         | Code that all back modules use: errors, filters, interceptors, pipes, DTOs, auth guards                                                                                                                         |
+| `apps/back/src/common/config/`                  | The env variables of the back app: `parseEnv()`                                                                                                                                                                 |
+| `apps/back/src/common/outbound/`                | Outbound requests to job platforms: `safeFetch()`, `fetchJson()`, `ALLOWED_HOSTS`                                                                                                                               |
+| `apps/back/test/`                               | End-to-end tests (`*.e2e-spec.ts`)                                                                                                                                                                              |
+| `apps/back/test/helpers/`                       | Shared helpers of the `http` tests: `createTestApp()`, `expectSafeError()`, `expectNoSecretKeys()`                                                                                                              |
+| `apps/front/src/app/`                           | App Router: `layout.tsx`, `page.tsx`, `globals.css`, one folder for each route                                                                                                                                  |
+| `apps/front/src/lib/api/`                       | The API layer: `api`, `ApiError` ([`docs/api-layer-client.md`](/docs/api-layer-client.md))                                                                                                                      |
+| `apps/front/src/lib/errors/`                    | The error report of the front app: `reportClientError()`, the global listeners ([`docs/frontend-error-handling.md`](/docs/frontend-error-handling.md))                                                          |
+| `apps/front/src/instrumentation-client.ts`      | Runs in the browser before React starts: installs the global error listeners                                                                                                                                    |
+| `apps/front/src/lib/security-headers.ts`        | The security headers of each response, used by `next.config.ts`                                                                                                                                                 |
+| `apps/front/src/proxy.ts`                       | Runs before each page request: makes the CSP nonce and sends the policy                                                                                                                                         |
+| `apps/front/src/lib/csp.ts`                     | `buildCsp()`: the Content Security Policy of a page response                                                                                                                                                    |
+| `apps/front/src/app/api/csp-report/`            | `POST /api/csp-report`: logs the CSP violation reports of the browser                                                                                                                                           |
+| `apps/front/journey/`                           | Journey tests (`*.journey.ts`), run by Playwright                                                                                                                                                               |
+| `apps/front/src/lib/safe-content/`              | `sanitizeHtml()` of outside HTML. `SafeHtml` of `@/components/safe-html` renders it.                                                                                                                            |
+| `apps/front/src/lib/query-client.ts`            | The React Query client and its defaults: `makeQueryClient()`, `getQueryClient()`                                                                                                                                |
+| `apps/front/src/lib/connection-status.ts`       | The connection status of the browser: online, offline, server unreachable                                                                                                                                       |
+| `apps/front/src/app/providers.tsx`              | `Providers`: the providers of all pages (React Query)                                                                                                                                                           |
+| `apps/front/src/components/`                    | UI components that more than one page uses: `ErrorScreen`, `ErrorBlock`                                                                                                                                         |
+| `apps/front/public/`                            | Static files                                                                                                                                                                                                    |
+| `packages/shared/src/`                          | Interfaces and types that the back app and the front app both use (`@repo/shared`)                                                                                                                              |
+| `apps/back/Dockerfile`, `apps/front/Dockerfile` | The container images of the apps. Build them from the repository root (README "Docker", change `261208-1526`)                                                                                                   |
+| `.dockerignore`                                 | The files that stay out of the build context of the images: `node_modules`, builds, `.env` files (SEC-07.9)                                                                                                     |
+| `scripts/`                                      | Repository scripts: `security-check.mjs` (`pnpm security:check`), `helpers-check.mjs` (`pnpm helpers:check`) and their `node:test` tests. `scripts/docker/`: the smoke tests of the images (`pnpm test:docker`) |
+| `openspec/`                                     | Specifications (`README.md` gives the process)                                                                                                                                                                  |
+| `docs/`                                         | Docs for developers                                                                                                                                                                                             |
 
 ### Shared package (`packages/shared`)
 
@@ -219,23 +221,30 @@ pnpm helpers:check
 pnpm --filter @repo/shared test
 ```
 
-CI: `.github/workflows/ci.yml` runs the security check, the helpers check, the lint, the tests, the build, `pnpm audit` and `gitleaks` for each push and pull request to `development` and `main`. `strictDepBuilds` stops `pnpm install` when a new package has an install script that `pnpm-workspace.yaml` does not list.
+```bash
+pnpm test:docker
+```
+
+CI: `.github/workflows/ci.yml` runs the security check, the helpers check, the lint, the tests, the build, `pnpm audit` and `gitleaks` for each push and pull request to `development` and `main`. The job `docker` builds both images and runs `pnpm test:docker`. `strictDepBuilds` stops `pnpm install` when a new package has an install script that `pnpm-workspace.yaml` does not list.
 
 `helpers:check` compares `docs/general-utility.md` with the code. `security:check` runs the static and config checks of `docs/security.md` §11. `pnpm install` takes only package versions that are one day old or more (`minimumReleaseAge`, SEC-06.3).
 
 `test:journey` builds and starts the front app with `CSP_MODE=enforce` and runs the journey tests in Chromium. Run `pnpm --filter front exec playwright install chromium` one time first. `PW_CHROMIUM_PATH` can point to an installed Chromium.
 
+`test:docker` starts the images `template-back` and `template-front` and checks the health route, the user, the env files and the stop. Build the images first (README "Docker"). The tests skip when `docker` is not installed.
+
 ### Environment variables
 
-| Variable              | App   | Default                 | Use                                                                                                      |
-| --------------------- | ----- | ----------------------- | -------------------------------------------------------------------------------------------------------- |
-| `PORT`                | back  | `3000`                  | The port of the back app.                                                                                |
-| `CORS_ORIGIN`         | back  | `http://localhost:3001` | The origin that CORS allows.                                                                             |
-| `APP_VERSION`         | back  | `unknown`               | The version of the deploy in `GET /health`, for example the git commit.                                  |
-| `LOG_FORMAT`          | back  | `text`                  | `json` writes each log entry as one JSON line for a log service.                                         |
-| `TRUST_PROXY`         | back  | `0`                     | The number of proxies in front of the back app. The rate limit then counts the client IP address.        |
-| `NEXT_PUBLIC_API_URL` | front | `http://localhost:3000` | The base URL of the API layer. The default is for `next dev` only: `next build` needs the variable.      |
-| `CSP_MODE`            | front | `report-only`           | `enforce` sends `Content-Security-Policy`. Each other value sends `Content-Security-Policy-Report-Only`. |
+| Variable              | App   | Default                 | Use                                                                                                        |
+| --------------------- | ----- | ----------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `PORT`                | back  | `3000`                  | The port of the back app.                                                                                  |
+| `CORS_ORIGIN`         | back  | `http://localhost:3001` | The origin that CORS allows.                                                                               |
+| `APP_VERSION`         | back  | `unknown`               | The version of the deploy in `GET /health`, for example the git commit.                                    |
+| `LOG_FORMAT`          | back  | `text`                  | `json` writes each log entry as one JSON line for a log service.                                           |
+| `TRUST_PROXY`         | back  | `0`                     | The number of proxies in front of the back app. The rate limit then counts the client IP address.          |
+| `NEXT_PUBLIC_API_URL` | front | `http://localhost:3000` | The base URL of the API layer. The default is for `next dev` only: `next build` needs the variable.        |
+| `CSP_MODE`            | front | `report-only`           | `enforce` sends `Content-Security-Policy`. `report-only` sends `Content-Security-Policy-Report-Only`.      |
+| `NEXT_STANDALONE`     | front | no value                | `true` makes the standalone output of `next build` for the front image. Only the front Dockerfile sets it. |
 
 The back app checks its variables at startup (`parseEnv()` of `apps/back/src/common/config/env.ts`). Add a new variable to its schema. `apps/back/.env.example` shows the names.
 

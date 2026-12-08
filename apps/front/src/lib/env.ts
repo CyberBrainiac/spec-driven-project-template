@@ -12,6 +12,8 @@ export type FrontEnv = Readonly<{
   /** Missing only at `next start`: the value is in the code of the build. */
   NEXT_PUBLIC_API_URL?: string;
   CSP_MODE: "enforce" | "report-only";
+  /** `true` in the Docker build: Next.js makes the standalone output (openspec change 261208-1526, DI10). */
+  NEXT_STANDALONE?: "true";
 }>;
 
 /** A wrong env variable. The message names the variable, never its value (SEC-07.3). */
@@ -57,6 +59,9 @@ function schemaOf(phase: string) {
         error: "must be enforce or report-only",
       })
       .default("report-only"),
+    NEXT_STANDALONE: z
+      .literal("true", { error: "must be true or not set" })
+      .optional(),
   });
 }
 
@@ -76,6 +81,8 @@ export function parseFrontEnv(
     throw new FrontEnvError(`Wrong env variables: ${lines.join("; ")}`);
   }
   const env: Record<string, unknown> = { ...result.data };
-  if (env.NEXT_PUBLIC_API_URL === undefined) delete env.NEXT_PUBLIC_API_URL;
+  for (const key of Object.keys(env)) {
+    if (env[key] === undefined) delete env[key];
+  }
   return Object.freeze(env) as FrontEnv;
 }

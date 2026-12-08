@@ -1,0 +1,15 @@
+# The build context of the Docker images (openspec change 261208-1526, DI4).
+# `pnpm security:check` checks the env lines (SEC-07.9).
+**/node_modules
+**/.next
+**/dist
+**/.turbo
+**/coverage
+.git
+**/.env
+**/.env.*
+!**/.env.example
+test-results
+playwright-report
+.idea
+.claude
