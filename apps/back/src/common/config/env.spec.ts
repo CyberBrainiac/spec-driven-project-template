@@ -71,3 +71,16 @@ describe('Trusted proxy variable', () => {
     expect((error as EnvError).message).toContain('TRUST_PROXY');
   });
 });
+
+describe('Log format variable', () => {
+  it('Missing log format is text (SEC-07.3)', () => {
+    expect(parseEnv({})).toMatchObject({ LOG_FORMAT: 'text' });
+  });
+
+  it('Wrong log format stops the start (SEC-07.3)', () => {
+    const error = thrown(() => parseEnv({ LOG_FORMAT: 'xml' }));
+
+    expect(error).toBeInstanceOf(EnvError);
+    expect((error as EnvError).message).toContain('LOG_FORMAT');
+  });
+});

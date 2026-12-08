@@ -4,9 +4,9 @@
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] NEW `apps/back/src/common/logging/create-logger.spec.ts` — requirement "Log format".
-- [ ] `apps/back/src/common/errors/error-logger.spec.ts` — requirement "JSON error log". Set `LOG_FORMAT` with `vi.stubEnv()`. For "JSON entry is one line", call `Logger.overrideLogger(createLogger('json'))` and restore the logger after the test.
-- [ ] `apps/back/src/common/config/env.spec.ts` — requirement "Log format variable".
+- [x] NEW `apps/back/src/common/logging/create-logger.spec.ts` — requirement "Log format".
+- [x] `apps/back/src/common/errors/error-logger.spec.ts` — requirement "JSON error log". Set `LOG_FORMAT` with `vi.stubEnv()`. For "JSON entry is one line", call `Logger.overrideLogger(createLogger('json'))` and restore the logger after the test.
+- [x] `apps/back/src/common/config/env.spec.ts` — requirement "Log format variable".
 
 Run `pnpm --filter back test`. Expected failures: `create-logger.ts` does not exist, `logError()` writes a text line, and the result of `parseEnv()` has no `LOG_FORMAT`.
 

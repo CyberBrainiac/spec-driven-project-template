@@ -1,6 +1,7 @@
 import { Logger } from '@nestjs/common';
 import type { AppError } from '@repo/shared';
 import { logError } from './error-logger.js';
+import { createLogger } from '../logging/create-logger.js';
 
 // Unit tests of change 261124-0853. Names come from
 // openspec/specs/error-handling/spec.md.
@@ -245,5 +246,99 @@ describe('Request ID in the error log', () => {
 
     const [text] = texts(errorSpy);
     expect(text).toContain('req=-');
+  });
+});
+
+// Unit tests of change 261208-1522. Names come from
+// openspec/changes/261208-1522-json-logs/specs/error-handling/spec.md.
+describe('JSON error log', () => {
+  beforeEach(() => {
+    vi.stubEnv('LOG_FORMAT', 'json');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  /** The message of the one call of the spy. */
+  function entryOf(spy: {
+    mock: { calls: unknown[][] };
+  }): Record<string, unknown> {
+    expect(spy.mock.calls).toHaveLength(1);
+    return spy.mock.calls[0]?.[0] as Record<string, unknown>;
+  }
+
+  it('JSON entry of a server error', () => {
+    logError(appError({ requestId: 'edge-7f3a9c21', stack: STACK_3_LINES }));
+
+    const entry = entryOf(errorSpy);
+    expect(entry).toMatchObject({
+      status: 500,
+      code: 'INTERNAL_SERVER_ERROR',
+      location: '/example',
+      requestId: 'edge-7f3a9c21',
+      type: 'TypeError',
+      stack: STACK_3_LINES,
+    });
+    expect(entry).not.toHaveProperty('userId');
+  });
+
+  it('JSON entry of a client error', () => {
+    logError(
+      appError({
+        code: 'RESOURCE_NOT_FOUND',
+        status: 404,
+        userId: 'user-a',
+        stack: STACK_3_LINES,
+      }),
+    );
+
+    const entry = entryOf(warnSpy);
+    expect(entry).toMatchObject({ status: 404, userId: 'user-a' });
+    expect(entry).not.toHaveProperty('type');
+    expect(entry).not.toHaveProperty('stack');
+  });
+
+  it('JSON entry of a wrapper error', () => {
+    logError(
+      appError({
+        type: 'SuppressedError',
+        status: 404,
+        code: 'RESOURCE_NOT_FOUND',
+        inner: [
+          appError({ status: 404, code: 'RESOURCE_NOT_FOUND' }),
+          appError({ status: 500 }),
+        ],
+      }),
+    );
+
+    const entry = entryOf(errorSpy);
+    expect(entry.inner).toHaveLength(2);
+    expect(entry.inner).toMatchObject([{ status: 404 }, { status: 500 }]);
+  });
+
+  it('JSON entry is one line (SEC-03.10)', () => {
+    vi.restoreAllMocks();
+    const writeSpy = vi
+      .spyOn(process.stdout, 'write')
+      .mockImplementation(() => true);
+    Logger.overrideLogger(createLogger('json'));
+    try {
+      logError(
+        appError({
+          code: 'RESOURCE_NOT_FOUND',
+          status: 404,
+          message: 'Vacancy 42\nERROR 500 FAKE',
+        }),
+      );
+    } finally {
+      Logger.overrideLogger(createLogger('text'));
+    }
+
+    expect(writeSpy).toHaveBeenCalledTimes(1);
+    const text = String(writeSpy.mock.calls[0]?.[0]);
+    expect(text.indexOf('\n')).toBe(text.length - 1);
+    const parsed = JSON.parse(text) as { message: { message: string } };
+    expect(parsed.message.message).toBe('Vacancy 42\nERROR 500 FAKE');
   });
 });
