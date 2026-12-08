@@ -1,6 +1,6 @@
 # 261208-1523 — Env check of the front app
 
-Status: Draft
+Status: Reviewed
 Type: Feature
 Depends on: none
 Decisions: FE1–FE6 (`design.md` §1)

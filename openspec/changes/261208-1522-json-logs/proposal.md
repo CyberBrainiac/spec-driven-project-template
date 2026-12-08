@@ -1,6 +1,6 @@
 # 261208-1522 — JSON logs of the back app
 
-Status: Draft
+Status: Reviewed
 Type: Feature
 Depends on: 261208-1521 (`requestId` of the `AppError`)
 Decisions: JL1–JL7 (`design.md` §1)

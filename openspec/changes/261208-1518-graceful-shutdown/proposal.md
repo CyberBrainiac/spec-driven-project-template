@@ -1,6 +1,6 @@
 # 261208-1518 — Graceful shutdown of the back app
 
-Status: Draft
+Status: Reviewed
 Type: Feature
 Depends on: none
 Decisions: GS1–GS5 (`design.md` §1)
