@@ -201,7 +201,7 @@ The levels are the same as in the back app (`backend-error-handling.md` §5). Ea
 [api] POST /companies → NETWORK_ERROR "Cannot reach the server. Try again later." (1 attempt, 3 ms)
 ```
 
-- The object has `code`, `status`, `message`, `details`, `method`, `location`, `attempts`, `durationMs`, `timestamp` and `cause`.
+- The object has `code`, `status`, `message`, `details`, `method`, `location`, `attempts`, `durationMs`, `timestamp`, `requestId` and `cause`. `requestId` is `metadata.requestId` of the error response: the back log line has the same ID (change `261208-1521`).
 - The entry has no query string, no headers and no request body. A token or an HR contact must not go to the log.
 - After the entry, `logApiError()` marks the error as reported. A query or an error boundary that gets the same error writes no second entry (`frontend-error-handling.md` §4).
 - In development, each retry also writes a debug line: `[api] GET /vacancies → 503 SERVICE_UNAVAILABLE, retry 1 of 3 in 1000 ms`.

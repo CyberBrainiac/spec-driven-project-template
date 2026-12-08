@@ -23,6 +23,8 @@ export interface ErrorMetadata {
   /** The path of the request without the query string. */
   path: string;
   errorCode: ErrorCode;
+  /** The request ID, also outside development (openspec change 261208-1521, RQ5). */
+  requestId?: string;
   /** Development only. */
   debug?: ErrorDebug;
 }

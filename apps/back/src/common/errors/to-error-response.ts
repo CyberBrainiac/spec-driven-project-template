@@ -24,6 +24,8 @@ export function toErrorResponse(
       debug,
     },
   };
+  // The request ID stays outside development (openspec change 261208-1521, RQ5).
+  if (appError.requestId) body.metadata.requestId = appError.requestId;
   if (appError.details) body.details = appError.details;
   return body;
 }

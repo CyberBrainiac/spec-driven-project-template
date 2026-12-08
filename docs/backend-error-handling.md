@@ -80,6 +80,7 @@ classDiagram
     timestamp: string
     path: string
     errorCode: ErrorCode
+    requestId?: string
     debug?: ErrorDebug
   }
   class ErrorDebug {
@@ -229,12 +230,13 @@ flowchart TD
 | status 400 to 499, source `http`                                                 | `warn`  |
 
 ```text
-WARN  404 RESOURCE_NOT_FOUND http /vacancies/42 user=user-a "Vacancy 42 not found"
-ERROR 500 INTERNAL_SERVER_ERROR http /vacancies/42 user=user-a "Cannot read properties of undefined (reading 'id')" type=TypeError stack="TypeError: ...\n    at ..."
-ERROR 502 EXTERNAL_API_ERROR http /vacancies user=- "The job aggregator failed" type=CustomException stack="..." cause="Error: connect ECONNREFUSED 10.0.0.5:443"
+WARN  404 RESOURCE_NOT_FOUND http /vacancies/42 user=user-a req=1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed "Vacancy 42 not found"
+ERROR 500 INTERNAL_SERVER_ERROR http /vacancies/42 user=user-a req=edge-7f3a9c21 "Cannot read properties of undefined (reading 'id')" type=TypeError stack="TypeError: ...\n    at ..."
+ERROR 502 EXTERNAL_API_ERROR http /vacancies user=- req=- "The job aggregator failed" type=CustomException stack="..." cause="Error: connect ECONNREFUSED 10.0.0.5:443"
 ```
 
 - `user=` is the ID of the session user, or `-` with no session. The filter sets it from `request.user`, so the `warn` lines of `401`, `403` and `429` are a security event log (change `261207-1137`, SEC-10.5).
+- `req=` is the request ID: the header `X-Request-Id` of the response and `metadata.requestId` of the error response. The middleware `requestId()` keeps a safe ID of the request header, or makes a UUID (change `261208-1521`). `req=-` is an error outside a request.
 - Outside development, one error is one line. The logger changes each line break in a text to the 2 characters `\n`, so a user value cannot make a fake log line.
 - In development, the stack goes on extra lines, so you can read it.
 - A wrapper error gives one more line for each inner error.
@@ -290,7 +292,7 @@ A business error. The request was `GET /vacancies/42?token=abc`:
   "data": null,
   "statusCode": 404,
   "message": "Vacancy 42 not found",
-  "metadata": { "timestamp": "2026-11-26T08:00:00.000Z", "path": "/vacancies/42", "errorCode": "RESOURCE_NOT_FOUND" }
+  "metadata": { "timestamp": "2026-11-26T08:00:00.000Z", "path": "/vacancies/42", "errorCode": "RESOURCE_NOT_FOUND", "requestId": "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed" }
 }
 ```
 
@@ -356,7 +358,7 @@ A success response:
 | GraphQL, gRPC, Telegram bot                               | The filter gives the error back in the form of that context. It returns this reply: NestJS reads the result `undefined` as "not handled", logs the error again and can send the real message. | the change that adds it                               |
 | A route that must not be wrapped (SSE, redirect, webhook) | A decorator `@RawResponse()` that the interceptor skips.                                                                                                                                      | the first such route                                  |
 | Jobs with retries (`runJob()`)                            | Log with the source `job`. Try again when `appError.retryable` is true.                                                                                                                       | the first cron job or queue                           |
-| JSON log, Sentry, request ID                              | One more function of the type `ErrorLogger`.                                                                                                                                                  | when the logs go to a service                         |
+| Sentry, request ID in other log lines                     | One more function of the type `ErrorLogger`. The request ID of a line outside the error log needs `AsyncLocalStorage` (change `261208-1521`, RQ7).                                            | when the logs go to a service                         |
 | Front API client                                          | It turns a response or a network error into an `AppError`, and uses `HTTP_STATUS_MESSAGES` for a response with no error code. The overview is [`api-layer-client.md`](api-layer-client.md).   | the changes `261201-1412` to `261201-1415` (archived) |
 
 ## 10. Specs

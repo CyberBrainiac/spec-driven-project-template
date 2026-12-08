@@ -39,6 +39,8 @@ export function logApiError(error: ApiError, context: ApiLogContext): void {
       attempts: context.attempts,
       durationMs: context.durationMs,
       timestamp: error.timestamp,
+      // The back log line has the same ID (openspec change 261208-1521, RQ6).
+      ...(error.requestId && { requestId: error.requestId }),
       ...(error.cause && { cause: error.cause }),
     };
 

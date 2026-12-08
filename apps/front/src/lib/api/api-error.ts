@@ -27,6 +27,7 @@ interface ApiErrorFields extends FailedRequest {
   timestamp: string;
   cause?: ErrorCause;
   retryAfterMs?: number;
+  requestId?: string;
 }
 
 /** The error of each failed call of the API layer (openspec change 261201-1412, AC5). */
@@ -46,6 +47,8 @@ export class ApiError extends Error implements AppError {
   declare readonly cause?: ErrorCause;
   /** The wait of a valid `Retry-After` of the response, in ms (openspec change 261201-1414, AR9). */
   declare readonly retryAfterMs?: number;
+  /** `metadata.requestId` of the error response (openspec change 261208-1521, RQ6). */
+  declare readonly requestId?: string;
 
   constructor(fields: ApiErrorFields) {
     super(fields.message, fields.cause ? { cause: fields.cause } : undefined);
@@ -59,6 +62,7 @@ export class ApiError extends Error implements AppError {
     if (fields.details) this.details = fields.details;
     if (fields.retryAfterMs !== undefined)
       this.retryAfterMs = fields.retryAfterMs;
+    if (fields.requestId) this.requestId = fields.requestId;
   }
 }
 
@@ -116,6 +120,7 @@ export function apiErrorFromResponse(
     details: body.details,
     timestamp: metadata?.timestamp ?? new Date().toISOString(),
     retryAfterMs,
+    requestId: metadata?.requestId,
     cause: debug && {
       type: debug.exceptionType,
       message,

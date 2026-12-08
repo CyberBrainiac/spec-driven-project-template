@@ -14,20 +14,20 @@ Run `pnpm --filter back test`, `pnpm --filter back test:e2e request-id` and `pnp
 
 ## 2. Code (step 5)
 
-- [ ] `packages/shared/src/app-error.ts` — `requestId?: string` in `AppError` (RQ4).
-- [ ] `packages/shared/src/api-response.ts` — `requestId?: string` in `ErrorMetadata` (RQ5).
-- [ ] `apps/back/src/common/auth/session-user.ts` — `id?: string` in `RequestWithUser` (RQ2).
-- [ ] NEW `apps/back/src/common/request-id/request-id.middleware.ts` — `requestId()` (RQ1–RQ3).
-- [ ] `apps/back/src/configure-app.ts` — `app.use(requestId())` before `helmet()` (RQ1).
-- [ ] `apps/back/src/common/filters/all-exceptions.filter.ts` — copy `request.id` into the `AppError` (RQ4).
-- [ ] `apps/back/src/common/errors/to-error-response.ts` — `metadata.requestId` (RQ5).
-- [ ] `apps/back/src/common/errors/error-logger.ts` — `req=<id>` in the first line (RQ4).
-- [ ] `apps/front/src/lib/api/api-error.ts` — `requestId` from `metadata.requestId` (RQ6).
-- [ ] `apps/front/src/lib/api/api-log.ts` — `requestId` in the log object (RQ6).
-- [ ] `docs/backend-error-handling.md` — the log line with `req=` and `metadata.requestId` in the error response.
-- [ ] `docs/backend-error-handling.md` §9 — change the row "JSON log, Sentry, request ID": RQ7 is not built yet.
-- [ ] `docs/api-layer-client.md` — `requestId` in the log entry.
-- [ ] `docs/security.md` §0.7 — row of change `261208-1521`: area "Back app: request ID", rules "SEC-03.10, SEC-10.5".
+- [x] `packages/shared/src/app-error.ts` — `requestId?: string` in `AppError` (RQ4).
+- [x] `packages/shared/src/api-response.ts` — `requestId?: string` in `ErrorMetadata` (RQ5).
+- [x] `apps/back/src/common/auth/session-user.ts` — `id?: string` in `RequestWithUser` (RQ2).
+- [x] NEW `apps/back/src/common/request-id/request-id.middleware.ts` — `requestId()` (RQ1–RQ3).
+- [x] `apps/back/src/configure-app.ts` — `app.use(requestId())` before `helmet()` (RQ1).
+- [x] `apps/back/src/common/filters/all-exceptions.filter.ts` — copy `request.id` into the `AppError` (RQ4).
+- [x] `apps/back/src/common/errors/to-error-response.ts` — `metadata.requestId` (RQ5).
+- [x] `apps/back/src/common/errors/error-logger.ts` — `req=<id>` in the first line (RQ4).
+- [x] `apps/front/src/lib/api/api-error.ts` — `requestId` from `metadata.requestId` (RQ6).
+- [x] `apps/front/src/lib/api/api-log.ts` — `requestId` in the log object (RQ6).
+- [x] `docs/backend-error-handling.md` — the log line with `req=` and `metadata.requestId` in the error response.
+- [x] `docs/backend-error-handling.md` §9 — change the row "JSON log, Sentry, request ID": RQ7 is not built yet.
+- [x] `docs/api-layer-client.md` — `requestId` in the log entry.
+- [x] `docs/security.md` §0.7 — row of change `261208-1521`: area "Back app: request ID", rules "SEC-03.10, SEC-10.5".
 - [ ] At the archive (README §9): make `openspec/specs/request-id/spec.md`. Add the requirements to `openspec/specs/error-handling/spec.md`. Replace the requirement in `openspec/specs/api-client/spec.md`.
 
 ## 3. Checks
@@ -62,4 +62,7 @@ pnpm security:check
 
 ## 4. Results
 
-Not run yet.
+Run on 2026-12-08 with Node.js 26.14.0 in the cloud (Linux).
+
+- Before the code: the 17 new or changed scenarios that check a request ID failed (no header, no `requestId`, no `req=`, the middleware did not exist).
+- Pass: `pnpm --filter @repo/shared test` (17), `pnpm --filter back test` (126), `pnpm --filter back test:e2e` (50), `pnpm --filter front test` (124), `pnpm lint`, `pnpm build`, `pnpm security:check` (0 errors, 9 review hits), `pnpm helpers:check`.

@@ -43,6 +43,8 @@ export interface AppError {
   cause?: ErrorCause;
   /** The ID of the session user of the request, for the security event log (openspec change 261207-1137, AG8). */
   userId?: string;
+  /** The request ID of the HTTP request (openspec change 261208-1521, RQ4). */
+  requestId?: string;
   /** The inner errors of a wrapper error, at most 10. */
   inner?: AppError[];
 }

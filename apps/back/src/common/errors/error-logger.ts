@@ -30,7 +30,8 @@ function formatLines(
 ): string[] {
   const inner = error.inner ?? [];
   // `user=` makes the warn lines a security event log (openspec change 261207-1137, AG8).
-  let first = `${error.status} ${error.code} ${error.source} ${error.location ?? '-'} user=${error.userId ?? '-'} "${error.message}"`;
+  // `req=` is the request ID (openspec change 261208-1521, RQ4).
+  let first = `${error.status} ${error.code} ${error.source} ${error.location ?? '-'} user=${error.userId ?? '-'} req=${error.requestId ?? '-'} "${error.message}"`;
   if (inner.length > 0) first += ` inner=${inner.length}`;
   if (errorLevel) {
     first += ` type=${error.type}`;

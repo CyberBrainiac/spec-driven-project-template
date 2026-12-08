@@ -6,5 +6,8 @@ export interface SessionUser {
   roles: string[];
 }
 
-/** A request after AuthGuard: `user` is the session user, or missing on a public route. */
-export type RequestWithUser = Request & { user?: SessionUser };
+/**
+ * A request after AuthGuard: `user` is the session user, or missing on a public route.
+ * `id` is the request ID of the middleware `requestId()` (openspec change 261208-1521, RQ2).
+ */
+export type RequestWithUser = Request & { user?: SessionUser; id?: string };

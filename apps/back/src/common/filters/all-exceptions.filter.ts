@@ -55,6 +55,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
     );
     // The security event log has the user (SEC-10.5) (openspec change 261207-1137, AG8).
     if (request.user) appError.userId = request.user.id;
+    // One ID in the log line and the error response (openspec change 261208-1521, RQ4).
+    if (request.id) appError.requestId = request.id;
     this.safeLog(appError);
 
     if (response.headersSent) {

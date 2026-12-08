@@ -107,6 +107,7 @@ These OpenSpec changes apply the rules that need code now. The rules of the area
 | `261208-1414`                           | Node.js runtime                                      | SEC-06.12, SEC-06.13                                         |
 | `261208-1519`                           | Back app: health route                               | SEC-01.3, SEC-05.6                                           |
 | `261208-1520`                           | Back app: client IP address behind a proxy           | SEC-09.8                                                     |
+| `261208-1521`                           | Back app: request ID                                 | SEC-03.10, SEC-10.5                                          |
 
 ---
 
