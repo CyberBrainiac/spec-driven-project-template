@@ -1,0 +1,97 @@
+# CI of the repository (openspec change 261207-1145, CI1–CI5; job docker: 261208-1526).
+# Each `uses:` is pinned to a commit SHA, with the version as a comment (SEC-06.8).
+name: CI
+
+on:
+  push:
+    branches: [development, main]
+  pull_request:
+    branches: [development, main]
+
+# A read-only token: a hostile step cannot change the repository (SEC-06.8).
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    # `next build` needs the API URL (openspec change 261208-1523, FE5).
+    env:
+      NEXT_PUBLIC_API_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      # Only the locked versions (SEC-06.2).
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm security:check
+      # The helper index agrees with the code (openspec change 261207-1427, HC7).
+      - run: pnpm helpers:check
+      - run: pnpm --filter @repo/shared test
+      - run: pnpm test:scripts
+      - run: pnpm lint
+      - run: pnpm --filter back test
+      - run: pnpm --filter back test:e2e
+      - run: pnpm --filter front test
+      - run: pnpm build
+      # A high or critical hole in a package stops the merge (SEC-06.6).
+      - run: pnpm audit --audit-level high
+
+  journey:
+    needs: checks
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_API_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The front build reads the build of @repo/shared.
+      - run: pnpm --filter @repo/shared build
+      - run: pnpm --filter front exec playwright install --with-deps chromium
+      # The CSP check needs a real browser (SEC-05.8).
+      - run: pnpm --filter front test:journey
+
+  # The two images build, start and stop cleanly (openspec change 261208-1526, DI12).
+  docker:
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      # .dockerignore must keep this file out of the image (SEC-07.9).
+      - run: echo "SECRET_MARKER=1" > apps/back/.env
+      - run: docker build -f apps/back/Dockerfile -t template-back .
+      - run: docker build -f apps/front/Dockerfile --build-arg NEXT_PUBLIC_API_URL=http://localhost:3000 -t template-front .
+      - run: pnpm test:docker
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      # One fixed gitleaks release, checked against its SHA-256 (SEC-07.1).
+      - name: Scan the Git history for secrets
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+        run: |
+          curl -sSfL -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+          ./gitleaks git --redact --exit-code 1

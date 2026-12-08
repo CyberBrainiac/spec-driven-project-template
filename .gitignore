@@ -21,6 +21,10 @@ dist/
 # Test coverage
 coverage/
 
+# Playwright output (openspec change 261207-1142)
+test-results/
+playwright-report/
+
 # Editors and OS
 .idea/
 .vscode/*

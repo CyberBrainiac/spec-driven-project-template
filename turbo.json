@@ -5,6 +5,9 @@
       "dependsOn": [
         "^build"
       ],
+      "env": [
+        "NEXT_STANDALONE"
+      ],
       "outputs": [
         "dist/**",
         ".next/**",
@@ -13,7 +16,10 @@
     },
     "dev": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "dependsOn": [
+        "^build"
+      ]
     },
     "lint": {}
   }
