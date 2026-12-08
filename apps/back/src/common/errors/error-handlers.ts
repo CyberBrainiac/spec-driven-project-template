@@ -1,16 +1,10 @@
 import { HttpException } from '@nestjs/common';
-import { CODE_BY_STATUS, isErrorCode } from '@repo/shared';
+import { CODE_BY_STATUS, errorType, isErrorCode } from '@repo/shared';
 import type { ErrorCode } from '@repo/shared';
 import type { ErrorHandler, HandledError } from './error-handler.js';
 import { CustomException } from './custom.exception.js';
 
 // The error handlers of the back app (openspec change 261124-0853, EH4, EH5).
-
-/** The class name of an error. A DOMException uses its name, for example 'TimeoutError'. */
-export function errorType(error: Error): string {
-  if (error instanceof DOMException) return error.name;
-  return error.constructor?.name || error.name;
-}
 
 /** Removes the query from the unknown-route message: 'Cannot GET /a?token=1' -> 'Cannot GET /a'. */
 export function removeRouteQuery(text: string): string {

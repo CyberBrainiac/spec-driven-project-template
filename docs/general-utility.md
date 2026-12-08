@@ -25,8 +25,6 @@ This page lists the helper functions of the project by topic: data transformatio
 
 Put a helper in `packages/shared` when it can go there, also when only one app uses it now. Then both apps find it in one place.
 
-Some helpers were written before this page and sit in other files. Their rows give the real file.
-
 ## 3. How to write a row
 
 | Column       | Content                                                                                                                                  |
@@ -71,11 +69,11 @@ None yet.
 
 ### 4.5 URLs and HTTP
 
-| Function                      | File                               | What it does                                                                                                             |
-| ----------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `parseRetryAfter(value, now)` | `apps/front/src/lib/api/retry.ts`  | Changes a `Retry-After` header (seconds or an HTTP date) to ms. Gives `undefined` for a bad value.                       |
-| `safeHttpUrl(value)`          | `packages/shared/src/utils/url.ts` | Gives the URL when it is an absolute `https:` or `http:` URL, else `null` (link from outside data, `javascript:` links). |
-| `safeRedirectPath(value)`     | `packages/shared/src/utils/url.ts` | Gives the value when it is a path of this app, else `'/'` (open redirect, `returnTo`, `next`).                           |
+| Function                      | File                                | What it does                                                                                                             |
+| ----------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `parseRetryAfter(value, now)` | `packages/shared/src/utils/http.ts` | Changes a `Retry-After` header (seconds or an HTTP date) to ms. Gives `undefined` for a bad value.                       |
+| `safeHttpUrl(value)`          | `packages/shared/src/utils/url.ts`  | Gives the URL when it is an absolute `https:` or `http:` URL, else `null` (link from outside data, `javascript:` links). |
+| `safeRedirectPath(value)`     | `packages/shared/src/utils/url.ts`  | Gives the value when it is a path of this app, else `'/'` (open redirect, `returnTo`, `next`).                           |
 
 ### 4.6 Type guards
 
@@ -85,15 +83,15 @@ None yet.
 
 ### 4.7 Async
 
-| Function            | File                              | What it does                                                                                 |
-| ------------------- | --------------------------------- | -------------------------------------------------------------------------------------------- |
-| `wait(ms, signal?)` | `apps/front/src/lib/api/retry.ts` | Resolves after `ms` (sleep, delay). Rejects with `signal.reason` when the signal is aborted. |
+| Function            | File                                 | What it does                                                                                 |
+| ------------------- | ------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `wait(ms, signal?)` | `packages/shared/src/utils/async.ts` | Resolves after `ms` (sleep, delay). Rejects with `signal.reason` when the signal is aborted. |
 
 ### 4.8 Errors
 
-| Function           | File                                            | What it does                                                                               |
-| ------------------ | ----------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `errorType(error)` | `apps/back/src/common/errors/error-handlers.ts` | The class name of an error. A `DOMException` gives its `name`, for example `TimeoutError`. |
+| Function           | File                                 | What it does                                                                               |
+| ------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------ |
+| `errorType(error)` | `packages/shared/src/utils/error.ts` | The class name of an error. A `DOMException` gives its `name`, for example `TimeoutError`. |
 
 ### 4.9 Environment
 

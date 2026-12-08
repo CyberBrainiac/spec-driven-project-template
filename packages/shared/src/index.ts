@@ -22,5 +22,8 @@ export {
 } from './error-codes.js';
 export type { ErrorCode, ErrorDefinition } from './error-codes.js';
 export { HTTP_STATUS_MESSAGES } from './http-status-messages.js';
+export { wait } from './utils/async.js';
+export { errorType } from './utils/error.js';
+export { parseRetryAfter } from './utils/http.js';
 export { findPrototypeKey } from './utils/object.js';
 export { safeHttpUrl, safeRedirectPath } from './utils/url.js';

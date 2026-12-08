@@ -1,4 +1,4 @@
-import type { SuccessResponse } from "@repo/shared";
+import { wait, type SuccessResponse } from "@repo/shared";
 import {
   ApiError,
   apiErrorFromFetchError,
@@ -7,7 +7,7 @@ import {
 } from "./api-error";
 import { setServerReachable } from "../connection-status";
 import { logApiError, logApiRetry } from "./api-log";
-import { maxRetries, retryDelay, shouldRetry, wait } from "./retry";
+import { maxRetries, retryDelay, shouldRetry } from "./retry";
 
 // The API layer: one call to the back app (openspec change 261201-1412, AC1–AC5, AC9).
 // The retry: openspec change 261201-1414.

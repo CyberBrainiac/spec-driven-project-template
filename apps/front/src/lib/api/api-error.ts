@@ -3,6 +3,7 @@ import {
   ERROR_TABLE,
   HTTP_STATUS_MESSAGES,
   isErrorCode,
+  parseRetryAfter,
   type AppError,
   type ErrorCause,
   type ErrorCode,
@@ -10,7 +11,6 @@ import {
   type ErrorResponse,
 } from "@repo/shared";
 import type { HttpMethod } from "./client";
-import { parseRetryAfter } from "./retry";
 
 /** The request that failed. */
 export interface FailedRequest {

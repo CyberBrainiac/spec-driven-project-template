@@ -34,17 +34,18 @@ flowchart LR
 
 ## 2. Parts
 
-| Part                                                                               | Where                                 | Job                                                                              | Change                       |
-| ---------------------------------------------------------------------------------- | ------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------- |
-| `api` (`get`, `post`, `put`, `patch`, `delete`), `request()`                       | `apps/front/src/lib/api/client.ts`    | Sends one call: the attempts, the retries and the log.                           | `261201-1412`                |
-| `ApiError`, `apiErrorFromResponse()`, `apiErrorFromFetchError()`                   | `apps/front/src/lib/api/api-error.ts` | Turns a response or an error of `fetch` into one error type.                     | `261201-1412`                |
-| `logApiError()`, `logApiRetry()`                                                   | `apps/front/src/lib/api/api-log.ts`   | Writes one entry for each failed call, and a debug line before each retry.       | `261201-1413`, `261201-1414` |
-| `logger`                                                                           | `apps/front/src/lib/logger.ts`        | The one way to write to the console. `debug` and `info` only outside production. | `261201-1413`                |
-| `maxRetries()`, `shouldRetry()`, `retryDelay()`, `parseRetryAfter()`, `wait()`     | `apps/front/src/lib/api/retry.ts`     | Decide if and when a call tries again.                                           | `261201-1414`                |
-| `makeQueryClient()`, `getQueryClient()`                                            | `apps/front/src/lib/query-client.ts`  | The React Query client and its defaults.                                         | `261201-1415`                |
-| `Providers`                                                                        | `apps/front/src/app/providers.tsx`    | Gives the query client to all pages.                                             | `261201-1415`                |
-| `ERROR_TABLE`, `CODE_BY_STATUS`, `HTTP_STATUS_MESSAGES`, `AppError`, `ApiResponse` | `@repo/shared`                        | The error codes and the shapes that both apps use.                               | back changes, `261201-1412`  |
-| `configureApp()`                                                                   | `apps/back/src/configure-app.ts`      | Turns on CORS in the back app.                                                   | `261201-1412`                |
+| Part                                                                               | Where                                         | Job                                                                              | Change                       |
+| ---------------------------------------------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------- | ---------------------------- |
+| `api` (`get`, `post`, `put`, `patch`, `delete`), `request()`                       | `apps/front/src/lib/api/client.ts`            | Sends one call: the attempts, the retries and the log.                           | `261201-1412`                |
+| `ApiError`, `apiErrorFromResponse()`, `apiErrorFromFetchError()`                   | `apps/front/src/lib/api/api-error.ts`         | Turns a response or an error of `fetch` into one error type.                     | `261201-1412`                |
+| `logApiError()`, `logApiRetry()`                                                   | `apps/front/src/lib/api/api-log.ts`           | Writes one entry for each failed call, and a debug line before each retry.       | `261201-1413`, `261201-1414` |
+| `logger`                                                                           | `apps/front/src/lib/logger.ts`                | The one way to write to the console. `debug` and `info` only outside production. | `261201-1413`                |
+| `maxRetries()`, `shouldRetry()`, `retryDelay()`                                    | `apps/front/src/lib/api/retry.ts`             | Decide if and when a call tries again.                                           | `261201-1414`                |
+| `makeQueryClient()`, `getQueryClient()`                                            | `apps/front/src/lib/query-client.ts`          | The React Query client and its defaults.                                         | `261201-1415`                |
+| `Providers`                                                                        | `apps/front/src/app/providers.tsx`            | Gives the query client to all pages.                                             | `261201-1415`                |
+| `ERROR_TABLE`, `CODE_BY_STATUS`, `HTTP_STATUS_MESSAGES`, `AppError`, `ApiResponse` | `@repo/shared`                                | The error codes and the shapes that both apps use.                               | back changes, `261201-1412`  |
+| `parseRetryAfter()`, `wait()`                                                      | `@repo/shared` (`packages/shared/src/utils/`) | Read `Retry-After` and wait before a retry.                                      | `261201-1414`, `261207-1437` |
+| `configureApp()`                                                                   | `apps/back/src/configure-app.ts`              | Turns on CORS in the back app.                                                   | `261201-1412`                |
 
 ## 3. One call
 

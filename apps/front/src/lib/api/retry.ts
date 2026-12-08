@@ -37,36 +37,3 @@ export function retryDelay(retryNumber: number, error: ApiError): number {
     1000 * 2 ** (retryNumber - 1) * (1 + 0.25 * Math.random())
   );
 }
-
-/** Seconds or an HTTP date to ms. `undefined` for a value that is not valid (AR5). */
-export function parseRetryAfter(
-  value: string | null,
-  now: number,
-): number | undefined {
-  if (value === null) return undefined;
-  const text = value.trim();
-  // Check the seconds first: Date.parse('30') gives the year 2030.
-  if (/^\d+$/.test(text)) return Number(text) * 1000;
-  const date = Date.parse(text);
-  if (Number.isNaN(date)) return undefined;
-  return Math.max(0, date - now);
-}
-
-/** Resolves after ms. Rejects with signal.reason when the signal is aborted (AR7). */
-export function wait(ms: number, signal?: AbortSignal): Promise<void> {
-  return new Promise((resolve, reject) => {
-    if (signal?.aborted) {
-      reject(signal.reason);
-      return;
-    }
-    const onAbort = () => {
-      clearTimeout(timer);
-      reject(signal?.reason);
-    };
-    const timer = setTimeout(() => {
-      signal?.removeEventListener("abort", onAbort);
-      resolve();
-    }, ms);
-    signal?.addEventListener("abort", onAbort, { once: true });
-  });
-}

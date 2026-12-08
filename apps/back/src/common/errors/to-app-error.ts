@@ -1,12 +1,8 @@
 import { HttpException } from '@nestjs/common';
-import { ERROR_TABLE } from '@repo/shared';
+import { ERROR_TABLE, errorType } from '@repo/shared';
 import type { AppError, ErrorCause } from '@repo/shared';
 import type { ErrorContext, ErrorHandler } from './error-handler.js';
-import {
-  backErrorHandlers,
-  errorType,
-  removeRouteQuery,
-} from './error-handlers.js';
+import { backErrorHandlers, removeRouteQuery } from './error-handlers.js';
 
 // Converts each thrown value to one AppError (openspec change 261124-0853, EH4, EH7, EH8, EH9).
 
