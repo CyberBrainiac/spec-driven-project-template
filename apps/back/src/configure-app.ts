@@ -7,6 +7,10 @@ import { parseEnv } from './common/config/env.js';
  * (openspec change 261201-1412, AC10).
  */
 export function configureApp(app: INestApplication): void {
+  const env = parseEnv();
+  // The client IP address of the rate limit: X-Forwarded-For only through the trusted proxies
+  // (SEC-09.8) (openspec change 261208-1520, TP4).
+  app.getHttpAdapter().getInstance().set('trust proxy', env.TRUST_PROXY);
   // Graceful shutdown on SIGTERM (deploy) and SIGINT (Ctrl+C) only (openspec change 261208-1518, GS1).
   app.enableShutdownHooks(['SIGTERM', 'SIGINT']);
   // Security headers (SEC-05.1, SEC-05.9, SEC-07.8) (openspec change 261207-1135, HH1).
@@ -20,7 +24,7 @@ export function configureApp(app: INestApplication): void {
   );
   // CORS: only the origin of the front app. The browser can read `Retry-After`.
   app.enableCors({
-    origin: [parseEnv().CORS_ORIGIN],
+    origin: [env.CORS_ORIGIN],
     exposedHeaders: ['Retry-After'],
   });
 }

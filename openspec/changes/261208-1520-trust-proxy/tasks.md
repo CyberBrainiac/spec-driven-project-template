@@ -16,11 +16,11 @@ The two scenarios that expect `429` pass before the code. They protect the defau
 
 ## 2. Code (step 5)
 
-- [ ] `apps/back/src/common/config/env.ts` — `TRUST_PROXY` in the schema (TP3).
-- [ ] `apps/back/src/configure-app.ts` — the Express setting `trust proxy` (TP4).
-- [ ] `apps/back/.env.example` — `TRUST_PROXY=` with a comment: the number of proxies in front of the back app.
-- [ ] `docs/security.md` §9 — row SEC-09.8 (TP6). §0.7 — row of change `261208-1520`: area "Back app: client IP address behind a proxy", rules "SEC-09.8".
-- [ ] `openspec/project.md` §8 — row `TRUST_PROXY` (back, `0`).
+- [x] `apps/back/src/common/config/env.ts` — `TRUST_PROXY` in the schema (TP3).
+- [x] `apps/back/src/configure-app.ts` — the Express setting `trust proxy` (TP4).
+- [x] `apps/back/.env.example` — `TRUST_PROXY=` with a comment: the number of proxies in front of the back app.
+- [x] `docs/security.md` §9 — row SEC-09.8 (TP6). §0.7 — row of change `261208-1520`: area "Back app: client IP address behind a proxy", rules "SEC-09.8".
+- [x] `openspec/project.md` §8 — row `TRUST_PROXY` (back, `0`).
 - [ ] At the archive (README §9): add the requirements to `openspec/specs/http-security/spec.md` and `openspec/specs/back-config/spec.md`.
 
 ## 3. Checks
@@ -47,4 +47,7 @@ pnpm security:check
 
 ## 4. Results
 
-Not run yet.
+Run on 2026-12-08 with Node.js 26.14.0 in the cloud (Linux).
+
+- Before the code: "Clients behind one proxy have separate limits" failed (`429`), and the 2 scenarios of "Trusted proxy variable" failed (no `TRUST_PROXY`). The 2 scenarios that expect `429` passed, as expected.
+- Pass: `pnpm --filter back test` (120), `pnpm --filter back test:e2e` (46), `pnpm lint`, `pnpm --filter back build`, `pnpm security:check` (0 errors, 9 review hits).

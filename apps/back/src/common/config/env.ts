@@ -32,6 +32,13 @@ const envSchema = z.object({
       error: 'must be 1-64 characters A-Z a-z 0-9 . _ -',
     })
     .default('unknown'),
+  // The number of proxies in front of the back app (SEC-09.8) (openspec change 261208-1520, TP1-TP3).
+  TRUST_PROXY: z.coerce
+    .number({ error: 'must be an integer from 0 to 5' })
+    .int({ error: 'must be an integer from 0 to 5' })
+    .min(0, { error: 'must be an integer from 0 to 5' })
+    .max(5, { error: 'must be an integer from 0 to 5' })
+    .default(0),
 });
 
 export type Env = Readonly<z.infer<typeof envSchema>>;

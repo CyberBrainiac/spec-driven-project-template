@@ -1,6 +1,6 @@
 # 261208-1520 — Client IP address behind a proxy
 
-Status: Tested
+Status: Implemented
 Type: Feature
 Depends on: none
 Decisions: TP1–TP6 (`design.md` §1)

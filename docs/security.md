@@ -106,6 +106,7 @@ These OpenSpec changes apply the rules that need code now. The rules of the area
 | `261207-1145` (archived)                | CI and supply chain                                  | SEC-06.2, SEC-06.4, SEC-06.6, SEC-06.8, SEC-06.9, SEC-07.1   |
 | `261208-1414`                           | Node.js runtime                                      | SEC-06.12, SEC-06.13                                         |
 | `261208-1519`                           | Back app: health route                               | SEC-01.3, SEC-05.6                                           |
+| `261208-1520`                           | Back app: client IP address behind a proxy           | SEC-09.8                                                     |
 
 ---
 
@@ -301,15 +302,16 @@ A key such as `__proto__` in outside data can change `Object.prototype` for the 
 
 **Risk:** one client uses all CPU, memory, database or third-party quota. OWASP API4 and API6.
 
-| ID       | Rule                                                                                                   | Why                                                         | Check    |
-| -------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- | -------- |
-| SEC-09.1 | A global rate limit for each IP address. Auth routes get a lower limit (SEC-04.4).                     | One client must not take all the capacity.                  | `http`   |
-| SEC-09.2 | Each list endpoint has pagination. The page size has a default and a maximum of 100.                   | One request must not load the whole table.                  | `http`   |
-| SEC-09.3 | The JSON body limit is 100 kB. Raise it only for one route, with a reason.                             | A big body uses memory and CPU before any check.            | `http`   |
-| SEC-09.4 | GraphQL: limit the query depth, the query complexity and the number of operations in one batch.        | One nested query can load millions of rows.                 | `http`   |
-| SEC-09.5 | Scraping and other background jobs have a concurrency limit and a rate limit for each platform.        | Protects our server, and the platform does not block us.    | `unit`   |
-| SEC-09.6 | Do not build a `RegExp` from user input without escaping it. Avoid nested quantifiers such as `(a+)+`. | Such a pattern can take minutes on one short text (ReDoS).  | `static` |
-| SEC-09.7 | A file upload has a size limit and a type allowlist.                                                   | Uploads are the biggest bodies and can carry hostile files. | `http`   |
+| ID       | Rule                                                                                                                                                                                                                 | Why                                                                                                                             | Check    |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| SEC-09.1 | A global rate limit for each IP address. Auth routes get a lower limit (SEC-04.4).                                                                                                                                   | One client must not take all the capacity.                                                                                      | `http`   |
+| SEC-09.2 | Each list endpoint has pagination. The page size has a default and a maximum of 100.                                                                                                                                 | One request must not load the whole table.                                                                                      | `http`   |
+| SEC-09.3 | The JSON body limit is 100 kB. Raise it only for one route, with a reason.                                                                                                                                           | A big body uses memory and CPU before any check.                                                                                | `http`   |
+| SEC-09.4 | GraphQL: limit the query depth, the query complexity and the number of operations in one batch.                                                                                                                      | One nested query can load millions of rows.                                                                                     | `http`   |
+| SEC-09.5 | Scraping and other background jobs have a concurrency limit and a rate limit for each platform.                                                                                                                      | Protects our server, and the platform does not block us.                                                                        | `unit`   |
+| SEC-09.6 | Do not build a `RegExp` from user input without escaping it. Avoid nested quantifiers such as `(a+)+`.                                                                                                               | Such a pattern can take minutes on one short text (ReDoS).                                                                      | `static` |
+| SEC-09.7 | A file upload has a size limit and a type allowlist.                                                                                                                                                                 | Uploads are the biggest bodies and can carry hostile files.                                                                     | `http`   |
+| SEC-09.8 | The back app reads the client IP address from `X-Forwarded-For` only through the number of trusted proxies in `TRUST_PROXY` (default 0: ignore the header). Never `trust proxy: true`. (NEW in change `261208-1520`) | The rate limit and the security event log need the real client address. With a wrong setting, a client chooses its own address. | `http`   |
 
 ---
 

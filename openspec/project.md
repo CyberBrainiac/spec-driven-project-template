@@ -97,17 +97,17 @@ Body to Prisma and raw SQL: follow `261207-1136-back-input-validation/design.md`
 
 ### Registration steps
 
-| New item                    | Register it in                                                                                                                                                                      |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Module                      | `apps/back/src/app.module.ts` (`imports`)                                                                                                                                           |
-| Global exception filter     | `apps/back/src/app.module.ts` (`providers`: `APP_FILTER`, `ERROR_HANDLERS`, `ERROR_LOGGER`)                                                                                         |
-| Global validation pipe      | `apps/back/src/app.module.ts` (`providers`: `APP_PIPE`, `AppValidationPipe`)                                                                                                        |
-| Global response interceptor | `apps/back/src/app.module.ts` (`providers`: `APP_INTERCEPTOR`)                                                                                                                      |
-| Global guard                | `apps/back/src/app.module.ts` (`providers`: `APP_GUARD`). The order is `ThrottlerGuard`, `CrossSiteGuard`, `JsonBodyGuard`, `AuthGuard`, `RolesGuard`. A new guard goes after them. |
-| Public route                | `@Public()` of `apps/back/src/common/auth/` on the handler, with a reason in the spec                                                                                               |
-| Admin route                 | `@Roles('admin')` on the handler                                                                                                                                                    |
-| Session verifier            | `apps/back/src/app.module.ts` (`providers`: `SESSION_VERIFIER`). The login change replaces `NoSessionVerifier`.                                                                     |
-| Connection to close at the stop | `onApplicationShutdown()` of its provider, not `onModuleDestroy()`: NestJS closes the HTTP server and waits for the running requests between the two (change `261208-1518`, GS3). |
+| New item                        | Register it in                                                                                                                                                                      |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Module                          | `apps/back/src/app.module.ts` (`imports`)                                                                                                                                           |
+| Global exception filter         | `apps/back/src/app.module.ts` (`providers`: `APP_FILTER`, `ERROR_HANDLERS`, `ERROR_LOGGER`)                                                                                         |
+| Global validation pipe          | `apps/back/src/app.module.ts` (`providers`: `APP_PIPE`, `AppValidationPipe`)                                                                                                        |
+| Global response interceptor     | `apps/back/src/app.module.ts` (`providers`: `APP_INTERCEPTOR`)                                                                                                                      |
+| Global guard                    | `apps/back/src/app.module.ts` (`providers`: `APP_GUARD`). The order is `ThrottlerGuard`, `CrossSiteGuard`, `JsonBodyGuard`, `AuthGuard`, `RolesGuard`. A new guard goes after them. |
+| Public route                    | `@Public()` of `apps/back/src/common/auth/` on the handler, with a reason in the spec                                                                                               |
+| Admin route                     | `@Roles('admin')` on the handler                                                                                                                                                    |
+| Session verifier                | `apps/back/src/app.module.ts` (`providers`: `SESSION_VERIFIER`). The login change replaces `NoSessionVerifier`.                                                                     |
+| Connection to close at the stop | `onApplicationShutdown()` of its provider, not `onModuleDestroy()`: NestJS closes the HTTP server and waits for the running requests between the two (change `261208-1518`, GS3).   |
 
 Owner filter and security scenarios: follow `261207-1137-back-access-guard/design.md` §3.
 
@@ -232,6 +232,7 @@ CI: `.github/workflows/ci.yml` runs the security check, the helpers check, the l
 | `PORT`                | back  | `3000`                  | The port of the back app.                                                                                |
 | `CORS_ORIGIN`         | back  | `http://localhost:3001` | The origin that CORS allows.                                                                             |
 | `APP_VERSION`         | back  | `unknown`               | The version of the deploy in `GET /health`, for example the git commit.                                  |
+| `TRUST_PROXY`         | back  | `0`                     | The number of proxies in front of the back app. The rate limit then counts the client IP address.        |
 | `NEXT_PUBLIC_API_URL` | front | `http://localhost:3000` | The base URL of the API layer.                                                                           |
 | `CSP_MODE`            | front | `report-only`           | `enforce` sends `Content-Security-Policy`. Each other value sends `Content-Security-Policy-Report-Only`. |
 
