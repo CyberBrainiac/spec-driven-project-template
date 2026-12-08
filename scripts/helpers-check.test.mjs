@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { runHelpersCheck } from './helpers-check.mjs';
 
 // Tests of change 261207-1427. Names come from
-// openspec/changes/261207-1427-helper-index-check/specs/helper-index/spec.md.
+// openspec/specs/helper-index/spec.md.
 
 const SCRIPT = fileURLToPath(new URL('./helpers-check.mjs', import.meta.url));
 const REPO = dirname(dirname(SCRIPT));

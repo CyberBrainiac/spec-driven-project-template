@@ -1,6 +1,6 @@
 # Design — 261207-1427 Helper index check
 
-The rules are in [`docs/general-utility.md`](../../../docs/general-utility.md) §1 and §2. This file gives the decisions (§1) and the exact rules of the check (§2).
+The rules are in [`docs/general-utility.md`](../../../../docs/general-utility.md) §1 and §2. This file gives the decisions (§1) and the exact rules of the check (§2).
 
 ## 1. Decisions
 

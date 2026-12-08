@@ -1,7 +1,7 @@
 import { findPrototypeKey } from './object.js';
 
 // Unit tests of change 261207-1427 (HC6). Names come from
-// openspec/changes/261207-1427-helper-index-check/specs/input-validation/spec.md.
+// openspec/specs/input-validation/spec.md.
 
 describe('Prototype key search', () => {
   it('Nested prototype key gives its path', () => {

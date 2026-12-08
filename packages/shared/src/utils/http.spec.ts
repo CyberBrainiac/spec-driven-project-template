@@ -1,7 +1,7 @@
 import { parseRetryAfter } from './http.js';
 
 // Unit tests of change 261207-1437 (MH3). Names come from
-// openspec/changes/261207-1437-move-helpers-to-shared/specs/shared-helpers/spec.md.
+// openspec/specs/shared-helpers/spec.md.
 
 const now = Date.parse('Mon, 07 Dec 2026 12:00:00 GMT');
 

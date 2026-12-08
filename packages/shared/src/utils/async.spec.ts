@@ -1,7 +1,7 @@
 import { wait } from './async.js';
 
 // Unit tests of change 261207-1437 (MH3). Names come from
-// openspec/changes/261207-1437-move-helpers-to-shared/specs/shared-helpers/spec.md.
+// openspec/specs/shared-helpers/spec.md.
 
 describe('Wait with a signal', () => {
   beforeEach(() => {

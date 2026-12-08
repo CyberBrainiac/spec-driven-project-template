@@ -22,7 +22,7 @@ Run `pnpm --filter @repo/shared test`. It passes: the tests check code that exis
 - [x] `openspec/project.md` §2 — row "Shared unit tests": Vitest 4 (`packages/shared/vitest.config.ts`). §3 — the row `scripts/` gets `helpers-check.mjs` (`pnpm helpers:check`). §3 "Shared package" — add "The unit test of a helper is next to it: `src/utils/<topic>.spec.ts`. The build (`tsconfig.build.json`) skips it." §7 — add the same rule. §8 — add the commands `pnpm helpers:check` and `pnpm --filter @repo/shared test`.
 - [x] `openspec/README.md` §7 — add the row "Shared package (`packages/shared/src`) | Vitest, environment `node` (`packages/shared/vitest.config.ts`) | Next to the code: `<topic>.spec.ts`". §10 — add **Helper** ("A small function that knows no feature, for example `safeHttpUrl()`. `docs/general-utility.md` lists each helper in a row. (NEW in change `261207-1427`)").
 - [x] `CLAUDE.md` "Commands" — add `pnpm helpers:check` and `pnpm --filter @repo/shared test`.
-- [ ] At the archive (README §9): make `openspec/specs/helper-index/spec.md`. Add the requirement "Prototype key search" to `openspec/specs/input-validation/spec.md`.
+- [x] At the archive (README §9): make `openspec/specs/helper-index/spec.md`. Add the requirement "Prototype key search" to `openspec/specs/input-validation/spec.md`.
 
 ## 3. Checks
 

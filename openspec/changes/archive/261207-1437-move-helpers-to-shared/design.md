@@ -1,6 +1,6 @@
 # Design — 261207-1437 Move helpers to the shared package
 
-The rules of the place of a helper are in [`docs/general-utility.md`](../../../docs/general-utility.md) §2.
+The rules of the place of a helper are in [`docs/general-utility.md`](../../../../docs/general-utility.md) §2.
 
 ## 1. Decisions
 

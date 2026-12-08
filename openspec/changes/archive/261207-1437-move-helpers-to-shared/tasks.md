@@ -23,7 +23,7 @@ Run `pnpm --filter @repo/shared test`. The tests must fail for the expected reas
 - [x] `apps/back/src/common/errors/error-handlers.ts` and `to-app-error.ts` — import `errorType` from `@repo/shared` (MH2).
 - [x] `docs/general-utility.md` — new files in the rows of §4.5, §4.7 and §4.8. Remove the sentence about old helpers from §2 (MH4).
 - [x] `docs/api-layer-client.md` — in the table of the parts, remove `parseRetryAfter()` and `wait()` from the row of `retry.ts`. Add them to the row of `@repo/shared` (MH4).
-- [ ] At the archive (README §9): make `openspec/specs/shared-helpers/spec.md`.
+- [x] At the archive (README §9): make `openspec/specs/shared-helpers/spec.md`.
 
 ## 3. Checks
 
