@@ -12,16 +12,16 @@ Run `pnpm --filter back test`. Expected failures: `create-logger.ts` does not ex
 
 ## 2. Code (step 5)
 
-- [ ] `apps/back/src/common/config/env.ts` — `LOG_FORMAT` in the schema (JL1).
-- [ ] NEW `apps/back/src/common/logging/create-logger.ts` — `createLogger()` (JL2).
-- [ ] `apps/back/src/main.ts` — `logger: createLogger(env.LOG_FORMAT)` in `NestFactory.create()` (JL2).
-- [ ] `apps/back/src/common/environment.ts` — `isJsonLog()` (JL3).
-- [ ] `apps/back/src/common/errors/error-logger.ts` — the object of the `json` format (JL3, JL4).
-- [ ] `apps/back/.env.example` — `LOG_FORMAT=` with a comment: `json` for a log service.
-- [ ] `docs/general-utility.md` — the row of `isJsonLog()` next to `isDevelopment()`.
-- [ ] `docs/backend-error-handling.md` — the `json` format of the log, and change the row "JSON log, Sentry, request ID" of §9.
-- [ ] `openspec/project.md` §8 — row `LOG_FORMAT` (back, `text`).
-- [ ] On the computer, run `LOG_FORMAT=json pnpm --filter back dev` and check that each line is JSON.
+- [x] `apps/back/src/common/config/env.ts` — `LOG_FORMAT` in the schema (JL1).
+- [x] NEW `apps/back/src/common/logging/create-logger.ts` — `createLogger()` (JL2).
+- [x] `apps/back/src/main.ts` — `logger: createLogger(env.LOG_FORMAT)` in `NestFactory.create()` (JL2).
+- [x] `apps/back/src/common/environment.ts` — `isJsonLog()` (JL3).
+- [x] `apps/back/src/common/errors/error-logger.ts` — the object of the `json` format (JL3, JL4).
+- [x] `apps/back/.env.example` — `LOG_FORMAT=` with a comment: `json` for a log service.
+- [x] `docs/general-utility.md` — the row of `isJsonLog()` next to `isDevelopment()`.
+- [x] `docs/backend-error-handling.md` — the `json` format of the log, and change the row "JSON log, Sentry, request ID" of §9.
+- [x] `openspec/project.md` §8 — row `LOG_FORMAT` (back, `text`).
+- [x] Run the built back app with `LOG_FORMAT=json` and check that each line is JSON.
 - [ ] At the archive (README §9): make `openspec/specs/back-logging/spec.md`. Add the requirements to `openspec/specs/error-handling/spec.md` and `openspec/specs/back-config/spec.md`.
 
 ## 3. Checks
@@ -52,4 +52,8 @@ pnpm security:check
 
 ## 4. Results
 
-Not run yet.
+Run on 2026-12-08 with Node.js 26.14.0 in the cloud (Linux).
+
+- Before the code: `create-logger.ts` did not exist, so the files `create-logger.spec.ts` and `error-logger.spec.ts` did not load. The 2 scenarios of "Log format variable" failed (no `LOG_FORMAT`).
+- Pass: `pnpm --filter back test` (134), `pnpm --filter back test:e2e` (50), `pnpm helpers:check`, `pnpm lint`, `pnpm --filter back build`, `pnpm security:check` (0 errors, 9 review hits).
+- The built back app with `LOG_FORMAT=json` wrote each line as JSON: the start line, a `404` entry with `requestId`, and the two shutdown lines.

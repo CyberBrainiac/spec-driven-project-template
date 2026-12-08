@@ -98,3 +98,4 @@ None yet.
 | Function          | File                                  | What it does                                             |
 | ----------------- | ------------------------------------- | -------------------------------------------------------- |
 | `isDevelopment()` | `apps/back/src/common/environment.ts` | True when the back app runs with `NODE_ENV=development`. |
+| `isJsonLog()`     | `apps/back/src/common/environment.ts` | True when `LOG_FORMAT` is `json`.                        |

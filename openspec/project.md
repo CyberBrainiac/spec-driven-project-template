@@ -232,6 +232,7 @@ CI: `.github/workflows/ci.yml` runs the security check, the helpers check, the l
 | `PORT`                | back  | `3000`                  | The port of the back app.                                                                                |
 | `CORS_ORIGIN`         | back  | `http://localhost:3001` | The origin that CORS allows.                                                                             |
 | `APP_VERSION`         | back  | `unknown`               | The version of the deploy in `GET /health`, for example the git commit.                                  |
+| `LOG_FORMAT`          | back  | `text`                  | `json` writes each log entry as one JSON line for a log service.                                         |
 | `TRUST_PROXY`         | back  | `0`                     | The number of proxies in front of the back app. The rate limit then counts the client IP address.        |
 | `NEXT_PUBLIC_API_URL` | front | `http://localhost:3000` | The base URL of the API layer.                                                                           |
 | `CSP_MODE`            | front | `report-only`           | `enforce` sends `Content-Security-Policy`. Each other value sends `Content-Security-Policy-Report-Only`. |

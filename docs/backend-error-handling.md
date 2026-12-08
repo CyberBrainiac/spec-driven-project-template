@@ -241,6 +241,14 @@ ERROR 502 EXTERNAL_API_ERROR http /vacancies user=- req=- "The job aggregator fa
 - In development, the stack goes on extra lines, so you can read it.
 - A wrapper error gives one more line for each inner error.
 
+`LOG_FORMAT=json` writes each log entry of the back app as one JSON line, for a log service (change `261208-1522`). `main.ts` gives NestJS the `ConsoleLogger` of `createLogger()`. `logError()` then writes one entry for each `AppError`, with the fields of the text line as an object in `message`. A wrapper error is one entry with `inner`.
+
+```json
+{"level":"warn","pid":1,"timestamp":1765200000000,"context":"AppError","message":{"status":404,"code":"RESOURCE_NOT_FOUND","source":"http","location":"/vacancies/42","requestId":"1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed","message":"Vacancy 42 not found"}}
+```
+
+An `EnvError` at startup stays a text line, because `parseEnv()` reads `LOG_FORMAT`.
+
 ## 6. Success response
 
 `ResponseInterceptor` wraps the result of each HTTP handler: `{ success: true, data, statusCode }`.

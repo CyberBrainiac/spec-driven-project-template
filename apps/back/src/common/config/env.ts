@@ -39,6 +39,10 @@ const envSchema = z.object({
     .min(0, { error: 'must be an integer from 0 to 5' })
     .max(5, { error: 'must be an integer from 0 to 5' })
     .default(0),
+  // `json` for a log service (openspec change 261208-1522, JL1).
+  LOG_FORMAT: z
+    .enum(['text', 'json'], { error: 'must be text or json' })
+    .default('text'),
 });
 
 export type Env = Readonly<z.infer<typeof envSchema>>;

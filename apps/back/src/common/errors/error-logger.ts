@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
 import type { AppError } from '@repo/shared';
-import { isDevelopment } from '../environment.js';
+import { isDevelopment, isJsonLog } from '../environment.js';
 
 // The one logger of the errors (openspec change 261124-0853, EH10).
 
@@ -51,12 +51,56 @@ function formatLines(
   return development ? lines : lines.map(oneLine);
 }
 
+/**
+ * The JSON entry of an AppError: the fields of the text line only (SEC-10.6)
+ * (openspec change 261208-1522, JL4).
+ */
+function jsonEntry(
+  error: AppError,
+  errorLevel: boolean,
+): Record<string, unknown> {
+  const entry: Record<string, unknown> = {
+    status: error.status,
+    code: error.code,
+    source: error.source,
+    location: error.location,
+    userId: error.userId,
+    requestId: error.requestId,
+    message: error.message,
+  };
+  if (errorLevel) {
+    entry.type = error.type;
+    entry.stack = error.stack;
+    entry.cause = error.cause;
+  }
+  if (error.inner && error.inner.length > 0) {
+    entry.inner = error.inner.map((e) => ({
+      status: e.status,
+      code: e.code,
+      type: e.type,
+      message: e.message,
+    }));
+  }
+  // A field with no value is absent.
+  for (const key of Object.keys(entry)) {
+    if (entry[key] === undefined) delete entry[key];
+  }
+  return entry;
+}
+
 /** Writes the log lines of an AppError. It never throws. */
 export const logError: ErrorLogger = (error) => {
   let lines: string[] = [];
   try {
     const development = isDevelopment();
     const errorLevel = isErrorLevel(error);
+    if (isJsonLog()) {
+      // One entry for each AppError, with an object as the message (JL3).
+      const entry = jsonEntry(error, errorLevel);
+      if (errorLevel) logger.error(entry);
+      else logger.warn(entry);
+      return;
+    }
     lines = formatLines(error, errorLevel, development);
     lines.forEach((line, i) => {
       if (!errorLevel) logger.warn(line);
