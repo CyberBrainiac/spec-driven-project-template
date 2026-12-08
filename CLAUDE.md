@@ -57,6 +57,8 @@ pnpm --filter front test              # Vitest unit tests of the front app (*.sp
 pnpm --filter front test:journey      # Playwright journey tests (journey/*.journey.ts)
 pnpm security:check                   # static and config security checks (docs/security.md §11)
 pnpm test:scripts                     # node:test tests of scripts/
+pnpm helpers:check                    # helper index docs/general-utility.md against the code
+pnpm --filter @repo/shared test       # Vitest unit tests of the shared helpers (*.spec.ts)
 ```
 
 ## Architecture

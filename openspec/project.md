@@ -26,6 +26,7 @@ The code is a starting skeleton: no feature of the product exists yet.
 | Lint                  | oxlint (back), ESLint 9 with `eslint-config-next` (front)                                                |
 | Format                | Prettier (back: single quotes, trailing commas)                                                          |
 | Shared types          | `@repo/shared` in `packages/shared`, built with `tsc` to `dist/`                                         |
+| Shared unit tests     | Vitest 4 (`packages/shared/vitest.config.ts`, environment `node`)                                        |
 | Database              | None yet                                                                                                 |
 
 ## 3. Repository map
@@ -56,7 +57,7 @@ The code is a starting skeleton: no feature of the product exists yet.
 | `apps/front/src/components/`               | UI components that more than one page uses: `ErrorScreen`, `ErrorBlock`                                                                                |
 | `apps/front/public/`                       | Static files                                                                                                                                           |
 | `packages/shared/src/`                     | Interfaces and types that the back app and the front app both use (`@repo/shared`)                                                                     |
-| `scripts/`                                 | Repository scripts: `security-check.mjs` (`pnpm security:check`) and its `node:test` tests                                                             |
+| `scripts/`                                 | Repository scripts: `security-check.mjs` (`pnpm security:check`), `helpers-check.mjs` (`pnpm helpers:check`) and their `node:test` tests               |
 | `openspec/`                                | Specifications (`README.md` gives the process)                                                                                                         |
 | `docs/`                                    | Docs for developers                                                                                                                                    |
 
@@ -75,6 +76,7 @@ The code is a starting skeleton: no feature of the product exists yet.
 - Exception: a helper function that uses only TypeScript and the JavaScript API of both Node.js and browsers goes in `src/utils/<topic>.ts` with no reason in `design.md`. Add its row to [`docs/general-utility.md`](/docs/general-utility.md).
 - `error-codes.ts` and `http-status-messages.ts` hold values: `ERROR_TABLE`, `ErrorCodes`, `CODE_BY_STATUS`, `isErrorCode()` and `HTTP_STATUS_MESSAGES` (change `261124-0853`, EH1, EH2).
 - The Vitest configs of the back app point `@repo/shared` to `packages/shared/src/index.ts`, so the back tests need no build of the package.
+- The unit test of a helper is next to it: `src/utils/<topic>.spec.ts`. `pnpm --filter @repo/shared test` runs it. The build (`tsconfig.build.json`) skips it.
 
 ## 4. Anatomy of a back module
 
@@ -146,6 +148,7 @@ Owner filter and security scenarios: follow `261207-1137-back-access-guard/desig
 - Front spec files are next to the code: `<name>.spec.ts`. They run in the environment `node`, and read `@repo/shared` from `src/` (`apps/front/vitest.config.ts`).
 - A front test replaces `fetch` with `vi.stubGlobal('fetch', vi.fn())` and the env variables with `vi.stubEnv()`. The helpers are in `apps/front/src/lib/api/test-utils.ts`.
 - A test of React code (`<name>.spec.tsx`) has `// @vitest-environment jsdom` on line 1 and renders with `@testing-library/react`.
+- Shared spec files are next to the helper: `packages/shared/src/utils/<topic>.spec.ts`. They import the helper from `./<topic>.js` and run in the environment `node`.
 
 ## 8. Commands
 
@@ -205,9 +208,17 @@ pnpm security:check
 pnpm test:scripts
 ```
 
-CI: `.github/workflows/ci.yml` runs the security check, the lint, the tests, the build, `pnpm audit` and `gitleaks` for each push and pull request to `development` and `main`. `strictDepBuilds` stops `pnpm install` when a new package has an install script that `pnpm-workspace.yaml` does not list.
+```bash
+pnpm helpers:check
+```
 
-`security:check` runs the static and config checks of `docs/security.md` §11. `pnpm install` takes only package versions that are one day old or more (`minimumReleaseAge`, SEC-06.3).
+```bash
+pnpm --filter @repo/shared test
+```
+
+CI: `.github/workflows/ci.yml` runs the security check, the helpers check, the lint, the tests, the build, `pnpm audit` and `gitleaks` for each push and pull request to `development` and `main`. `strictDepBuilds` stops `pnpm install` when a new package has an install script that `pnpm-workspace.yaml` does not list.
+
+`helpers:check` compares `docs/general-utility.md` with the code. `security:check` runs the static and config checks of `docs/security.md` §11. `pnpm install` takes only package versions that are one day old or more (`minimumReleaseAge`, SEC-06.3).
 
 `test:journey` builds and starts the front app with `CSP_MODE=enforce` and runs the journey tests in Chromium. Run `pnpm --filter front exec playwright install chromium` one time first. `PW_CHROMIUM_PATH` can point to an installed Chromium.
 

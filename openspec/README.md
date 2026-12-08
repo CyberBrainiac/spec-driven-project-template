@@ -280,12 +280,13 @@ Mark a scenario that only a journey test can check with `(journey)` after its na
 
 Test locations:
 
-| Code                          | Test runner                                                                                         | Test location                                                           |
-| ----------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Back module (`apps/back/src`) | Vitest                                                                                              | Next to the code: `<name>.service.spec.ts`, `<name>.controller.spec.ts` |
-| Back end-to-end (HTTP)        | Vitest + supertest (`vitest.config.e2e.ts`)                                                         | `apps/back/test/<name>.e2e-spec.ts`                                     |
-| Front code (`apps/front/src`) | Vitest, environment `node` (`apps/front/vitest.config.ts`). React code: `jsdom` and Testing Library | Next to the code: `<name>.spec.ts`, `<name>.spec.tsx`                   |
-| Journey (browser)             | Playwright (`apps/front/playwright.config.ts`)                                                      | `apps/front/journey/<name>.journey.ts`                                  |
+| Code                                   | Test runner                                                                                         | Test location                                                           |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Back module (`apps/back/src`)          | Vitest                                                                                              | Next to the code: `<name>.service.spec.ts`, `<name>.controller.spec.ts` |
+| Back end-to-end (HTTP)                 | Vitest + supertest (`vitest.config.e2e.ts`)                                                         | `apps/back/test/<name>.e2e-spec.ts`                                     |
+| Front code (`apps/front/src`)          | Vitest, environment `node` (`apps/front/vitest.config.ts`). React code: `jsdom` and Testing Library | Next to the code: `<name>.spec.ts`, `<name>.spec.tsx`                   |
+| Shared package (`packages/shared/src`) | Vitest, environment `node` (`packages/shared/vitest.config.ts`)                                     | Next to the code: `<topic>.spec.ts`                                     |
+| Journey (browser)                      | Playwright (`apps/front/playwright.config.ts`)                                                      | `apps/front/journey/<name>.journey.ts`                                  |
 
 ## 8. Validation checklist
 
@@ -370,3 +371,4 @@ Add a term here when a change uses it for the first time. Write `(NEW in change 
 | **Journey test**            | A test in a real browser with Playwright. (NEW in change `261207-1142`)                                                                                                                                           |
 | **Outside data**            | Data that does not come from the code of this repository: request input, pages and APIs of job platforms. (NEW in change `261207-1143`)                                                                           |
 | **Finding**                 | One match of a security check: rule ID, file, line and text. It is an error or a review hit. (NEW in change `261207-1144`)                                                                                        |
+| **Helper**                  | A small function that knows no feature, for example `safeHttpUrl()`. `docs/general-utility.md` lists each helper in a row. (NEW in change `261207-1427`)                                                          |

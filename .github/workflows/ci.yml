@@ -29,6 +29,9 @@ jobs:
       # Only the locked versions (SEC-06.2).
       - run: pnpm install --frozen-lockfile
       - run: pnpm security:check
+      # The helper index agrees with the code (openspec change 261207-1427, HC7).
+      - run: pnpm helpers:check
+      - run: pnpm --filter @repo/shared test
       - run: pnpm test:scripts
       - run: pnpm lint
       - run: pnpm --filter back test

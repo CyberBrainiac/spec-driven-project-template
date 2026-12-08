@@ -14,14 +14,14 @@ Run `pnpm --filter @repo/shared test`. It passes: the tests check code that exis
 
 ## 2. Code (step 5)
 
-- [ ] `scripts/helpers-check.mjs` (NEW) — `runHelpersCheck()`, the rules and patterns of `design.md` §2, and the CLI (HC1–HC4).
-- [ ] `package.json` (root) — the script `helpers:check` (HC7).
-- [ ] `.github/workflows/ci.yml` — in the job `checks`, after `pnpm security:check`, add `pnpm helpers:check` and `pnpm --filter @repo/shared test` (HC7).
-- [ ] Run `pnpm helpers:check` on the repository. Fix each error.
-- [ ] `docs/general-utility.md` §1 — in rule 4, add "write its unit test next to it". Add a line under the rules: "`pnpm helpers:check` checks the rows and the helpers of `packages/shared/src/utils/`. CI runs it."
-- [ ] `openspec/project.md` §2 — row "Shared unit tests": Vitest 4 (`packages/shared/vitest.config.ts`). §3 — the row `scripts/` gets `helpers-check.mjs` (`pnpm helpers:check`). §3 "Shared package" — add "The unit test of a helper is next to it: `src/utils/<topic>.spec.ts`. The build (`tsconfig.build.json`) skips it." §7 — add the same rule. §8 — add the commands `pnpm helpers:check` and `pnpm --filter @repo/shared test`.
-- [ ] `openspec/README.md` §7 — add the row "Shared package (`packages/shared/src`) | Vitest, environment `node` (`packages/shared/vitest.config.ts`) | Next to the code: `<topic>.spec.ts`". §10 — add **Helper** ("A small function that knows no feature, for example `safeHttpUrl()`. `docs/general-utility.md` lists each helper in a row. (NEW in change `261207-1427`)").
-- [ ] `CLAUDE.md` "Commands" — add `pnpm helpers:check` and `pnpm --filter @repo/shared test`.
+- [x] `scripts/helpers-check.mjs` (NEW) — `runHelpersCheck()`, the rules and patterns of `design.md` §2, and the CLI (HC1–HC4).
+- [x] `package.json` (root) — the script `helpers:check` (HC7).
+- [x] `.github/workflows/ci.yml` — in the job `checks`, after `pnpm security:check`, add `pnpm helpers:check` and `pnpm --filter @repo/shared test` (HC7).
+- [x] Run `pnpm helpers:check` on the repository. Fix each error.
+- [x] `docs/general-utility.md` §1 — in rule 4, add "write its unit test next to it". Add a line under the rules: "`pnpm helpers:check` checks the rows and the helpers of `packages/shared/src/utils/`. CI runs it."
+- [x] `openspec/project.md` §2 — row "Shared unit tests": Vitest 4 (`packages/shared/vitest.config.ts`). §3 — the row `scripts/` gets `helpers-check.mjs` (`pnpm helpers:check`). §3 "Shared package" — add "The unit test of a helper is next to it: `src/utils/<topic>.spec.ts`. The build (`tsconfig.build.json`) skips it." §7 — add the same rule. §8 — add the commands `pnpm helpers:check` and `pnpm --filter @repo/shared test`.
+- [x] `openspec/README.md` §7 — add the row "Shared package (`packages/shared/src`) | Vitest, environment `node` (`packages/shared/vitest.config.ts`) | Next to the code: `<topic>.spec.ts`". §10 — add **Helper** ("A small function that knows no feature, for example `safeHttpUrl()`. `docs/general-utility.md` lists each helper in a row. (NEW in change `261207-1427`)").
+- [x] `CLAUDE.md` "Commands" — add `pnpm helpers:check` and `pnpm --filter @repo/shared test`.
 - [ ] At the archive (README §9): make `openspec/specs/helper-index/spec.md`. Add the requirement "Prototype key search" to `openspec/specs/input-validation/spec.md`.
 
 ## 3. Checks
@@ -56,4 +56,8 @@ pnpm lint
 
 ## 4. Results
 
-Not run yet.
+Before the code: `pnpm test:scripts` failed for `helpers-check.test.mjs` only: `helpers-check.mjs` did not exist (`ERR_MODULE_NOT_FOUND`). `pnpm --filter @repo/shared test` passed (2 files, 9 tests), as expected: `url.spec.ts` and `object.spec.ts` check code that exists. `pnpm --filter front test` passed with the moved file gone (26 files, 123 tests).
+
+After the code: `pnpm test:scripts` passed (24 tests, 10 of them new). `pnpm helpers:check` gives 0 errors on the repository. `pnpm --filter @repo/shared test`, `pnpm --filter front test`, `pnpm build` and `pnpm lint` passed. `tsc -p packages/shared/tsconfig.json --noEmit` passed, so the IDE config type-checks the test files. `packages/shared/dist/` has no test file. `pnpm security:check` gives 0 errors and the same 8 review hits as before.
+
+Security review checklist (`docs/security.md` §13): no route, input, secret or outbound request. No new package: `vitest` `^4.1.2` was already in the lockfile.

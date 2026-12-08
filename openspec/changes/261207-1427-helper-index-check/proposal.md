@@ -1,6 +1,6 @@
 # 261207-1427 — Helper index check
 
-Status: Tested
+Status: Implemented
 Type: Feature
 Depends on: none
 Decisions: HC1–HC7 (`design.md` §1)

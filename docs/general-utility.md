@@ -10,8 +10,10 @@ This page lists the helper functions of the project by topic: data transformatio
 1. Before you write a helper, read the table of its topic (§4).
 2. When no row fits, search the code for the words of the behavior, for example `rg -i "slug|kebab"`. A helper can be missing from this page.
 3. When no helper fits, use a function of a library that the app already has in `package.json`. Do not add a library for one small function.
-4. When you write a new helper, put it in its place (§2), give it a JSDoc summary of one sentence, and add its row in the same commit.
+4. When you write a new helper, put it in its place (§2), give it a JSDoc summary of one sentence, write its unit test next to it, and add its row in the same commit.
 5. When you rename, move or delete a helper, update its row in the same commit.
+
+`pnpm helpers:check` checks the rows and the helpers of `packages/shared/src/utils/`. CI runs it.
 
 ## 2. Where a new helper goes
 

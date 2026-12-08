@@ -8,6 +8,7 @@
     "lint": "turbo run lint",
     "format:md": "prettier --write \"**/*.md\"",
     "security:check": "node scripts/security-check.mjs",
+    "helpers:check": "node scripts/helpers-check.mjs",
     "test:scripts": "node --test \"scripts/*.test.mjs\""
   },
   "devDependencies": {
