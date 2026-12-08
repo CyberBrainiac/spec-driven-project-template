@@ -207,7 +207,7 @@ When the signal of the caller is aborted, the call SHALL reject with the reason 
 
 When a call rejects with an `ApiError`, the API layer SHALL write one log entry. The level SHALL be `warn` for a status of 400 to 499, and `error` for each other status.
 The first argument SHALL be the line `[api] <method> <location> → <status> <code> "<message>" (<n> attempt(s), <ms> ms)`. When the status is 0, the line SHALL NOT have the status.
-The second argument SHALL be a plain object with `code`, `status`, `message`, `details`, `method`, `location`, `attempts`, `durationMs`, `timestamp` and `cause`. `details` and `cause` are absent when the error has none.
+The second argument SHALL be a plain object with `code`, `status`, `message`, `details`, `method`, `location`, `attempts`, `durationMs`, `timestamp`, `requestId` and `cause`. `details`, `requestId` and `cause` are absent when the error has none. `requestId` of the `ApiError` SHALL be `metadata.requestId` of the error response.
 
 #### Scenario: Log of a client error
 
@@ -216,6 +216,13 @@ The second argument SHALL be a plain object with `code`, `status`, `message`, `d
 - **THEN** `console.warn` is called one time with `[api] GET /vacancies/42 → 404 RESOURCE_NOT_FOUND "Vacancy 42 not found" (1 attempt, 120 ms)` and an object
 - **AND** the object has `code: 'RESOURCE_NOT_FOUND'`, `status: 404`, `method: 'GET'`, `location: '/vacancies/42'`, `attempts: 1` and `durationMs: 120`
 - **AND** `console.error` is not called
+
+#### Scenario: Log with the request ID
+
+- **GIVEN** the server returns `404` with an error response with `metadata.errorCode: 'RESOURCE_NOT_FOUND'` and `metadata.requestId: 'edge-7f3a9c21'`
+- **WHEN** the code calls `api.get('/vacancies/42')`
+- **THEN** the call rejects with an `ApiError` with `requestId: 'edge-7f3a9c21'`
+- **AND** the object of `console.warn` has `requestId: 'edge-7f3a9c21'`
 
 #### Scenario: Log of a server error
 

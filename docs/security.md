@@ -104,13 +104,13 @@ These OpenSpec changes apply the rules that need code now. The rules of the area
 | `261207-1143` (archived)                | Front app: outside HTML, links and redirects         | SEC-03.4 to SEC-03.7, SEC-08.6                               |
 | `261207-1144` (archived)                | Static and config checks                             | §11, SEC-06.3                                                |
 | `261207-1145` (archived)                | CI and supply chain                                  | SEC-06.2, SEC-06.4, SEC-06.6, SEC-06.8, SEC-06.9, SEC-07.1   |
-| `261208-1414`                           | Node.js runtime                                      | SEC-06.12, SEC-06.13                                         |
-| `261208-1519`                           | Back app: health route                               | SEC-01.3, SEC-05.6                                           |
-| `261208-1520`                           | Back app: client IP address behind a proxy           | SEC-09.8                                                     |
-| `261208-1521`                           | Back app: request ID                                 | SEC-03.10, SEC-10.5                                          |
-| `261208-1523`                           | Front app: env variables check                       | SEC-07.3                                                     |
+| `261208-1414` (archived)                | Node.js runtime                                      | SEC-06.12, SEC-06.13                                         |
+| `261208-1519` (archived)                | Back app: health route                               | SEC-01.3, SEC-05.6                                           |
+| `261208-1520` (archived)                | Back app: client IP address behind a proxy           | SEC-09.8                                                     |
+| `261208-1521` (archived)                | Back app: request ID                                 | SEC-03.10, SEC-10.5                                          |
+| `261208-1523` (archived)                | Front app: env variables check                       | SEC-07.3                                                     |
 | `261208-1524`                           | Dependency update pull requests                      | SEC-06.14                                                    |
-| `261208-1526`                           | Container images                                     | SEC-05.11, SEC-06.13, SEC-06.15, SEC-07.9                    |
+| `261208-1526` (archived)                | Container images                                     | SEC-05.11, SEC-06.13, SEC-06.15, SEC-07.9                    |
 
 ---
 

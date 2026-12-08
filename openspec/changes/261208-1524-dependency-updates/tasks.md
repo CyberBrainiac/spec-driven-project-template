@@ -14,7 +14,7 @@ Run `pnpm test:scripts`. Expected failures: the 4 error scenarios give no error,
 - [x] `scripts/security-check.mjs` — the check of SEC-06.14 in `checkConfig()` (DU7).
 - [x] `docs/security.md` §6 — row SEC-06.14 (DU7). §11 — row SEC-06.14 with the folder `.github/dependabot.yml` and the result "error". §0.7 — row of change `261208-1524`: area "Dependency update pull requests", rules "SEC-06.14".
 - [x] `README.md` — a short section "Dependency updates": Dependabot opens the pull requests each Monday, and CI checks them. The developer reads the changelog of a major version before the merge (SEC-06.11).
-- [ ] Push the commits. On GitHub, open Insights → Dependency graph → Dependabot, and check that Dependabot reads the file with no error.
+- [ ] Push the commits. On GitHub, open Insights → Dependency graph → Dependabot, and check that Dependabot reads the file with no error. Dependabot reads `.github/dependabot.yml` only from the default branch (`main`), so do this check after the merge of `development` into `main`.
 - [ ] Ask the developer to turn on "Dependabot alerts" in Settings → Code security (`design.md` §2).
 - [ ] At the archive (README §9): add the requirement to `openspec/specs/security-checks/spec.md`.
 

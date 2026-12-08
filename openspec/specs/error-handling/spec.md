@@ -26,6 +26,13 @@ For the requirements "Promise rejection that no code catches" to "Startup error"
 - The unit tests call `registerProcessErrorHandlers(target, log, exit)` with an `EventEmitter` as the target, and with spies as `log` and `exit`.
 - The unit tests call `handleStartupError(error, log, exit)` with the same spies.
 
+For the requirements "Request ID in the error log" and "Request ID in the error response": the mock request has no `id`, except where a scenario gives one.
+
+For the requirement "JSON error log":
+
+- `LOG_FORMAT` is `json`. `NODE_ENV` is `production`.
+- The unit tests watch `Logger.prototype.error` and `Logger.prototype.warn` with `vi.spyOn()`, except in the scenario "JSON entry is one line".
+
 ## Requirements
 
 ### Requirement: Business error
@@ -556,3 +563,73 @@ When `bootstrap()` fails, the back app SHALL log the error with the source `star
 - **GIVEN** an `AppError` with `code: 'UNAUTHORIZED'`, `status: 401`, `source: 'http'` and no `userId`
 - **WHEN** `logError()` logs it
 - **THEN** the text of the `Logger.warn` call has `user=-`
+
+### Requirement: Request ID in the error log
+
+`AllExceptionsFilter` SHALL set `requestId` of the `AppError` to `request.id`, when the request has one. The first line of `logError()` SHALL have `req=<id>` after `user=`, or `req=-` when the `AppError` has no `requestId`.
+
+#### Scenario: Filter gives the request ID
+
+- **GIVEN** the mock request has `id: 'edge-7f3a9c21'`
+- **AND** the handler throws `new NotFoundException('Example 42 not found')`
+- **WHEN** the filter catches the exception
+- **THEN** the logger gets an `AppError` with `status: 404` and `requestId: 'edge-7f3a9c21'`
+
+#### Scenario: Log line has the request ID
+
+- **GIVEN** an `AppError` with `code: 'NOT_FOUND'`, `status: 404`, `source: 'http'`, `location: '/example'` and `requestId: 'edge-7f3a9c21'`
+- **WHEN** `logError()` logs it
+- **THEN** `Logger.warn` is called one time with a text that has `user=- req=edge-7f3a9c21`
+
+#### Scenario: Log line without a request ID
+
+- **GIVEN** an `AppError` with `code: 'INTERNAL_SERVER_ERROR'`, `status: 500` and `source: 'job'`
+- **WHEN** `logError()` logs it
+- **THEN** the text of the `Logger.error` call has `req=-`
+
+### Requirement: Request ID in the error response
+
+When the `AppError` has a `requestId`, the error response SHALL have `metadata.requestId` with the same value, also outside development.
+
+#### Scenario: Error response has the request ID
+
+- **GIVEN** `NODE_ENV` is `production`
+- **AND** the mock request has `id: 'edge-7f3a9c21'`
+- **AND** the handler throws `new TypeError('Example failure')`
+- **WHEN** the filter catches the error
+- **THEN** the filter replies with the status `500`
+- **AND** the body has `metadata.requestId: 'edge-7f3a9c21'`
+
+### Requirement: JSON error log
+
+When `LOG_FORMAT` is `json`, `logError()` SHALL call `Logger.error` or `Logger.warn` one time for each `AppError`, with a plain object as the message. The level SHALL agree with the requirement "Level of the error log".
+The object SHALL have `status`, `code`, `source`, `location`, `userId`, `requestId` and `message`. At the level `error`, it SHALL also have `type`, `stack` and `cause`. A wrapper error SHALL have `inner`, with `status`, `code`, `type` and `message` of each inner error. A field with no value SHALL be absent.
+
+#### Scenario: JSON entry of a server error
+
+- **GIVEN** an `AppError` with `code: 'INTERNAL_SERVER_ERROR'`, `status: 500`, `source: 'http'`, `location: '/example'`, `requestId: 'edge-7f3a9c21'`, `type: 'TypeError'`, `message: 'Example failure'` and a stack
+- **WHEN** `logError()` logs it
+- **THEN** `Logger.error` is called one time with an object that has `status: 500`, `code: 'INTERNAL_SERVER_ERROR'`, `location: '/example'`, `requestId: 'edge-7f3a9c21'`, `type: 'TypeError'` and `stack`
+- **AND** the object has no `userId`
+
+#### Scenario: JSON entry of a client error
+
+- **GIVEN** an `AppError` with `code: 'RESOURCE_NOT_FOUND'`, `status: 404`, `source: 'http'`, `userId: 'user-a'` and a stack
+- **WHEN** `logError()` logs it
+- **THEN** `Logger.warn` is called one time with an object that has `status: 404` and `userId: 'user-a'`
+- **AND** the object has no `type` and no `stack`
+
+#### Scenario: JSON entry of a wrapper error
+
+- **GIVEN** an `AppError` with `type: 'SuppressedError'`, `status: 404` and 2 inner errors with the status 404 and 500
+- **WHEN** `logError()` logs it
+- **THEN** `Logger.error` is called one time
+- **AND** the object has `inner` with 2 objects, with `status: 404` and `status: 500`
+
+#### Scenario: JSON entry is one line (SEC-03.10)
+
+- **GIVEN** the NestJS logger is `createLogger('json')`
+- **AND** an `AppError` with `status: 404`, `source: 'http'` and the message `'Vacancy 42\nERROR 500 FAKE'` with a line break
+- **WHEN** `logError()` logs it
+- **THEN** `process.stdout.write` gets one text with one line break at the end only
+- **AND** `JSON.parse()` of the text gives `message.message: 'Vacancy 42\nERROR 500 FAKE'`
