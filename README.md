@@ -102,8 +102,13 @@ Status flow: `Draft` → `Reviewed` → `Tested` → `Implemented` → `Archived
 
 Requirements:
 
-- Node.js 24 LTS (the exact version is in `.nvmrc`; `nvm use` on Windows: `nvm use $(Get-Content .nvmrc)`)
-- pnpm 10 (`corepack enable` or `npm i -g pnpm`)
+- Node.js 26 LTS (the exact version is in `.nvmrc`). Install it with the version manager [fnm](https://github.com/Schniz/fnm): `winget install Schniz.fnm`, then `fnm install` in the repository root. Add this line to your PowerShell profile (`notepad $PROFILE`), so that fnm changes the Node.js version when the terminal goes into the folder:
+
+  ```powershell
+  fnm env --use-on-cd --version-file-strategy=recursive --shell powershell | Out-String | Invoke-Expression
+  ```
+
+- pnpm 10 (the standalone installer of https://pnpm.io/installation, or `npm install -g pnpm@10`). Node.js 26 does not include Corepack, so `corepack enable` does not work.
 
 Install the dependencies of all apps (run from the repository root):
 

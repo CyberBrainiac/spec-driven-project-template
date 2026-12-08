@@ -261,6 +261,54 @@ async function checkConfig(root, files, out) {
     }
   }
 
+  // SEC-06.13: .nvmrc, engines.node and @types/node agree (openspec change 261208-1414, NV5).
+  const nvmrc = await readText(root, '.nvmrc');
+  if (nvmrc !== undefined) {
+    const version = /^(\d+)\.\d+\.\d+$/.exec(nvmrc.trim());
+    if (!version) {
+      error(
+        'SEC-06.13',
+        '.nvmrc',
+        1,
+        `.nvmrc is "${nvmrc.trim()}", expected one exact version`,
+      );
+    } else {
+      const major = Number(version[1]);
+      const range = `>=${major} <${major + 1}`;
+      for (const file of files.filter(
+        (f) => f === 'package.json' || f.endsWith('/package.json'),
+      )) {
+        const json = JSON.parse(await readText(root, file));
+        const engines = json.engines?.node;
+        if (
+          engines !== undefined &&
+          String(engines).trim().replace(/\s+/g, ' ') !== range
+        ) {
+          error(
+            'SEC-06.13',
+            file,
+            1,
+            `engines.node is "${engines}", expected "${range}"`,
+          );
+        }
+        for (const group of ['dependencies', 'devDependencies']) {
+          const types = json[group]?.['@types/node'];
+          if (
+            types !== undefined &&
+            /\d+/.exec(String(types))?.[0] !== String(major)
+          ) {
+            error(
+              'SEC-06.13',
+              file,
+              1,
+              `${group}.@types/node is "${types}", expected "^${major}"`,
+            );
+          }
+        }
+      }
+    }
+  }
+
   // The CI config checks (openspec change 261207-1145, CI6). They run only when workflows exist.
   const workflows = files.filter((f) =>
     /^\.github\/workflows\/[^/]+\.ya?ml$/.test(f),

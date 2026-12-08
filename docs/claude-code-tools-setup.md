@@ -1,7 +1,7 @@
 # Claude Code tools setup guide
 
 How to give Claude Code the extra tools it uses in this repository, on a new Windows PC. Install the project
-itself first: Node.js 24 (`.nvmrc`), pnpm 10 and `pnpm install` (see `README.md`).
+itself first: Node.js 26 (`.nvmrc`), pnpm 10 and `pnpm install` (see `README.md`).
 
 When everything is set up you will have:
 
@@ -21,7 +21,7 @@ for a preview in the desktop app. It needs no setup.
 
 ## 0. Before you start
 
-- Windows 11 with PowerShell 7, Git for Windows, Node.js 24 (`.nvmrc`) and pnpm 10.
+- Windows 11 with PowerShell 7, Git for Windows, Node.js 26 (`.nvmrc`) and pnpm 10.
 - The `claude` command-line tool: `winget install Anthropic.ClaudeCode`.
 - The repository is cloned and `pnpm install` ran.
 
@@ -43,6 +43,7 @@ all your projects.
 npm install -g typescript-language-server typescript@6 @ast-grep/cli
 ```
 
+- fnm keeps the global npm packages of each Node.js version apart. After you change the Node.js version (`.nvmrc`), run this line again.
 - Install `typescript@6`, not the latest version. TypeScript 7 (the native version) has no `tsserver`, which
   `typescript-language-server` needs. Inside this repository the server uses the TypeScript of each app from
   `node_modules`; the global one is the fallback for files outside it.
