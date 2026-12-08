@@ -105,6 +105,7 @@ These OpenSpec changes apply the rules that need code now. The rules of the area
 | `261207-1144` (archived)                | Static and config checks                             | §11, SEC-06.3                                                |
 | `261207-1145` (archived)                | CI and supply chain                                  | SEC-06.2, SEC-06.4, SEC-06.6, SEC-06.8, SEC-06.9, SEC-07.1   |
 | `261208-1414`                           | Node.js runtime                                      | SEC-06.12, SEC-06.13                                         |
+| `261208-1519`                           | Back app: health route                               | SEC-01.3, SEC-05.6                                           |
 
 ---
 

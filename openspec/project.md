@@ -36,6 +36,7 @@ The code is a starting skeleton: no feature of the product exists yet.
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `apps/back/src/main.ts`                    | Bootstrap. Reads `PORT` and logs the URL.                                                                                                              |
 | `apps/back/src/app.module.ts`              | Root module. Imports all feature modules.                                                                                                              |
+| `apps/back/src/health/`                    | `GET /health`: the health route for hosts and container checks (change `261208-1519`)                                                                  |
 | `apps/back/src/<name>/`                    | Feature modules (NEW when the first module comes): controller, service, module, spec files                                                             |
 | `apps/back/src/common/`                    | Code that all back modules use: errors, filters, interceptors, pipes, DTOs, auth guards                                                                |
 | `apps/back/src/common/config/`             | The env variables of the back app: `parseEnv()`                                                                                                        |
@@ -230,6 +231,7 @@ CI: `.github/workflows/ci.yml` runs the security check, the helpers check, the l
 | --------------------- | ----- | ----------------------- | -------------------------------------------------------------------------------------------------------- |
 | `PORT`                | back  | `3000`                  | The port of the back app.                                                                                |
 | `CORS_ORIGIN`         | back  | `http://localhost:3001` | The origin that CORS allows.                                                                             |
+| `APP_VERSION`         | back  | `unknown`               | The version of the deploy in `GET /health`, for example the git commit.                                  |
 | `NEXT_PUBLIC_API_URL` | front | `http://localhost:3000` | The base URL of the API layer.                                                                           |
 | `CSP_MODE`            | front | `report-only`           | `enforce` sends `Content-Security-Policy`. Each other value sends `Content-Security-Policy-Report-Only`. |
 

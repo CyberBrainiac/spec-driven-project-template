@@ -25,6 +25,13 @@ const envSchema = z.object({
     .string({ error: 'must be an http or https origin' })
     .refine(isHttpOrigin, { error: 'must be an http or https origin' })
     .default('http://localhost:3001'),
+  // The version of the deploy, for example the git commit (openspec change 261208-1519, HR4).
+  APP_VERSION: z
+    .string({ error: 'must be 1-64 characters A-Z a-z 0-9 . _ -' })
+    .regex(/^[A-Za-z0-9._-]{1,64}$/, {
+      error: 'must be 1-64 characters A-Z a-z 0-9 . _ -',
+    })
+    .default('unknown'),
 });
 
 export type Env = Readonly<z.infer<typeof envSchema>>;

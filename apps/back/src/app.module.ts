@@ -18,11 +18,14 @@ import { AppValidationPipe } from './common/pipes/app-validation.pipe.js';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor.js';
 import { ShutdownLog } from './common/lifecycle/shutdown-log.js';
+import { HealthModule } from './health/health.module.js';
 
 @Module({
   imports: [
     // 100 requests in 60 seconds for each IP address (openspec change 261207-1135, HH4).
     ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 100 }]),
+    // GET /health (openspec change 261208-1519, HR1).
+    HealthModule,
   ],
   controllers: [AppController],
   providers: [

@@ -1,6 +1,6 @@
 # 261208-1519 — Health route of the back app
 
-Status: Tested
+Status: Implemented
 Type: Feature
 Depends on: none
 Decisions: HR1–HR6 (`design.md` §1)
