@@ -30,8 +30,9 @@ let filter: AllExceptionsFilter;
 function host(
   type = 'http',
   user?: { id: string; roles: string[] },
+  id?: string,
 ): ArgumentsHost {
-  const request = { method: 'GET', originalUrl: '/example?page=2', user };
+  const request = { method: 'GET', originalUrl: '/example?page=2', user, id };
   return {
     getType: () => type,
     switchToHttp: () => ({
@@ -286,5 +287,34 @@ describe('User ID in the error log', () => {
     );
 
     expect(logged()).toMatchObject({ status: 403, userId: 'user-a' });
+  });
+});
+
+// Unit tests of change 261208-1521. Names come from
+// openspec/changes/261208-1521-request-id/specs/error-handling/spec.md.
+describe('Request ID in the error log', () => {
+  it('Filter gives the request ID', () => {
+    filter.catch(
+      new NotFoundException('Example 42 not found'),
+      host('http', undefined, 'edge-7f3a9c21'),
+    );
+
+    expect(logged()).toMatchObject({
+      status: 404,
+      requestId: 'edge-7f3a9c21',
+    });
+  });
+});
+
+describe('Request ID in the error response', () => {
+  it('Error response has the request ID', () => {
+    filter.catch(
+      new TypeError('Example failure'),
+      host('http', undefined, 'edge-7f3a9c21'),
+    );
+
+    const { body, status } = replied();
+    expect(status).toBe(500);
+    expect(body.metadata.requestId).toBe('edge-7f3a9c21');
   });
 });

@@ -26,6 +26,7 @@ export function errorBody(
     errorCode: string;
     details?: unknown;
     debug?: unknown;
+    requestId?: string;
   },
 ) {
   return {
@@ -39,6 +40,9 @@ export function errorBody(
       path: "/companies",
       errorCode: fields.errorCode,
       ...(fields.debug === undefined ? {} : { debug: fields.debug }),
+      ...(fields.requestId === undefined
+        ? {}
+        : { requestId: fields.requestId }),
     },
   };
 }

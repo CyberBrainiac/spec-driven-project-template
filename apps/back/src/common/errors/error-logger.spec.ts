@@ -220,3 +220,30 @@ describe('User ID in the error log', () => {
     expect(text).toContain('user=-');
   });
 });
+
+// Unit tests of change 261208-1521. Names come from
+// openspec/changes/261208-1521-request-id/specs/error-handling/spec.md.
+describe('Request ID in the error log', () => {
+  it('Log line has the request ID', () => {
+    logError(
+      appError({
+        code: 'NOT_FOUND',
+        status: 404,
+        message: 'Not Found',
+        type: 'NotFoundException',
+        requestId: 'edge-7f3a9c21',
+      }),
+    );
+
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    const [text] = texts(warnSpy);
+    expect(text).toContain('user=- req=edge-7f3a9c21');
+  });
+
+  it('Log line without a request ID', () => {
+    logError(appError({ source: 'job' }));
+
+    const [text] = texts(errorSpy);
+    expect(text).toContain('req=-');
+  });
+});

@@ -1,6 +1,6 @@
 # 261208-1521 — Request ID
 
-Status: Reviewed
+Status: Tested
 Type: Feature
 Depends on: none
 Decisions: RQ1–RQ7 (`design.md` §1)

@@ -4,11 +4,11 @@
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] NEW `apps/back/src/common/request-id/request-id.middleware.spec.ts` — requirement "Request ID from the client", with a mock request and response.
-- [ ] NEW `apps/back/test/request-id.e2e-spec.ts` — requirement "Request ID of each response".
-- [ ] `apps/back/src/common/filters/all-exceptions.filter.spec.ts` — "Filter gives the request ID" and requirement "Request ID in the error response".
-- [ ] `apps/back/src/common/errors/error-logger.spec.ts` — "Log line has the request ID" and "Log line without a request ID".
-- [ ] `apps/front/src/lib/api/api-log.spec.ts` — the scenario "Log with the request ID" of requirement "Log of a failed call".
+- [x] NEW `apps/back/src/common/request-id/request-id.middleware.spec.ts` — requirement "Request ID from the client", with a mock request and response.
+- [x] NEW `apps/back/test/request-id.e2e-spec.ts` — requirement "Request ID of each response".
+- [x] `apps/back/src/common/filters/all-exceptions.filter.spec.ts` — "Filter gives the request ID" and requirement "Request ID in the error response".
+- [x] `apps/back/src/common/errors/error-logger.spec.ts` — "Log line has the request ID" and "Log line without a request ID".
+- [x] `apps/front/src/lib/api/api-log.spec.ts` — the scenario "Log with the request ID" of requirement "Log of a failed call".
 
 Run `pnpm --filter back test`, `pnpm --filter back test:e2e request-id` and `pnpm --filter front test api-log`. Expected failures: the response has no `X-Request-Id`, and the `AppError` and the body have no `requestId`. The log line has no `req=`, and the front log object has no `requestId`.
 

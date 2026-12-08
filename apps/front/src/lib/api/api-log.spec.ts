@@ -80,6 +80,27 @@ describe("Log of a failed call", () => {
     expect(console.error).not.toHaveBeenCalled();
   });
 
+  // Change 261208-1521.
+  it("Log with the request ID", async () => {
+    fetchMock.mockResolvedValue(
+      jsonResponse(
+        404,
+        errorBody(404, {
+          message: "Vacancy 42 not found",
+          errorCode: "RESOURCE_NOT_FOUND",
+          requestId: "edge-7f3a9c21",
+        }),
+      ),
+    );
+
+    const error = await rejection(api.get("/vacancies/42"));
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ requestId: "edge-7f3a9c21" });
+    const [, entry] = argsOf("warn");
+    expect(entry).toMatchObject({ requestId: "edge-7f3a9c21" });
+  });
+
   it("Log of a server error", async () => {
     fetchMock.mockResolvedValue(
       jsonResponse(
