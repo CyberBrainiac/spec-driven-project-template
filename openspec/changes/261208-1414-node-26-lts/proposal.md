@@ -1,6 +1,6 @@
 # 261208-1414 — Node.js 26 LTS
 
-Status: Draft
+Status: Tested
 Type: Feature
 Depends on: none
 Decisions: NV1–NV6 (`design.md` §1)

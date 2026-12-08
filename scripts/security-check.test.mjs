@@ -390,3 +390,75 @@ describe('CI config checks', () => {
     );
   });
 });
+
+// Tests of change 261208-1414. Names come from
+// openspec/changes/261208-1414-node-26-lts/specs/security-checks/spec.md.
+
+/** The errors of SEC-06.13 for a folder with these files. */
+async function versionErrors(files) {
+  const root = await folderWith(files);
+  return (await runChecks(root)).errors.filter((f) => f.rule === 'SEC-06.13');
+}
+
+describe('Node.js version checks', () => {
+  it('Version range in .nvmrc is an error (SEC-06.13)', async () => {
+    const errors = await versionErrors({ '.nvmrc': '26\n' });
+
+    assert.equal(errors.length, 1);
+    assert.equal(errors[0].file, '.nvmrc');
+  });
+
+  it('Old engines range is an error (SEC-06.13)', async () => {
+    const errors = await versionErrors({
+      '.nvmrc': '26.14.0\n',
+      'package.json': JSON.stringify({ engines: { node: '>=24 <25' } }),
+    });
+
+    assert.equal(errors.length, 1);
+    assert.equal(errors[0].file, 'package.json');
+  });
+
+  it('Old Node.js types are an error (SEC-06.13)', async () => {
+    const errors = await versionErrors({
+      '.nvmrc': '26.14.0\n',
+      'apps/back/package.json': JSON.stringify({
+        devDependencies: { '@types/node': '^24.0.0' },
+      }),
+    });
+
+    assert.equal(errors.length, 1);
+    assert.equal(errors[0].file, 'apps/back/package.json');
+  });
+
+  it('Matching Node.js versions pass (SEC-06.13)', async () => {
+    const errors = await versionErrors({
+      '.nvmrc': '26.14.0\n',
+      'package.json': JSON.stringify({ engines: { node: '>=26 <27' } }),
+      'apps/back/package.json': JSON.stringify({
+        devDependencies: { '@types/node': '^26.0.0' },
+      }),
+    });
+
+    assert.deepEqual(errors, []);
+  });
+
+  it('No .nvmrc gives no version error (SEC-06.13)', async () => {
+    const errors = await versionErrors({
+      'package.json': JSON.stringify({ engines: { node: '>=24 <25' } }),
+    });
+
+    assert.deepEqual(errors, []);
+  });
+
+  it('Node.js version of the repository passes (SEC-06.13)', async () => {
+    const nvmrc = await readFile(join(REPO, '.nvmrc'), 'utf8');
+
+    const { errors } = await runChecks(REPO);
+
+    assert.match(nvmrc.trim(), /^26\.\d+\.\d+$/);
+    assert.deepEqual(
+      errors.filter((f) => f.rule === 'SEC-06.13'),
+      [],
+    );
+  });
+});

@@ -4,7 +4,7 @@
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] `scripts/security-check.test.mjs` — requirement "Node.js version checks".
+- [x] `scripts/security-check.test.mjs` — requirement "Node.js version checks".
 
 Run `pnpm test:scripts`. These 4 tests must fail for the expected reason:
 
