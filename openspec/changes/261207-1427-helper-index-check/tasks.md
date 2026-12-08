@@ -4,10 +4,10 @@
 
 Use the data of the deltas. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] `packages/shared` test runner (HC5) — add `vitest` `^4.1.2` to `devDependencies` and the script `"test": "vitest run"`. Add `vitest.config.ts`, `tsconfig.build.json`, and `types: ["vitest/globals"]` in `tsconfig.json`. Point the scripts `build` and `dev` to `tsconfig.build.json`. Run `pnpm install`.
-- [ ] `packages/shared/src/utils/url.spec.ts` — move `apps/front/src/lib/safe-content/safe-url.spec.ts` here with no change of the `describe` and `it` names. Import from `./url.js` (HC6).
-- [ ] `packages/shared/src/utils/object.spec.ts` (NEW) — requirement "Prototype key search" of the `input-validation` delta (HC6).
-- [ ] `scripts/helpers-check.test.mjs` (NEW) — requirements "Rows of the helper index", "Rules of shared helpers", "Helpers check command". Use `describe` and `it` of `node:test`, and `node:assert/strict`. Make the temporary folders with `fs.mkdtemp()` in `os.tmpdir()`. Run the CLI with `child_process.execFile(process.execPath, [script], { cwd })`.
+- [x] `packages/shared` test runner (HC5) — add `vitest` `^4.1.2` to `devDependencies` and the script `"test": "vitest run"`. Add `vitest.config.ts`, `tsconfig.build.json`, and `types: ["vitest/globals"]` in `tsconfig.json`. Point the scripts `build` and `dev` to `tsconfig.build.json`. Run `pnpm install`.
+- [x] `packages/shared/src/utils/url.spec.ts` — move `apps/front/src/lib/safe-content/safe-url.spec.ts` here with no change of the `describe` and `it` names. Import from `./url.js` (HC6).
+- [x] `packages/shared/src/utils/object.spec.ts` (NEW) — requirement "Prototype key search" of the `input-validation` delta (HC6).
+- [x] `scripts/helpers-check.test.mjs` (NEW) — requirements "Rows of the helper index", "Rules of shared helpers", "Helpers check command". Use `describe` and `it` of `node:test`, and `node:assert/strict`. Make the temporary folders with `fs.mkdtemp()` in `os.tmpdir()`. Run the CLI with `child_process.execFile(process.execPath, [script], { cwd })`.
 
 Run `pnpm test:scripts`. The tests must fail for the expected reason: `helpers-check.mjs` does not exist.
 Run `pnpm --filter @repo/shared test`. It passes: the tests check code that exists (changes `261207-1136`, `261207-1143`).
