@@ -13,6 +13,8 @@ export interface TestAppOptions {
   controllers?: Type[];
   /** Replaces SESSION_VERIFIER, for example with a mock (openspec change 261207-1137, AG2). */
   verifier?: SessionVerifier;
+  /** Test-only modules, for example a provider with a shutdown hook (openspec change 261208-1518, GS5). */
+  imports?: Type[];
 }
 
 /**
@@ -23,7 +25,7 @@ export async function createTestApp(
   options: TestAppOptions = {},
 ): Promise<INestApplication<App>> {
   const builder = Test.createTestingModule({
-    imports: [AppModule],
+    imports: [AppModule, ...(options.imports ?? [])],
     controllers: options.controllers ?? [],
   });
   if (options.verifier) {

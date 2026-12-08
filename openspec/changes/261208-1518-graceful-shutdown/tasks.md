@@ -4,9 +4,9 @@
 
 Use the data of the delta. Each `describe` is a requirement name, and each `it` is a scenario name.
 
-- [ ] `apps/back/test/helpers/probe.controller.ts` — `GET /probe/slow` with `@Public()` (GS5).
-- [ ] `apps/back/src/common/lifecycle/shutdown-log.spec.ts` — requirement "Shutdown log".
-- [ ] `apps/back/test/graceful-shutdown.e2e-spec.ts` — requirements "Shutdown signals", "Running requests end before the stop" and "Order of the shutdown hooks".
+- [x] `apps/back/test/helpers/probe.controller.ts` — `GET /probe/slow` with `@Public()` (GS5).
+- [x] `apps/back/src/common/lifecycle/shutdown-log.spec.ts` — requirement "Shutdown log".
+- [x] `apps/back/test/graceful-shutdown.e2e-spec.ts` — requirements "Shutdown signals", "Running requests end before the stop" and "Order of the shutdown hooks".
 
 Run `pnpm --filter back test shutdown-log` and `pnpm --filter back test:e2e graceful-shutdown`. Expected failures:
 
