@@ -2,9 +2,11 @@
 # Each `uses:` is pinned to a commit SHA, with the version as a comment (SEC-06.8).
 name: CI
 
+# `push` runs only on `main`: a push to a branch with an open pull request
+# would otherwise run each job twice (push and pull_request).
 on:
   push:
-    branches: [development, main]
+    branches: [main]
   pull_request:
     branches: [development, main]
 
