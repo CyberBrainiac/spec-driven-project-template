@@ -120,7 +120,7 @@ Copy `apps/front/.env.example` to `apps/front/.env.local`. `pnpm build` stops wh
 
 For the Claude Code tools of this repository, see [`docs/claude-code-tools-setup.md`](docs/claude-code-tools-setup.md).
 
-CI (`.github/workflows/ci.yml`) runs the security check, the lint, the tests, the build, `pnpm audit` and a secret scan on each push and pull request to `development` and `main`.
+CI (`.github/workflows/ci.yml`) runs the security check, the lint, the tests, the build, `pnpm audit` and a secret scan on each pull request to `development` and `main`, and on each push to `main`.
 
 This repository is a template, so it has no branch rules. In a real app made from it, set the GitHub branch rules of `main` and `development`: a pull request and the passing CI jobs `checks`, `journey`, `docker` and `secrets` (SEC-06.9 in `docs/security.md`).
 

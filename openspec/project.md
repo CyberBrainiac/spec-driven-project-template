@@ -225,7 +225,7 @@ pnpm --filter @repo/shared test
 pnpm test:docker
 ```
 
-CI: `.github/workflows/ci.yml` runs the security check, the helpers check, the lint, the tests, the build, `pnpm audit` and `gitleaks` for each push and pull request to `development` and `main`. The job `docker` builds both images and runs `pnpm test:docker`. `strictDepBuilds` stops `pnpm install` when a new package has an install script that `pnpm-workspace.yaml` does not list.
+CI: `.github/workflows/ci.yml` runs the security check, the helpers check, the lint, the tests, the build, `pnpm audit` and `gitleaks` for each pull request to `development` and `main`, and for each push to `main`. The job `docker` builds both images and runs `pnpm test:docker`. `strictDepBuilds` stops `pnpm install` when a new package has an install script that `pnpm-workspace.yaml` does not list.
 
 `helpers:check` compares `docs/general-utility.md` with the code. `security:check` runs the static and config checks of `docs/security.md` §11. `pnpm install` takes only package versions that are one day old or more (`minimumReleaseAge`, SEC-06.3).
 
