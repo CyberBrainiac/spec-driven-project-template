@@ -1,27 +1,47 @@
-# Job Search Automation Tool
+# Spec-Driven Project Template
 
-Job Search Automation Tool keeps people informed about the latest vacancies on different job aggregator platforms.
-It saves information about companies and HR contacts, and it helps to find people on LinkedIn.
+A starting point for new full-stack TypeScript apps. Copy it, add your product, and build each feature from a specification.
+
+The template has no product features, no database and no style system: each real app chooses them. It holds only the parts that every app needs:
+
+- a pnpm + Turborepo monorepo with a NestJS back app, a Next.js front app and a shared package;
+- the OpenSpec workflow (`openspec/`): each feature starts as a reviewed specification, then tests, then code;
+- error handling in both apps, the front API layer, logging, request IDs, `GET /health` and graceful shutdown;
+- security rules with automatic checks (`docs/security.md`, `pnpm security:check`);
+- GitHub Actions CI, Dependabot and Dockerfiles for both apps;
+- a guide for Claude Code (`CLAUDE.md`).
+
+---
+
+## 🧩 Start a New App From the Template
+
+1. Create a repository from this template on GitHub, then clone it.
+2. Rename the root package in `package.json`.
+3. Write the product description in `openspec/project.md` §1 and in the "Project" section of `CLAUDE.md`. Replace the first section of this README with it.
+4. Copy the env files (see "Setup & Installation").
+5. Set the GitHub branch rules of `main` and `development` (see "CI").
+6. Write the first change in `openspec/changes/` (see "Spec-Driven Development").
+
+---
 
 ## 🚀 Technologies
 
-- **[pnpm](https://pnpm.io/) workspaces + [Turborepo](https://turborepo.com/)** — monorepo and task runner.
-- **[TypeScript](https://www.typescriptlang.org/)** — strict mode in all apps.
-- **[Next.js](https://nextjs.org/) 16 + [React](https://react.dev/) 19** — front app (App Router).
-- **[Tailwind CSS](https://tailwindcss.com/) 4** — styles of the front app.
-- **[NestJS](https://docs.nestjs.com/) 12** — back app (API).
-- **[Vitest](https://vitest.dev/) + [supertest](https://github.com/ladjs/supertest)** — unit and end-to-end tests of the back app.
-- **[oxlint](https://oxc.rs/docs/guide/usage/linter.html), [ESLint](https://eslint.org/), [Prettier](https://prettier.io/)** — lint and format.
+- **pnpm workspaces + Turborepo** — monorepo and task runner.
+- **TypeScript** — strict mode in all apps.
+- **Next.js 16 + React 19 + Tailwind CSS 4** — front app (App Router), React Query for data.
+- **NestJS 12** — back app (API), ES modules.
+- **Vitest, supertest, Playwright** — unit, end-to-end and journey tests.
+- **oxlint, ESLint, Prettier** — lint and format.
 
 ---
 
 ## 📂 Project Structure
 
-| App    | Path              | Stack                                             | Dev URL               |
-| ------ | ----------------- | ------------------------------------------------- | --------------------- |
-| front  | `apps/front`      | Next.js + TypeScript + Tailwind CSS               | http://localhost:3001 |
-| back   | `apps/back`       | NestJS + TypeScript                               | http://localhost:3000 |
-| shared | `packages/shared` | TypeScript types and error codes (`@repo/shared`) | –                     |
+| App    | Path              | Stack                                                         | Dev URL               |
+| ------ | ----------------- | ------------------------------------------------------------- | --------------------- |
+| front  | `apps/front`      | Next.js + TypeScript + Tailwind CSS                           | http://localhost:3001 |
+| back   | `apps/back`       | NestJS + TypeScript                                           | http://localhost:3000 |
+| shared | `packages/shared` | Types, error codes and helpers for both apps (`@repo/shared`) | –                     |
 
 ```text
 spec-driven-project-template/
@@ -29,44 +49,20 @@ spec-driven-project-template/
 │   ├── back/             # NestJS application (API)
 │   └── front/            # Next.js application (UI)
 ├── packages/
-│   └── shared/           # @repo/shared: types and error codes used by back and front
+│   └── shared/           # @repo/shared: types, error codes and helpers used by back and front
 ├── openspec/             # Specifications (spec-driven development)
 │   ├── README.md         # The workflow: statuses, file templates, rules
 │   ├── project.md        # Project context for specs and code
 │   ├── specs/            # Current requirements of each capability
 │   └── changes/          # Open changes; finished ones go to changes/archive/
 ├── docs/                 # Developer docs (see "Docs" below)
+├── scripts/              # Security, helper-index and Docker checks
+├── .github/              # CI workflow and Dependabot config
 ├── CLAUDE.md             # Guide for Claude Code
 └── turbo.json            # Turborepo tasks
 ```
 
-### Shared interfaces
-
-`packages/shared` (`@repo/shared`) holds the TypeScript interfaces that both apps use, for example the shape of an API response. It also holds the error codes (`ERROR_TABLE`, `ErrorCodes`) and `HTTP_STATUS_MESSAGES`.
-
-1. Add a file, for example `packages/shared/src/vacancy.ts`:
-
-```ts
-export interface Vacancy {
-  id: string;
-  title: string;
-  company: string;
-}
-```
-
-2. Export it from `packages/shared/src/index.ts` (keep the `.js` extension):
-
-```ts
-export type { Vacancy } from './vacancy.js';
-```
-
-3. Import it in the back app or the front app:
-
-```ts
-import type { Vacancy } from '@repo/shared';
-```
-
-`pnpm dev` and `pnpm build` compile the package to `dist/` first, so the apps see the new type. The IDE reads `src/` through the export condition `@repo/source`, so a new type shows in the IDE with no build. The rules are in [`openspec/project.md`](openspec/project.md) §3.
+To add a type, an error code or a helper that both apps use, add it to `packages/shared/src/`, export it from `src/index.ts` (with `.js`) and import it from `@repo/shared`. The rules are in [`openspec/project.md`](openspec/project.md) §3.
 
 ---
 
@@ -88,13 +84,15 @@ Status flow: `Draft` → `Reviewed` → `Tested` → `Implemented` → `Archived
 
 ## 📚 Docs
 
-| File                                                                 | Content                                                                                                                      |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| [`docs/backend-error-handling.md`](docs/backend-error-handling.md)   | How the back app handles errors. Done (changes `261124-0853`, `261126-1154` to `261126-1156`).                               |
-| [`docs/api-layer-client.md`](docs/api-layer-client.md)               | The API layer of the front app: fetch client, log, retry, React Query. Implemented (changes `261201-1412` to `261201-1415`). |
-| [`docs/frontend-error-handling.md`](docs/frontend-error-handling.md) | How the front app catches, logs and shows errors, the rules for new features and the decisions for later.                    |
-| [`docs/security.md`](docs/security.md)                               | The security rules of this repository: what each rule asks, why, and how it is checked. Start here for security.             |
-| [`docs/claude-code-tools-setup.md`](docs/claude-code-tools-setup.md) | The Claude Code tools of this repository.                                                                                    |
+| File                                                                 | Content                                                                                       |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| [`openspec/project.md`](openspec/project.md)                         | Product, stack, repository map, module anatomy, conventions, commands and known issues.       |
+| [`docs/security.md`](docs/security.md)                               | The security rules: what each rule asks, why, and how it is checked. Start here for security. |
+| [`docs/backend-error-handling.md`](docs/backend-error-handling.md)   | How the back app handles errors and shapes responses.                                         |
+| [`docs/api-layer-client.md`](docs/api-layer-client.md)               | The API layer of the front app: fetch client, log, retry, React Query.                        |
+| [`docs/frontend-error-handling.md`](docs/frontend-error-handling.md) | How the front app catches, logs and shows errors, and the rules for new features.             |
+| [`docs/general-utility.md`](docs/general-utility.md)                 | The index of helper functions and where a new helper goes.                                    |
+| [`docs/claude-code-tools-setup.md`](docs/claude-code-tools-setup.md) | The Claude Code tools of this repository.                                                     |
 
 ---
 
@@ -120,9 +118,11 @@ Copy `apps/front/.env.example` to `apps/front/.env.local`. `pnpm build` stops wh
 
 For the Claude Code tools of this repository, see [`docs/claude-code-tools-setup.md`](docs/claude-code-tools-setup.md).
 
+### CI
+
 CI (`.github/workflows/ci.yml`) runs the security check, the lint, the tests, the build, `pnpm audit` and a secret scan on each pull request to `development` and `main`, and on each push to `main`.
 
-This repository is a template, so it has no branch rules. In a real app made from it, set the GitHub branch rules of `main` and `development`: a pull request and the passing CI jobs `checks`, `journey`, `docker` and `secrets` (SEC-06.9 in `docs/security.md`).
+The template has no branch rules. In a real app made from it, set the GitHub branch rules of `main` and `development`: a pull request and the passing CI jobs `checks`, `journey`, `docker` and `secrets` (SEC-06.9 in `docs/security.md`).
 
 Dependabot (`.github/dependabot.yml`) opens update pull requests to `development` each Monday: one group for the minor and patch versions of npm, one pull request for each major version, one group for the GitHub Actions and one group for the base images of the Dockerfiles. CI checks each pull request. Read the changelog of a major version and the lockfile diff before the merge (SEC-06.11).
 
@@ -166,14 +166,22 @@ pnpm lint
 pnpm format:md
 ```
 
-- Test the back app (unit tests, then end-to-end tests):
+- Test the apps and the shared package:
 
 ```bash
 pnpm --filter back test
+pnpm --filter back test:e2e
+pnpm --filter front test
+pnpm --filter front test:journey
+pnpm --filter @repo/shared test
 ```
 
+- Run the repository checks:
+
 ```bash
-pnpm --filter back test:e2e
+pnpm security:check
+pnpm helpers:check
+pnpm test:scripts
 ```
 
 ---
@@ -214,13 +222,13 @@ pnpm test:docker
 
 Other branches follow a structured naming convention. Format: `type/short-description`
 
-`feature/` — New functionality (e.g., `feature/vacancy-search`)
+`feature/` — New functionality (e.g., `feature/user-login`)
 
-`bugfix/` — Bug fixes (e.g., `bugfix/fix-company-list`)
+`bugfix/` — Bug fixes (e.g., `bugfix/fix-header-layout`)
 
 `hotfix/` — Critical production fixes (e.g., `hotfix/security-patch`)
 
-`refactor/` — Code improvements without logic changes (e.g., `refactor/clean-search-service`)
+`refactor/` — Code improvements without logic changes (e.g., `refactor/clean-user-service`)
 
 `docs/` — Documentation updates (e.g., `docs/update-readme`)
 
@@ -250,7 +258,7 @@ When a commit belongs to an OpenSpec change, add its ID at the end of the subjec
 
 <b>Examples:</b>
 
-- `feat(back): add the vacancy search endpoint (openspec 261120-1432)`
-- `fix(front): resolve the company list alignment issue`
-- `docs(openspec): add the change for saved searches`
+- `feat(back): add the health endpoint (openspec 261208-1519)`
+- `fix(front): resolve the header alignment issue`
+- `docs(openspec): add the change for user login`
 - `chore(root): update project dependencies`
