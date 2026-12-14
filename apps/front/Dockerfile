@@ -4,7 +4,7 @@
 # `pnpm security:check` checks this file (SEC-05.11, SEC-06.13, SEC-06.15).
 
 # Node.js of .nvmrc, fixed by its digest (DI5). Dependabot updates the digest (DI12).
-FROM node:26.14.0-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS base
+FROM node:26.15.0-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS base
 WORKDIR /app
 # The pnpm version of packageManager. Node.js 26 has no Corepack (DI6).
 RUN npm install -g pnpm@10.28.0
@@ -28,7 +28,7 @@ ENV NEXT_STANDALONE=true
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm turbo run build --filter=front
 
-FROM node:26.14.0-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS run
+FROM node:26.15.0-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS run
 WORKDIR /app
 # A deploy enforces the CSP (DI11, SEC-05.8). It can still set CSP_MODE=report-only.
 ENV NODE_ENV=production PORT=3001 HOSTNAME=0.0.0.0 CSP_MODE=enforce NEXT_TELEMETRY_DISABLED=1
