@@ -3,7 +3,7 @@
 # `pnpm security:check` checks this file (SEC-05.11, SEC-06.13, SEC-06.15).
 
 # Node.js of .nvmrc, fixed by its digest (DI5). Dependabot updates the digest (DI12).
-FROM node:26.14.0-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS base
+FROM node:26.15.0-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS base
 WORKDIR /app
 # The pnpm version of packageManager. Node.js 26 has no Corepack (DI6).
 RUN npm install -g pnpm@10.28.0
@@ -27,7 +27,7 @@ FROM base AS deps
 COPY --from=prune /app/out/json/ ./
 RUN pnpm install --frozen-lockfile --prod
 
-FROM node:26.14.0-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS run
+FROM node:26.15.0-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS run
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=deps /app/ ./
