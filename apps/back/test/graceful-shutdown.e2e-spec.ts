@@ -1,5 +1,6 @@
 import { Injectable, Module } from '@nestjs/common';
 import type { INestApplication, OnApplicationShutdown } from '@nestjs/common';
+import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { App } from 'supertest/types.js';
 import { ProbeController } from './helpers/probe.controller.js';
@@ -35,6 +36,17 @@ async function listen(server: INestApplication<App>): Promise<string> {
   return `http://127.0.0.1:${port}`;
 }
 
+/**
+ * Calls `onSent` when the server has sent a complete response. The server closes the connection
+ * right after the response, so the client can see the response later than `app.close()` resolves.
+ */
+function onResponseSent(server: INestApplication<App>, onSent: () => void) {
+  const httpServer = server.getHttpServer() as Server;
+  httpServer.prependListener('request', (_req, res) => {
+    res.once('finish', onSent);
+  });
+}
+
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 describe('Shutdown signals', () => {
@@ -65,15 +77,16 @@ describe('Running requests end before the stop', () => {
   it('Running request ends during the stop', async () => {
     const closing = await createTestApp({ controllers: [ProbeController] });
     const url = await listen(closing);
-    let respondedAt = 0;
-    const response = fetch(`${url}/probe/slow`).then(async (res) => {
-      respondedAt = Date.now();
-      return { status: res.status, body: await res.json() };
-    });
+    const events: string[] = [];
+    onResponseSent(closing, () => events.push('response sent'));
+    const response = fetch(`${url}/probe/slow`).then(async (res) => ({
+      status: res.status,
+      body: await res.json(),
+    }));
 
     await wait(50);
     await closing.close();
-    const closedAt = Date.now();
+    events.push('app closed');
 
     const { status, body } = await response;
     expect(status).toBe(200);
@@ -82,8 +95,7 @@ describe('Running requests end before the stop', () => {
       data: { ok: true },
       statusCode: 200,
     });
-    expect(respondedAt).toBeGreaterThan(0);
-    expect(closedAt).toBeGreaterThanOrEqual(respondedAt);
+    expect(events).toEqual(['response sent', 'app closed']);
   });
 
   it('New request after the stop is refused', async () => {
@@ -108,10 +120,10 @@ describe('Order of the shutdown hooks', () => {
     });
     const url = await listen(closing);
     let spyCallsAtResponse = -1;
-    const response = fetch(`${url}/probe/slow`).then((res) => {
+    onResponseSent(closing, () => {
       spyCallsAtResponse = shutdownSpy.mock.calls.length;
-      return res.status;
     });
+    const response = fetch(`${url}/probe/slow`).then((res) => res.status);
 
     await wait(50);
     await closing.close();
