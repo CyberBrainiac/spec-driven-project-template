@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Job Search Automation Tool keeps people informed about the latest vacancies on job aggregator platforms, saves company information and HR contacts, and helps to find people on LinkedIn. It is a pnpm + Turborepo monorepo with two apps: `apps/back` (NestJS 12, port 3000) and `apps/front` (Next.js 16 App Router + Tailwind CSS 4, port 3001). Types and error codes used by both apps live in `packages/shared` (`@repo/shared`). There is no database yet.
+This repository is a template for new full-stack TypeScript apps (`README.md`). A real app starts as a copy of it and replaces this paragraph with its own product description. It holds only the parts that every app needs; each real app chooses its database and style system. It is a pnpm + Turborepo monorepo with two apps: `apps/back` (NestJS 12, port 3000) and `apps/front` (Next.js 16 App Router + Tailwind CSS 4, port 3001). Types and error codes used by both apps live in `packages/shared` (`@repo/shared`). There is no database and no product feature.
 
 ## Read these first
 
@@ -26,7 +26,7 @@ Do not duplicate their content in code comments or new docs. Update them when th
 
 Development is spec-driven. Each feature is split into changes in `openspec/changes/<id>-<slug>/` (`proposal.md`, optional `design.md`, `tasks.md`, `specs/<capability>/spec.md` deltas).
 
-- The change ID is the local creation date and time `YYMMDD-HHMM` (`date +%y%m%d-%H%M`), for example `261120-1432-job-search-form`. Changes made in one plan get the next free minutes in plan order. Never reuse or change an ID. Rules: `openspec/README.md` §2.
+- The change ID is the local creation date and time `YYMMDD-HHMM` (`date +%y%m%d-%H%M`), for example `261120-1432-user-login-form`. Changes made in one plan get the next free minutes in plan order. Never reuse or change an ID. Rules: `openspec/README.md` §2.
 - Refer to a change by its ID everywhere: `Depends on: 261120-1432 (...)`, "change `261120-1432`" in specs, `(openspec 261120-1432)` at the end of a commit subject, `(openspec change 261120-1432)` in code comments.
 - Status flow in `proposal.md`: `Draft` → `Reviewed` (developer reviewed) → `Tested` (unit tests written and fail for the expected reason) → `Implemented` (code done, tests and builds pass) → `Archived`. Update the `Status:` line when a step is done.
 - Do not implement a change that is still `Draft`. The developer reviews it first.
@@ -70,6 +70,6 @@ pnpm --filter @repo/shared test       # Vitest unit tests of the shared helpers 
 
 ## Conventions
 
-- Commits: Conventional Commits `type(scope): description` (`README.md` "Commit Standards"). Types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `ci`. Scopes: `front`, `back`, `openspec`, `root`. End the subject with `(openspec <id>)` when the commit belongs to a change, for example `feat(back): add the vacancy search endpoint (openspec 261120-1432)`.
+- Commits: Conventional Commits `type(scope): description` (`README.md` "Commit Standards"). Types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `ci`. Scopes: `front`, `back`, `openspec`, `root`. End the subject with `(openspec <id>)` when the commit belongs to a change, for example `feat(back): add the user login endpoint (openspec 261120-1432)`.
 - Branches: work branch is `development`; `main` is the release branch. Merge `development` into `main` with a pull request. Other branches are `type/short-description` with `feature/`, `bugfix/`, `hotfix/`, `refactor/`, `docs/` (`README.md` "Git Branching Convention").
 - Formatting: back uses Prettier with single quotes and trailing commas. Markdown uses the root `.prettierrc` (`proseWrap: preserve`, code blocks are not changed); run `pnpm format:md`. Line endings are LF (`.gitattributes`).
