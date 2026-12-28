@@ -18,15 +18,15 @@ The template has no product feature, no database and no style system: each real 
 | Back app              | NestJS 12 on Express, ES modules (`"type": "module"`), port 3000 (`PORT`)                                |
 | Front app             | Next.js 16 (App Router) + React 19 + Tailwind CSS 4, port 3001                                           |
 | Language              | TypeScript, `strict` (`tsconfig.base.json`)                                                              |
-| Back unit tests       | Vitest 4 (`vitest.config.ts`)                                                                            |
-| Back end-to-end tests | Vitest 4 + supertest (`vitest.config.e2e.ts`)                                                            |
+| Back unit tests       | Vitest 5 (`vitest.config.ts`)                                                                            |
+| Back end-to-end tests | Vitest 5 + supertest (`vitest.config.e2e.ts`)                                                            |
 | Front data cache      | React Query 5 (`@tanstack/react-query`), devtools in development                                         |
-| Front unit tests      | Vitest 4 (`apps/front/vitest.config.ts`, environment `node`), `jsdom` and Testing Library for React code |
+| Front unit tests      | Vitest 5 (`apps/front/vitest.config.ts`, environment `node`), `jsdom` and Testing Library for React code |
 | Journey tests         | Playwright (`apps/front/playwright.config.ts`), Chromium                                                 |
-| Lint                  | oxlint (back), ESLint 9 with `eslint-config-next` (front)                                                |
+| Lint                  | oxlint (back), ESLint 10 with `eslint-config-next` (front)                                               |
 | Format                | Prettier (back: single quotes, trailing commas)                                                          |
 | Shared types          | `@repo/shared` in `packages/shared`, built with `tsc` to `dist/`                                         |
-| Shared unit tests     | Vitest 4 (`packages/shared/vitest.config.ts`, environment `node`)                                        |
+| Shared unit tests     | Vitest 5 (`packages/shared/vitest.config.ts`, environment `node`)                                        |
 | Database              | None yet                                                                                                 |
 
 ## 3. Repository map
